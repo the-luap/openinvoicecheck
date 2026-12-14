@@ -1,0 +1,2 @@
+# Nur für das optionale Kryptografie-Beispiel, getestet mit Python 3.12
+cryptography==50.0.0

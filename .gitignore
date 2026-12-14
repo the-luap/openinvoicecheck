@@ -1,0 +1,28 @@
+# Lokale Python-Umgebung
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+.DS_Store
+
+# Lokale Daten, Belege und Zugangsdaten
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.eml
+*.msg
+*.sqlite3
+*.log
+/inbox/
+/private/
+/exports/
+/backups/
+/data/
+*.bundle
