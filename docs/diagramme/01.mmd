@@ -1,0 +1,14 @@
+flowchart TD
+    A["ERP oder Buchhaltung"] --> B["Rechnung erzeugen"]
+    B --> C["Prüfung und Signierung"]
+    C --> D["PDF oder XML per E-Mail"]
+    C --> E["Signierter Rechnungsnachweis"]
+    D --> F["Rechnungseingang"]
+    E --> G["Verifizierungsdienst"]
+    F --> H["Automatische Prüfung"]
+    G --> H
+    I["Lieferantenhistorie"] --> H
+    J["DNS und Unternehmensidentität"] --> H
+    H --> K["Unauffällig"]
+    H --> L["Manuelle Prüfung"]
+    H --> M["Zahlung sperren"]
