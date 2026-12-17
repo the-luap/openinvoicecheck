@@ -1,4 +1,4 @@
-"""Überprüft 6.000 Zustandskombinationen. Ausführung im Projekt mit python3 -m checks.matrix."""
+"""Check 6,000 combinations with python3 -m checks.matrix."""
 from collections import Counter
 from dataclasses import replace
 from itertools import product
@@ -43,11 +43,11 @@ class Matrix(unittest.TestCase):
                     self.assertIs(evaluate(conflict).route, Route.STOP)
                     self.assertIs(evaluate(unknown).route, Route.REVIEW)
         self.assertEqual(sum(counts.values()), 6000)
-        # Regression für diese feste Auswahl, keine Schätzung realer Anteile.
+        # Regression counts for this sample, not population estimates.
         self.assertEqual(dict(counts), {
-            'SPERRE': 4336, 'KLAERUNG': 1573, 'VIER_AUGEN': 53, 'REGELPROZESS': 38
+            'BLOCKED': 4336, 'CLARIFY': 1573, 'SECOND_REVIEW': 53, 'STANDARD': 38
         })
-        print("6.000 Kombinationen geprüft.", dict(counts))
+        print("6,000 combinations checked.", dict(counts))
 
 
 if __name__ == '__main__':

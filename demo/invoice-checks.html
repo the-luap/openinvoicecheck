@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+  <title>Which check detects the problem? · ITP-MVP</title>
+  <style>
+    :root {
+      --font-size-base: 1rem; --red: #b51d35; --orange: #985200; --muted-foreground: #20694f;
+      --ink: #1b2b3e; --dim: #506079; --paper: #fff; --backdrop: #f0f3f5;
+      --edge: #d7dfe7; --highlight: #035e60; --shade: #e6f4f2;
+      background:var(--backdrop); color:var(--ink); font:100%/1.48 system-ui,sans-serif;
+    }
+    @media(prefers-color-scheme:dark) {
+      :root {--red:#ff939d; --orange:#f6c883; --muted-foreground:#85dcc3;
+        --ink:#f3f7fd; --dim:#b5c5d6; --paper:#18222c; --backdrop:#0f1721;
+        --edge:#3b4a57; --highlight:#9ee3d6; --shade:#1b3c3b;}
+    }
+    * {box-sizing:border-box}
+    body {margin:auto; padding:clamp(.65rem,3vw,2rem); max-width:58rem}
+    main {padding:clamp(.75rem,3vw,2.1rem);background:var(--paper); border:1px solid var(--edge);border-radius:1rem}
+    header {display:flex;flex-wrap:wrap;justify-content:space-between;margin-bottom:1rem;gap:.45rem;
+      font-size:.8rem;letter-spacing:.07em;color:var(--highlight);font-weight:680}
+    h1 {font-size:clamp(1.45rem,4vw,2rem); letter-spacing:-.03em;line-height:1.2;margin:.1rem 0 .4rem}
+    .text-muted,footer {color:var(--dim)}
+    .text-small,footer {font-size:.875rem}
+    .viz-controls {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));gap:.9rem;margin:.5rem 0}
+    label {font-size:.875rem;font-weight:650;min-width:0}
+    select {display:block;width:100%;margin-top:.3rem; padding:.7rem .45rem;border:1px solid var(--edge);
+      background:var(--paper);color:inherit;border-radius:.42rem;font:normal 1rem system-ui,sans-serif}
+    select:focus-visible {outline:3px solid var(--highlight);outline-offset:2px}
+    table {border-collapse:collapse}
+    th,td {padding:.55rem .28rem .55rem 0;vertical-align:top;text-align:left}
+    thead th {font-size:.88rem;color:var(--dim)}
+    tbody th {font-weight:540}
+    tr {border-bottom:1px solid var(--edge)}
+    #rs-action {background:var(--shade);color:var(--highlight);padding:1rem;border-radius:.55rem}
+    #rs-facts {font-weight:630}
+    .sr-only {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+    footer {margin-top:1rem; max-width:80ch}
+    @media (max-width:480px){table {font-size:.88rem}select {font-size:.94rem}}
+  </style>
+</head>
+<body>
+<header><span>ITP / INVOICE REVIEW</span><span>08 CASES · 02 REFERENCE SOURCES</span></header>
+<main>
+<noscript>Enable JavaScript for the interactive comparison.</noscript>
+<div id="invoice-scenarios" lang="en">
+  <style>
+    #invoice-scenarios {display:grid;gap:calc(var(--font-size-base) * .75);min-width:0}
+    #invoice-scenarios .rs-outcome {display:grid;grid-template-columns:auto minmax(0,1fr);align-items:baseline;gap:calc(var(--font-size-base) * .5)}
+    #invoice-scenarios .rs-symbol {font-weight:500; text-align:center; width:1em}
+    #invoice-scenarios .rs-stop {color:var(--red)}
+    #invoice-scenarios .rs-open {color:var(--orange)}
+    #invoice-scenarios .rs-match {color:var(--muted-foreground)}
+    #invoice-scenarios .rs-name {font-weight:500}
+    #invoice-scenarios .rs-result {display:grid;gap:calc(var(--font-size-base) * .5)}
+    #invoice-scenarios td, #invoice-scenarios th {hyphens:auto;overflow-wrap:anywhere}
+    #invoice-scenarios table {table-layout:fixed;width:100%}
+    #invoice-scenarios .rs-title {width:37%}
+    #invoice-scenarios .rs-help {display:flex;flex-wrap:wrap;column-gap:var(--font-size-base);row-gap:calc(var(--font-size-base) * .25)}
+  </style>
+  <div class="rs-heading"><h1>Which check detects the problem?</h1><span class="text-small text-muted">Scenarios with synthetic payment details</span></div>
+  <div class="viz-controls">
+    <label class="form-label">Scenario
+      <select class="form-select" id="rs-case">
+        <option value="mail">Payee changed by email only</option>
+        <option value="look">Lookalike domain</option>
+        <option value="xml">IBAN changed only in XML</option>
+        <option value="amount">Amount increased after signing</option>
+        <option value="bank">Genuine account change</option>
+        <option value="copy">Duplicate invoice</option>
+        <option value="erp">Fictitious delivery in the ERP</option>
+        <option value="remove">Signature evidence removed</option>
+      </select>
+    </label>
+    <label class="form-label">Supplier details
+      <select class="form-select" id="rs-reference">
+        <option value="known">Independently confirmed</option>
+        <option value="unknown">From the message alone</option>
+      </select>
+    </label>
+  </div>
+  <div class="rs-result" aria-live="polite" aria-atomic="true">
+    <div id="rs-facts" class="rs-name"></div>
+    <table class="table table-sm" aria-label="Results by check">
+      <thead><tr><th scope="col" class="rs-title">Check</th><th scope="col">Simulated result</th></tr></thead>
+      <tbody id="rs-body"></tbody>
+    </table>
+    <div id="rs-action" class="rs-name"></div>
+  </div>
+  <div class="rs-help text-small">
+    <span><span class="rs-symbol rs-stop">✕</span> Conflict</span>
+    <span><span class="rs-symbol rs-open">?</span> Needs clarification</span>
+    <span><span class="rs-symbol rs-match">✓</span> No conflict in this check</span>
+  </div>
+</div>
+<script>
+(() => {
+  const root = document.getElementById('invoice-scenarios');
+  const $ = sel => root.querySelector(sel);
+  const cases = {
+    mail: ['Invoice lists account A · Email requests payment to company B at account B', 'Stop payment to B and investigate the claimed assignment.'],
+    look: ['Lookalike domain · Own key · Matching name for account B', 'Compare the domain with the approved supplier record.'],
+    xml: ['PDF shows account A · XML and transfer show B', 'Stop and request a consistent original.'],
+    amount: ['PDF and XML changed from €1,200 to €12,000 · Account A', 'Compare the original with the approved order value.'],
+    bank: ['Genuine invoice · Supplier switches from A to C', 'Obtain independent confirmation for C before proceeding.'],
+    copy: ['Same document · First payment already booked', 'Stop the second payment and check the open item.'],
+    erp: ['Genuine company key · Approved account A · No service delivered', 'Check the underlying delivery independently.'],
+    remove: ['Unchanged file · Separate signature evidence missing', 'Request the agreed evidence through a known contact.']
+  };
+  const render = () => {
+    const key = $('#rs-case').value;
+    const known = $('#rs-reference').value === 'known';
+    const look = key === 'look', xml = key === 'xml', mail = key === 'mail';
+    const rows = [];
+    function add(label, condition) { rows.push([label, ...condition]); }
+    add('Domain and sender', !known ? ['open','No independent domain record'] : look ? ['stop','Unexpected domain'] : ['match','Known domain']);
+    add('DNS hash of the invoice IBAN', xml ? ['stop','XML lists B, DNS confirms A'] : look ? ['match','The other domain confirms its own account B'] : key === 'bank' ? ['match','DNS already updated to C'] : ['match','Account A matches the record']);
+    add('File signature', key === 'remove' ? ['open',known ? 'Required evidence missing' : 'No evidence available'] : xml || key === 'amount' ? ['stop','Document differs from signed version'] : !known ? ['open','Valid signature with a key from the claimed domain only'] : look ? ['stop','Unexpected key for this supplier'] : ['match','File and approved key match']);
+    add('PDF, XML and payment', xml ? ['stop','PDF and XML disagree'] : mail ? ['stop','Payment differs from document'] : ['match','Amount and destination agree']);
+    add('Approved accounts', !known ? ['open','No approved account on file'] : key === 'bank' ? ['open','Account C is new'] : mail || xml || look ? ['stop','Account B is unapproved'] : ['match','Known account A']);
+    add('Verification of Payee', xml ? ['stop','Supplier name does not match B'] : mail || look ? ['match','Company B matches account B'] : ['match','Account holder and IBAN match']);
+    add('Duplicate check', key === 'copy' ? ['stop','Invoice already paid'] : ['match','No identical document in the journal']);
+    $('#rs-facts').textContent = cases[key][0];
+    $('#rs-body').replaceChildren(...rows.map(([name, status, detail]) => {
+      const tr = document.createElement('tr');
+      const th = document.createElement('th');
+      th.scope = 'row';
+      th.textContent = name;
+      const td = document.createElement('td');
+      const result = document.createElement('div');
+      result.className = 'rs-outcome';
+      const symbol = document.createElement('span');
+      symbol.className = 'rs-symbol rs-' + status;
+      symbol.setAttribute('aria-hidden','true');
+      symbol.textContent = {match:'✓',open:'?',stop:'✕'}[status];
+      const reason = document.createElement('span');
+      const accessible = document.createElement('span');
+      accessible.className = 'sr-only';
+      accessible.textContent = {match:'No conflict. ',open:'Needs clarification. ',stop:'Conflict. '}[status];
+      reason.append(accessible, detail);
+      result.append(symbol, reason);
+      td.append(result);
+      tr.append(th,td);
+      return tr;
+    }));
+    $('#rs-action').textContent = !known && look ? 'Without a reference, a different company can confirm itself.' : !known && key === 'remove' ? 'Without an agreement, signature requirements are unknown.' : cases[key][1];
+  };
+  root.querySelectorAll('select').forEach(control => control.addEventListener('change', render));
+  render();
+})();
+</script>
+</main>
+<footer>Local simulation using synthetic data. A checkmark cannot authorize a payment. The DNS hash illustrates an earlier idea and provides no ITP evidence.</footer>
+</body>
+</html>

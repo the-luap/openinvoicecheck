@@ -8,7 +8,7 @@ from oic.connections import sync
 
 
 class Command(BaseCommand):
-    help = "Nur explizit eingerichtete Pilotanschlüsse ausführen"
+    help = "Run explicitly configured pilot connections only"
 
     def add_arguments(self, parser):
         parser.add_argument("--once", action="store_true")
@@ -26,12 +26,12 @@ class Command(BaseCommand):
                 ):
                     if not sync(name):
                         self.stderr.write(
-                            f"{name} · Prüfung fehlgeschlagen. Anschlussanleitung prüfen."
+                            f"{name} · Check failed. See the connections guide."
                         )
                         failed.append(name)
                     scheduled[name] = time.monotonic() + interval
             if once:
                 if failed:
-                    raise CommandError("Anschlussprüfung fehlgeschlagen.")
+                    raise CommandError("Connection check failed.")
                 return
             time.sleep(3)

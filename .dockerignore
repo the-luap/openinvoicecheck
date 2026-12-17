@@ -3,12 +3,10 @@
 !manage.py
 !oic/
 !oic/**
-!assets/brand/SVG/OpenInvoCheck-Quer-Negativ.svg
+!assets/brand/SVG/OpenInvoCheck-Horizontal-Inverse.svg
 !assets/brand/Favicon/favicon.svg
-!docs/planung/*.md
-!docs/Implementierungsplan.md
-!docs/Betrieb.md
-!docs/Anschluesse.md
+!docs/planning/*.md
+!docs/*.md
 !docs/openapi.json
 !examples/**
 **/__pycache__/

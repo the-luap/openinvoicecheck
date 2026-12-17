@@ -1,5 +1,5 @@
-// Die lokale Demo mit einem minimalen DOM-Modell durchlaufen.
-const fs=require("fs"), assert=require("node:assert/strict"), vm=require("vm"),src=fs.readFileSync(require('node:path').join(__dirname, '../demo/rechnungen-pruefen.html'),'utf-8');
+// Run the offline demonstration with a minimal DOM.
+const fs=require("fs"), assert=require("node:assert/strict"), vm=require("vm"),src=fs.readFileSync(require('node:path').join(__dirname, '../demo/invoice-checks.html'),'utf-8');
 class Element {
   constructor(type){this.type=type;this.children=[];this.textContent='';}
   append(...children){this.children.push(...children)}
@@ -9,7 +9,7 @@ class Element {
 }
 const ids={};
 for(const m of src.matchAll(/<(\w+)[^>]*\sid="([^"]+)"/g)) ids[m[2]]=new Element(m[1]);
-const root=ids['rechnung-szenarien'];
+const root=ids['invoice-scenarios'];
 root.querySelector=s=>ids[s.slice(1)];
 root.querySelectorAll=s=>Object.values(ids).filter(x=>x.type===s);
 const [cases,refs] = Array.from(src.matchAll(/<select[^>]*>([\s\S]*?)<\/select>/g), m=>Array.from(m[1].matchAll(/value="([^"]+)"/g),v=>v[1]));

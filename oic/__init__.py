@@ -1,1 +1,1 @@
-"""OpenInvoCheck (OIC) – lokale Rechnungsprüfung."""
+"""OpenInvoCheck (OIC) – self-hosted invoice review."""

@@ -7,29 +7,30 @@ from django.utils import timezone
 
 from .access import require
 from .domain import Conflict, field, must
+from .legacy import canonical
 from .models import Assessment, Case, read, seal
 from .services import refresh_locked
 
 RESULTS = {
-    "correct": "Einschätzung stimmt",
-    "held": "Unnötig angehalten",
-    "missed": "Kritische Abweichung übersehen",
-    "other": "Weitere Abweichung",
+    "correct": "Assessment correct",
+    "held": "Unnecessary hold",
+    "missed": "Critical discrepancy missed",
+    "other": "Other discrepancy",
 }
 
 
 @transaction.atomic
 def assess(user, pk, version, raw):
-    require(user, "Zweitprüfung")
+    require(user, "Reviewer")
     case = Case.objects.select_for_update().get(pk=pk)
     refresh_locked(case)
     if (
         str(version) != str(case.version)
         or case.assessments.filter(version=case.version).exists()
     ):
-        raise Conflict("Dieser Prüfstand ist veraltet oder wurde bereits bewertet.")
+        raise Conflict("Version out of date or already assessed.")
     result = field(raw, "result")
-    must(result in RESULTS, "Bewertung wählen.")
+    must(result in RESULTS, "Select an assessment.")
     Assessment.objects.create(
         case=case,
         version=case.version,
@@ -42,14 +43,14 @@ def assess(user, pk, version, raw):
 def segment(data):
     erp = data.get("erp")
     if not erp:
-        return "Unbekannt"
+        return "Unknown"
     if erp["status"] == "first":
-        return "Erstkonto"
+        return "First account"
     if erp["account"] != data["payment"]["iban"]:
-        return "Kontowechsel"
+        return "Account change"
     if erp["status"] == "paid":
-        return "Bestandskonto"
-    return "Sonstige"
+        return "Existing account"
+    return "Other"
 
 
 def report():
@@ -81,12 +82,12 @@ def report():
         )
         row["changed"] += case.draft > 1
         row["called"] += any(
-            e.action in ("Rückruf bestätigt", "Widerspruch beim Rückruf")
+            canonical(e.action) in ("Callback confirmed", "Callback discrepancy")
             for e in events
         )
         row["sampled"] += any(a.version == case.version for a in case.assessments.all())
         for event in events:
-            if event.action == "Entwurf und Bankanzeige gegengeprüft":
+            if canonical(event.action) == "Draft and bank response reviewed":
                 times.setdefault(name, []).append(
                     (event.created - first.created).total_seconds() / 60
                 )

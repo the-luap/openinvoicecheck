@@ -1,22 +1,22 @@
-{% extends "base.html" %}{% block title %}Betrieb{% endblock %}{% block main %}
-<div class="heading row"><div><h1>Betriebsprüfung</h1><p>{{ pending }} wartende Importaufträge · Letztes Lebenszeichen maximal 90 Sekunden alt</p></div><a class="button" href="/betrieb/">Erneut prüfen</a></div>
-<div class="columns"><section class="card"><h2>Systemstatus</h2>{% for label,value,ok,id in checks %}
-<div class="item row"><div><strong>{{ label }}</strong><small>{{ value|default:"Kein Nachweis" }}</small></div><a class="tag {% if ok %}REGELPROZESS{% else %}KLAERUNG{% endif %}" href="/hilfe/?q={{ id }}">{% if ok %}✓ Geprüft{% else %}Prüfen{% endif %} · {{ id }}</a></div>{% endfor %}</section>
-<aside class="card"><h2>Vor dem Pilotbetrieb</h2><p>Getrennte Prüfung durch Betrieb und Fachteam erforderlich. Die aktuelle Verbindung allein belegt keine Betriebsfreigabe.</p>
-<p><a href="/hilfe/?doc=connections">Anschlüsse einrichten und testen</a></p><p><a href="/hilfe/?q=B05">Zugriff und Protokolle</a></p><p><a href="/hilfe/?q=B06">Rücksicherung</a></p><p><a href="/hilfe/?q=B07">Update und Ausfall</a></p><p><a href="/hilfe/?q=B09">ERP-Prüfpunkt</a></p></aside></div>
+{% extends "base.html" %}{% load i18n labels %}{% block title %}{% translate "Operations" %}{% endblock %}{% block main %}
+<div class="heading row"><div><h1>{% translate "Operational checks" %}</h1><p>{{ pending }} {% translate "pending imports · Heartbeats must be less than 90 seconds old" %}</p></div><a class="button" href="/operations/">{% translate "Retry" %}</a></div>
+<div class="columns"><section class="card"><h2>{% translate "System status" %}</h2>{% for label,value,ok,id in checks %}
+<div class="item row"><div><strong>{{ label|ui }}</strong><small>{{ value|default:_("No evidence")|ui }}</small></div><a class="tag {% if ok %}STANDARD{% else %}CLARIFY{% endif %}" href="/help/?q={{ id }}">{% if ok %}{% translate "✓ Checked" %}{% else %}{% translate "Check" %}{% endif %} · {{ id }}</a></div>{% endfor %}</section>
+<aside class="card"><h2>{% translate "Before the pilot" %}</h2><p>{% translate "Operations and business teams must both verify readiness. A working connection alone does not establish approval." %}</p>
+<p><a href="/help/?doc=connections">{% translate "Set up and test connections" %}</a></p><p><a href="/help/?q=B05">{% translate "Access and logging" %}</a></p><p><a href="/help/?q=B06">{% translate "Restore" %}</a></p><p><a href="/help/?q=B07">{% translate "Updates and outages" %}</a></p><p><a href="/help/?q=B09">{% translate "ERP checkpoint" %}</a></p></aside></div>
 <section class="card">
-<h2>Externe Betriebskontrollen</h2>
-<p>Manuelle Nachweise mit Prüfzeit und Ablauf. Offene Aufgaben und fehlgeschlagene Tests vor dem Einsatz klären.</p>
+<h2>{% translate "External controls" %}</h2>
+<p>{% translate "Manual evidence includes a check time and expiry. Resolve open tasks and failed tests before use." %}</p>
 {% for x in controls %}
 <details class="item doc" id="{{ x.code }}">
-<summary>{{ x.code }} · {{ x.title }} &nbsp; / &nbsp; {{ x.result }}</summary>
+<summary>{{ x.code }} · {{ x.title|ui }} &nbsp; / &nbsp; {{ x.result|ui }}</summary>
 {{ x.guide|safe }}
-{% if x.last %}<p>Zuletzt {{ x.last.created|date:"d.m.Y H:i" }} · {{ x.last.actor }} · Referenz {{ x.ref }} · gültig bis {{ x.last.expires|date:"d.m.Y H:i" }}</p>{% endif %}
-<form class="edit" method="post" action="/betrieb/{{ x.code }}/">{% csrf_token %}
-<label>Prüfergebnis<select name="result" required><option value="">Bitte auswählen</option><option>offen</option><option>fehlgeschlagen</option><option>belegt</option></select></label>
-<label>Interne Prüf- oder Ticketreferenz ohne Zugangsdaten<input name="source" required maxlength="180"></label>
-<label>Gültig für Tage gemäß Betriebsregel<input type="number" name="days" min="1" max="365" required></label>
-<button>Prüfvermerk speichern</button>
+{% if x.last %}<p>{% translate "Last checked" %} {{ x.last.created|date:"SHORT_DATETIME_FORMAT" }} · {{ x.last.actor|ui }} {% translate "· Reference" %} {{ x.ref }} {% translate "· Valid until" %} {{ x.last.expires|date:"SHORT_DATETIME_FORMAT" }}</p>{% endif %}
+<form class="edit" method="post" action="/operations/{{ x.code }}/">{% csrf_token %}
+<label>{% translate "Check result" %}<select name="result" required><option value="">{% translate "Select an option" %}</option><option value="open">{% translate "open" %}</option><option value="failed">{% translate "failed" %}</option><option value="documented">{% translate "documented" %}</option></select></label>
+<label>{% translate "Internal review or ticket reference without credentials" %}<input name="source" required maxlength="180"></label>
+<label>{% translate "Validity in days under operating policy" %}<input type="number" name="days" min="1" max="365" required></label>
+<button>{% translate "Save check" %}</button>
 </form></details>
 {% endfor %}</section>
 {% endblock %}

@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="de">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'unsafe-inline'; object-src 'none'; base-uri 'none'">
-<title>Sichere Rechnungsprüfung · ITP-MVP</title>
+<title>Invoice review · ITP-MVP</title>
 <style>
 *{box-sizing:border-box} html{scroll-padding-top:2rem} body{margin:0 auto;background:#fcfcfa;color:#1a3045;font:1rem/1.62 system-ui,sans-serif}
 main,header{width:min(94%,56rem);margin-inline:auto}header{padding:3rem 0 1.7rem}
@@ -33,517 +33,161 @@ figure{margin:1.5rem 0;text-align:center}img{margin:auto;max-width:100%;height:a
 </head>
 <body>
 <header id="start">
-<small>ITP-MVP · Projektstand 0.1 · 14. Dezember 2026</small>
-<strong>Sichere Rechnungsprüfung</strong>
-<p>Das technische Konzept beschreibt, wie der Käufer Rechnungen mit bestätigten Bestell-, Lieferanten- und Kontodaten abgleicht.</p>
-<nav aria-label="Inhalt"><a href="#konzept">Technisches Konzept</a><a href="#diagramme">Architektur und Abläufe</a><a href="../demo/rechnungen-pruefen.html">Stresstest öffnen →</a></nav>
-<p><small>Lokale Lesefassung. Das Git-Tag <code>referenz-0.1</code> enthält die drei Dateien der ersten ZIP. Ausführungsanleitungen stehen in der <a href="../README.md">README</a>.</small></p>
+<small>ITP-MVP · Technical design · Observation mode</small>
+<strong>Invoice review</strong>
+<p>Compare incoming invoices with approved orders, suppliers and payment accounts.</p>
+<nav aria-label="Contents"><a href="#design">Technical design</a><a href="#diagrams">Architecture and workflows</a><a href="../demo/invoice-checks.html">Explore scenarios →</a></nav>
+<p><small>Offline guide. The <code>referenz-0.1</code> tag preserves the original reference files. See the <a href="../README.md">README</a>.</small></p>
 </header>
-<main><section id="konzept"><h1 id="konzept-sichere-rechnungsprüfung-mit-itp">Sichere Rechnungsprüfung mit ITP</h1><details><summary>Kapitel anzeigen</summary><div class="chapters"><a href="#konzept-1-was-der-erste-pilot-leisten-soll">1. Was der erste Pilot leisten soll</a><a href="#konzept-2-die-zuordnung-von-firma-domain-und-iban">2. Die Zuordnung von Firma, Domain und IBAN</a><a href="#konzept-3-rückruf-als-definierter-arbeitsablauf">3. Rückruf als definierter Arbeitsablauf</a><a href="#konzept-4-itp-im-mvp">4. ITP im MVP</a><a href="#konzept-5-architektur-für-den-eigenbetrieb">5. Architektur für den Eigenbetrieb</a><a href="#konzept-6-entscheidungsregeln">6. Entscheidungsregeln</a><a href="#konzept-7-dezentraler-betrieb-und-offene-entwicklung">7. Dezentraler Betrieb und offene Entwicklung</a><a href="#konzept-8-umsetzung-und-abnahme">8. Umsetzung und Abnahme</a></div></details>
-<p><strong>Technisches MVP-Konzept · Version 0.1 · 14. Dezember 2026</strong></p>
-<p><strong>Einsatzbereich</strong> Deutsche B2B-Einkäufe, EUR, SEPA-Überweisung, ein direkter Zahlungsempfänger. Eigenbetrieb pro Unternehmen. Die bestehende Buchhaltung behält die Zahlungsfreigabe. Der Pilot kann zunächst vollständig beobachtend laufen.</p>
-<h2 id="konzept-1-was-der-erste-pilot-leisten-soll">1. Was der erste Pilot leisten soll</h2>
-<p>Die Buchhaltung will erkennen, wenn eine plausible Rechnung zur falschen Zahlung führt. Der Lieferant darf sein bisheriges Rechnungsprogramm behalten. Er muss sich weder registrieren noch einen DNS-Eintrag setzen. Wenn seine Software bereits einen ITP-Nachweis erzeugt, kann der Empfänger diesen zusätzlich prüfen.</p>
-<p>Der wichtigste Zeitpunkt ist die <strong>Bestellung</strong>. Der Einkauf hält vor dem Rechnungseingang fest, wen er beauftragt hat, über welchen Weg er mit der Firma in Kontakt steht und welche Angaben bereits unabhängig bestätigt sind. Fehlt diese Grundlage, kann die Software sie aus einer einzigen Nachricht nicht sicher rekonstruieren.</p>
-<p><strong>Produktgrenze.</strong> Ein unsignierter Anhang bleibt ohne kryptografischen Herkunftsnachweis. Die lokale Prüfung kann trotzdem feststellen, dass Auftrag, Leistung, Identität und Zahlungskonto unabhängig bestätigt wurden. Eine Bestätigung per Telefon gilt für den konkret besprochenen Vorgang. Sie ist keine ITP-Attestierung. Der Pilot erteilt keine Zahlungsaufträge.</p>
-<p><strong>Schnelleinstieg.</strong> Abschnitt 2 erklärt die Identitätsprüfung, Abschnitt 3 den Rückruf. Für die Implementierung behandeln die Abschnitte 4 bis 6 das Protokoll, die Systemarchitektur und die Entscheidungsregeln. In den Abschnitten 7 und 8 stehen Betrieb, Testfälle und Abnahmekriterien.</p>
-<h3 id="konzept-vier-typische-erstkontakte">Vier typische Erstkontakte</h3>
+<main><section id="design"><h1 id="design-invoice-review-and-the-itp-pilot">Invoice review and the ITP pilot</h1><details><summary>Show chapters</summary><div class="chapters"><a href="#design-1-what-the-buyer-needs-to-establish">1. What the buyer needs to establish</a><a href="#design-2-identity-channel-and-account">2. Identity, channel and account</a><a href="#design-3-callback-procedure">3. Callback procedure</a><a href="#design-4-itp-exchange-and-verification">4. ITP exchange and verification</a><a href="#design-5-self-hosted-architecture">5. Self-hosted architecture</a><a href="#design-6-decision-precedence">6. Decision precedence</a><a href="#design-7-deployment-boundaries">7. Deployment boundaries</a><a href="#design-8-acceptance">8. Acceptance</a></div></details>
+<h2 id="design-1-what-the-buyer-needs-to-establish">1. What the buyer needs to establish</h2>
+<p>A document contains claims about the issuer, the business transaction and where money should go. Check each against a source established independently of the current message. OIC targets one direct supplier, one buyer per installation, EUR and one account. The buyer keeps payment authority in its existing systems.</p>
 <div class="scroll"><table>
 <thead>
 <tr>
-<th>Ausgangslage</th>
-<th>Handlung beim Käufer</th>
-<th>Aufwand für den Lieferanten</th>
+<th>Situation</th>
+<th>Evidence to obtain</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Auftrag, vereinbarter Versandweg und IBAN liegen in unabhängig bestätigten Vertragsdaten vor</td>
-<td>Daten und Leistung abgleichen, aktuellen Banktreffer prüfen, erstmalige Kontonutzung im Vier-Augen-Prinzip bestätigen</td>
-<td>Keine zusätzliche Aktion</td>
+<td>First invoice, unknown supplier</td>
+<td>Procurement checks the legal entity, contract, delivery and contact independently.</td>
 </tr>
 <tr>
-<td>Auftrag und Firma sind klar, die IBAN steht erstmals in der Rechnung</td>
-<td>Bankabgleich mit dem erwarteten Empfänger, Rückruf über die bekannte Zentrale, danach Vier-Augen-Prüfung</td>
-<td>Ein Gespräch</td>
+<td>Known supplier, first account</td>
+<td>Confirm the exact IBAN in an independent contract or through a controlled callback.</td>
 </tr>
 <tr>
-<td>ITP-Umschlag, bestätigte Firmenidentität, gültiger Kontonachweis und Bestellung passen zusammen</td>
-<td>Schlüsselalter, Status und aktuelle Bankantwort prüfen, Erstauszahlung persönlich kontrollieren</td>
-<td>Keine Aktion pro Rechnung, sofern der Anbieter ITP bereits eingerichtet hat</td>
+<td>Known account</td>
+<td>Check explicit approval, evidence of prior payment and the current bank result.</td>
 </tr>
 <tr>
-<td>Keine Bestellung, kein bestätigter Kontakt, alle Daten aus derselben Nachricht</td>
-<td>Vorgang offenhalten, Bedarfsträger identifizieren, unabhängigen Kontakt aufbauen</td>
-<td>Gegebenenfalls einmalige schriftliche oder telefonische Bestätigung</td>
+<td>Changed account</td>
+<td>Call a previously verified contact, repeat the bank check and require a second reviewer.</td>
 </tr>
 </tbody>
 </table></div>
-<h3 id="konzept-was-als-unabhängige-quelle-zählt">Was als unabhängige Quelle zählt</h3>
-<p>Ein Vertrag kann nur dann den Rückruf ersetzen, wenn seine Herkunft bereits überprüft wurde. Ein Vertrag im selben Mailverlauf, eine signierte Mail des möglicherweise übernommenen Kontos oder eine aus der ersten Rechnung automatisch angelegte Lieferantenkarte zählen dafür nicht. Eine übernommene Mailbox kann echte ältere Nachrichten enthalten. Nur eine schon zuvor geprüfte Vereinbarung oder ein separater Kontakt trägt die Freigabe. Pro Nachweis werden Quelle, Ursprungsgruppe, Zeitpunkt, Geltungsbereich und Prüfer gespeichert. Mehrere Angaben aus einer Ursprungsgruppe erhöhen die Vertrauensstufe nicht.</p>
-<h2 id="konzept-2-die-zuordnung-von-firma-domain-und-iban">2. Die Zuordnung von Firma, Domain und IBAN</h2>
-<p>ITP nutzt eine Teilnehmerkennung (Participant Identifier, PID). Sie bezeichnet die beteiligte Partei im Protokoll. Eine PID ist erst belastbar, wenn ein akzeptierter Nachweis sie mit dem richtigen Schlüssel verbindet. Die lokale Lieferantenakte enthält zusätzlich den Bezug zum eigenen Auftrag.</p>
-<p>Intern gibt es eine stabile, zufällige <code>supplier_id</code> je Rechtsträger und Käufer. Dazu kommen einzeln bestätigte Beziehungen. Eine Domain kann mehrere Gesellschaften bedienen. Eine Gesellschaft kann mehrere Domains, Schlüssel und Konten haben.</p>
+<p>A forwarded email, a QR code or a new contact printed on the invoice cannot corroborate the same message. A signed invoice can still describe an undelivered service.</p>
+<h2 id="design-2-identity-channel-and-account">2. Identity, channel and account</h2>
+<p>Procurement starts from the approved purchase order. Resolve legal entity, address and company identifiers using independent registry records. Distinguish the contracting party from similarly named companies. Confirm delivery and the exact amount due. Escalate assignments, partial payments and multiple beneficiaries.</p>
+<p>For a new domain, obtain confirmation through an established channel and record the source and effective date. DNS, HTTPS and mail authentication help assess channel control. A domain can publish matching claims about itself. Establish the link to the expected supplier independently.</p>
+<p>Normalize and validate the full IBAN, keeping the original for review. Use the expected legal payee from the order for the bank check. Preserve the exact response, time, source and draft. A close match requires investigation. An unavailable response stays open. A mismatch blocks the case. A match alone cannot establish supplier intent.</p>
+<h2 id="design-3-callback-procedure">3. Callback procedure</h2>
+<p>Open the previously verified contact in Procurement. Call through the known switchboard and ask for an authorized billing contact. Ask the contact to state the invoice number, amount, payee and full IBAN without offering suggested values. Record the role and internal reference. Compare all fields to the current draft. Follow <a href="planning/External-checks.md">F04 and F05</a> on any discrepancy.</p>
+<p>Bind the observation to the buyer, supplier, order, invoice digest, payment details and current revision. A different reviewer examines the final draft and bank display. A master data change requires a separate ERP approval process.</p>
+<h2 id="design-4-itp-exchange-and-verification">4. ITP exchange and verification</h2>
+<p>The reference design uses the experimental <a href="https://www.ietf.org/archive/id/draft-martinez-itp-core-00.html">Core -00</a> and <a href="https://datatracker.ietf.org/doc/html/draft-martinez-itp-lifecycle-00">Lifecycle -00</a> drafts. The application implements a <a href="Connections.md">restricted import profile</a> with configured keys and a signed verifier report. It does not implement a complete network verifier.</p>
+<h3 id="design-discovery-and-trust">Discovery and trust</h3>
+<p>In a future network deployment start from a known participant identifier or independently accepted domain. A TXT record under <code>_itp</code> and HTTPS metadata under <code>/.well-known/itp</code> may point to a signed participant document. Treat discovery as a lead. Check issuer identity, allowed algorithms, key purpose, validity and revocation against locally configured trust anchors. Establish the link between entity and key through accepted identity attestations, a validated domain-control chain or a certificate profile with an unambiguous participant mapping. Self-asserted names are insufficient.</p>
+<h3 id="design-evidence-expected-from-a-verifier">Evidence expected from a verifier</h3>
 <div class="scroll"><table>
 <thead>
 <tr>
-<th>Beziehung</th>
-<th>Belastbarer Bezug</th>
-<th>Was allein zu wenig ist</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Auftrag → Firma</td>
-<td>Bestellstamm, verifizierter Vertrag, bestätigter Einkaufskontakt</td>
-<td>Bestellnummer im Anhang, existierendes Unternehmen</td>
-</tr>
-<tr>
-<td>Firma → Rechtsträgerkennung</td>
-<td>Registergericht, Registerart und Nummer bzw. EUID, optional LEI, abgeglichene USt-IdNr.</td>
-<td>Firmenname, Logo, kopierte USt-IdNr.</td>
-</tr>
-<tr>
-<td>Firma → Rechnungsdomain</td>
-<td>Unabhängig vereinbarter Versandweg, bestätigter Rückruf, gültige organisationsgebundene Domainbestätigung</td>
-<td>Impressum, TLS mit bloßer Domainprüfung, DNS, DKIM</td>
-</tr>
-<tr>
-<td>Firma → Signaturschlüssel</td>
-<td>Akzeptiertes ITP-Teilnehmerdokument nach Core §6.2</td>
-<td>Öffentlicher Schlüssel aus derselben Mail</td>
-</tr>
-<tr>
-<td>Zahlungsempfänger → IBAN</td>
-<td>Bankabgleich gegen vorab festgelegten Empfänger, gegebenenfalls ITP-Kontoattest</td>
-<td>Prüfziffer, Bankleitzahl, öffentlicher Hash</td>
-</tr>
-<tr>
-<td>Konkrete Forderung → zulässiges Zielkonto</td>
-<td>Freigegebener Vertrag, unabhängige Bestätigung oder signierte Zahlungsanweisung mit passendem ITP-Kontoattest</td>
-<td>Eine formal gültige IBAN oder ein passender Name</td>
-</tr>
-<tr>
-<td>Beleg → Zahlung</td>
-<td>Übereinstimmung von Empfänger, vollständiger IBAN, Betrag, Währung und Referenz im letzten Zahlungsentwurf</td>
-<td>Prüfung ausschließlich beim Mail-Eingang</td>
-</tr>
-</tbody>
-</table></div>
-<h3 id="konzept-21-firma-und-bestellung">2.1 Firma und Bestellung</h3>
-<ol type="1">
-<li>Auftrag im eigenen ERP ermitteln. Die externe Bestellreferenz ist ein Suchhinweis. Käufer, erwarteten Lieferanten, offenen Auftragswert und Wareneingang oder Leistungsbestätigung separat vergleichen.</li>
-<li>Falls Stammdaten fehlen, zeigt die Anwendung dem Einkauf eine Prüfliste. Bei eingetragenen Unternehmen Registerauszug über das <a href="https://www.handelsregister.de/">Registerportal</a> prüfen. Gericht, Registerart, Nummer, Firma und Sitz protokollieren. Bei Einzelunternehmen ohne eindeutigen Registerbezug bleibt die manuelle Identitätsprüfung erforderlich. Keine automatische Ablehnung wegen fehlender USt-IdNr.</li>
-<li><a href="https://europa.eu/youreurope/business/finance-and-tax/vat/check-vat-number-vies/index_de.htm">VIES</a> und das <a href="https://online.portal.bzst.de/SharedDocs/Leistungsbeschreibung/DE/gueltigkeit_einer_umsatzsteuer-identifikationsnummer_nach_18_e_UStG.html">BZSt</a> liefern ergänzende Steuerprüfungen im jeweiligen Anwendungsbereich. Das reguläre BZSt-Bestätigungsverfahren für ausländische Nummern ist kein allgemeiner deutscher Firmenabgleich. Ein Ausfall bleibt unbekannt.</li>
-<li>Eine deutsche EU-USt-IdNr. wird für den ITP-Vergleich ohne Länderpräfix abgebildet. So wird etwa aus der fiktiven Nummer <code>DE123456789</code> die PID <code>tax:DE:vat:123456789</code>. Das Umformatieren bestätigt keine Identität. Gemeinsame Steuerkennungen einer Gruppe reichen nicht als eindeutige Primärkennung. Andere PID-Typen nur über einen belegten Zusammenhang verknüpfen. <a href="https://www.ietf.org/archive/id/draft-martinez-itp-core-00.html#section-4">Core §4 und Anhang B</a></li>
-</ol>
-<h3 id="konzept-22-domain-und-versandweg">2.2 Domain und Versandweg</h3>
-<ul>
-<li>Vorab vereinbarte Domain in normalisierter ASCII-Form speichern. Den sichtbaren Absender, die authentifizierte Signaturdomain und die Antwortadresse separat anzeigen. Nur Ergebnisse des eigenen vorgeschalteten Mailservers auswerten. Kein pauschales Vertrauen in alle Absender eines Versanddienstleisters.</li>
-<li>Für einen Rechnungsdienstleister die Beziehung zwischen Firma, Dienst und konkreter Mandantenkennung oder Signaturschlüssel prüfen. Bei Sammeldomains wie Freemail keine unternehmensweite Bindung erstellen.</li>
-<li>Ein vorhandenes, gültiges qualifiziertes Website-Zertifikat (QWAC) mit eindeutiger Unternehmenszuordnung kann die Beziehung zwischen Firma und Webdomain stützen. Dies belegt weder die Berechtigung einer konkreten Mailbox noch die Freigabe eines Kontos. <a href="https://eur-lex.europa.eu/legal-content/DE/TXT/?uri=CELEX:02014R0910-20241018">eIDAS, Anhang IV</a></li>
-<li>Das Impressum dient zum Erkennen von Widersprüchen. Eine aus der verdächtigen Mail stammende Domain darf sich nicht selbst bestätigen. <a href="https://www.rfc-editor.org/rfc/rfc6376">DKIM nach RFC 6376</a> liefert einen Bezug zur Signaturdomain.</li>
-<li><strong>Unbekannt bleibt unbekannt.</strong> Eine valide ITP-Herkunft mit erwarteter Firmenkennung oder ein unabhängiger Rückruf zum konkreten Beleg kann eine unbekannte Maildomain für diesen Vorgang entbehrlich machen. Daraus entsteht keine dauerhafte Domainfreigabe. Eine aktiv widersprüchliche Domain wird als eigener Konflikt behandelt.</li>
-</ul>
-<h3 id="konzept-23-konto-und-zahlungsempfänger">2.3 Konto und Zahlungsempfänger</h3>
-<p><strong>Den erwarteten Namen oder die erwartete Kennung aus der bestätigten Bestellung holen.</strong> Damit lässt sich auch der Fall erkennen, in dem jemand Name und IBAN zugleich austauscht. Ausschließlich die zu prüfende IBAN stammt aus dem Beleg. Eine abweichende Zahlstelle wird im MVP angehalten, auch wenn sie ein seriöses Factoringunternehmen ist. Die Abtretung muss außerhalb dieses Standardpfads nachgewiesen werden.</p>
-<ol type="1">
-<li>Vollständige IBAN normieren, Länderformat und Prüfziffer validieren. Original zur Nachvollziehbarkeit aufbewahren. Auffällige Zeichen zur Klärung vorlegen.</li>
-<li>Wenn Bankkanal und Empfängerbank dies unterstützen, die IBAN mit einer bereits verifizierten eindeutigen Kennung des Rechtsträgers abgleichen. Je nach Verfahren kommen insbesondere LEI, EUID oder Steuerkennung in Betracht. Verfügbarkeit je Bank und Zahlungsweg vorab testen. <a href="https://eur-lex.europa.eu/eli/reg/2024/886/oj?locale=de">EU 2024/886, Art. 5c Abs. 1 Buchstabe b der geänderten SEPA-Verordnung</a></li>
-<li>Ansonsten den <a href="https://www.bundesbank.de/dynamic/action/de/aufgaben/unbarer-zahlungsverkehr/veroeffentlichungen/fragen-und-antworten-zu-echtzeitueberweisungen-und-empfaengerueberpruefung/963980/fragen-und-antworten-zu-echtzeitueberweisungen-und-empfaengerueberpruefung-">Namensabgleich der Bank</a> verwenden. Ein Namenstreffer kann gleichnamige Firmen nicht sicher unterscheiden. Bei Namensgleichheit oder unklarer Rechtsform die Firma separat klären.</li>
-<li>Bei echtem Zahlungswunsch die Antwort aus dem Bankportal im konkreten Vorgang erfassen. Später einen vertraglich angebundenen Dienst integrieren. Ein mögliches Beispiel ist <a href="https://developer.iban.com/bav-api">IBAN.com BAV v4</a>. Der Anbieter verlangt <a href="https://www.iban.com/verification-of-payee">Zahlungsabsicht</a>. Keine Massenabfragen ungeprüfter Maileingänge. Nur erwarteten Namen und IBAN an diesen Dienst geben. Ausfälle und Zeitüberschreitungen niemals in Treffer umdeuten.</li>
-<li>Die Bankantwort an den geprüften Namen bzw. die Kennung, die vollständige IBAN, den Zahlungsentwurf, Quelle, Zeit und Gültigkeit binden. Bei Änderungen erneut prüfen. Ein manuell notiertes Ergebnis im Bankportal ist ein interner Prüfvermerk und muss als solcher sichtbar bleiben. Die zweite Person prüft die Bankanzeige selbst.</li>
-</ol>
-<div class="scroll"><table>
-<thead>
-<tr>
-<th>Interner Befund</th>
-<th>Beispiel BAV <code>name_match</code></th>
-<th>Folge</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>MATCH</code></td>
-<td><code>yes</code></td>
-<td>Kontoprüfung bestanden, andere Bedingungen gelten weiter</td>
-</tr>
-<tr>
-<td><code>CLOSE</code></td>
-<td><code>partial</code></td>
-<td>Abweichung klären, niemals vorgeschlagenen Namen automatisch übernehmen</td>
-</tr>
-<tr>
-<td><code>NO_MATCH</code></td>
-<td><code>no</code></td>
-<td>Zahlungsentwurf sperren und Ursache aufklären</td>
-</tr>
-<tr>
-<td><code>UNAVAILABLE</code></td>
-<td><code>unavailable</code>, Fehler oder Timeout</td>
-<td>Offene Prüfung, später neu abgleichen</td>
-</tr>
-<tr>
-<td><code>PENDING</code></td>
-<td>Noch keine Zahlungsabsicht oder Antwort</td>
-<td>Prüfung bei der Zahlungsfreigabe fortsetzen</td>
-</tr>
-</tbody>
-</table></div>
-<p>Beim genannten Anbieter kann <code>valid=true</code> auch für einen Teiltreffer oder eine Antwort ohne Namensentscheidung stehen. Den fachlichen Ergebniswert und Fehlerstatus auswerten. Die bankseitige Prüfung vor Autorisierung bleibt bestehen.</p>
-<h2 id="konzept-3-rückruf-als-definierter-arbeitsablauf">3. Rückruf als definierter Arbeitsablauf</h2>
-<p>Der Lieferant braucht dafür weder Login noch App. Die Oberfläche zeigt zwei getrennte Felder für die vorgeschlagene und die unabhängig bestätigte Bankverbindung.</p>
-<ol type="1">
-<li>Rückrufziel aus einer bereits bestätigten Kontaktkarte, einem unabhängig zustande gekommenen Vertrag oder über den Einkauf ermitteln. Ist keine vertrauenswürdige Nummer verfügbar, kann der Einkauf die Verbindung über einen bekannten Ansprechpartner oder schriftlich über den verifizierten Firmensitz herstellen. Bis dahin bleibt die Rechnung offen. Keine Telefonnummer aus der strittigen Mail, ihrem Anhang oder der darin verlinkten Seite übernehmen. <a href="https://www.europol.europa.eu/cms/sites/default/files/documents/6_invoice_fraud.pdf">Europol zu Rechnungsbetrug</a></li>
-<li>Über die bekannte Zentrale mit der Debitorenbuchhaltung verbinden lassen. „Wir prüfen die erste Rechnung zu unserer Bestellung. Bitte nennen Sie uns Rechnungsnummer, Betrag, den vollständigen Kontoinhaber und die vollständige Ziel-IBAN. Von welcher Adresse versenden Sie Ihre Rechnungen üblicherweise?“</li>
-<li>Antworten zunächst ohne Anzeige der erwarteten IBAN erfassen. Die Anwendung vergleicht alle Stellen. Eine reine Ja-Antwort oder die letzten vier Stellen reichen nicht. Bei Widerspruch keine Freigabe.</li>
-<li>Mitarbeiter, Zeitpunkt, Herkunft der Rufnummer, Funktion des Gesprächspartners, bestätigte Felder und Belegbezug dokumentieren. Eine zweite, getrennt angemeldete Person kontrolliert die Nachweise. Eine Domain wird nur bei ausdrücklicher Bestätigung und separater Freigabe für die Zukunft hinterlegt. Bei einem dauerhaften Kontowechsel ausdrücklich klären, ab wann und für welche Rechnungen die Änderung gilt.</li>
-<li>Den Vorgang an Lieferant, Auftrag, Rechnungshash, Zahlbetrag, Empfänger und Konto binden. Änderungen machen die Freigabe ungültig. Eine spätere IBAN-Änderung benötigt im Pilot immer eine unabhängige Bestätigung. Neue und widerrufene Konten überschreiben nie die Historie.</li>
-</ol>
-<p>Bei dauerhaft nicht möglichem Bankabgleich bleibt der Pilot auf Klärung. Ein erforderlicher betrieblicher Ausnahmeprozess liegt außerhalb seiner positiven Prüfaussage. Weder Zeitablauf noch ein Rückruf heben einen bestätigten Widerspruch automatisch auf.</p>
-<h2 id="konzept-4-itp-im-mvp">4. ITP im MVP</h2>
-<p>Die Architektur folgt den individuellen, experimentellen Entwürfen <a href="https://datatracker.ietf.org/doc/draft-martinez-itp-core/">ITP Core -00</a> und <a href="https://datatracker.ietf.org/doc/draft-martinez-itp-lifecycle/">ITP Lifecycle -00</a>. Beide sind veränderlich. Jede Prüfaussage beinhaltet die verwendete Entwurfs- und Regelversion. Ein Wechsel der Protokollversion braucht eigene Kompatibilitätstests.</p>
-<h3 id="konzept-41-zwei-eingänge-ein-lokaler-prüfprozess">4.1 Zwei Eingänge, ein lokaler Prüfprozess</h3>
-<p><strong>Normaler E-Mail-Anhang.</strong> Das System legt eine lokale Prüfakte an und speichert den Hash der unveränderten Datei. Dieser Hash belegt den Zustand ab Empfang. Die Herkunft bleibt ohne eigenen Nachweis offen. Aus dem Anhang wird niemals ein rückwirkend vom Lieferanten signierter ITP-Umschlag erzeugt.</p>
-<p><strong>Echter ITP-Umschlag.</strong> Die Anwendung importiert einen vorhandenen Umschlag über einen lokalen Dateieingang oder einen Partneradapter. Für den Pilot können zwei kontrollierte Installationen solche Umschläge austauschen. Eine zusätzliche Übertragung als Mailanhang ist eine lokale Transportvereinbarung. Der reguläre ITP-Versand zwischen Netzwerkknoten hat eigene HTTP-Anforderungen. Bei parallel empfangener Datei und Umschlag muss der Hash der tatsächlich genutzten Originaldatei mit dem referenzierten Dokument übereinstimmen. Eine Kopie erzeugt keinen weiteren offenen Posten.</p>
-<p>Der <a href="https://www.ietf.org/archive/id/draft-martinez-itp-core-00.html#section-3.3">Core-Entwurf §3.3</a> trennt einen lokalen Verifizierer von einem vollständigen Versand- oder Empfangsknoten. Für den ersten Pilot ist eine begrenzte Teilmenge vorgesehen. Erst die Umsetzung aller vorgeschriebenen Verifikationsschritte aus §11 rechtfertigt die Bezeichnung als vollständiger Verifizierer. Unbekannte oder nicht implementierte Nachweise führen zu einem sichtbaren offenen Befund. Ein fehlgeschlagener ITP-Nachweis darf nie zum normalen unsignierten Eingang umklassifiziert werden.</p>
-<h3 id="konzept-42-entdecken-und-akzeptieren">4.2 Entdecken und Akzeptieren</h3>
-<ol type="1">
-<li>Ausgangspunkt ist eine bekannte Domain, ein akzeptiertes Teilnehmerdokument oder eine eindeutige PID aus dem eigenen Bestellstamm. Ohne bekannte Domain kann ein konfiguriertes Verzeichnis nach exakt dieser PID gefragt werden. Ein Verzeichnis verteilt signierte Dokumente und erhält kein Freigaberecht.</li>
-<li>Optional <code>_itp.firma.example</code> als TXT mit etwa <code>v=ITP1; id=20261214a</code> abfragen. <code>id</code> beschreibt die Version der Metadaten. <code>pid</code> ist optional und zunächst eine Behauptung. <code>kt</code> bezeichnet zulässige JWK-Fingerabdrücke. Bei mehreren passenden ITP-Einträgen schlägt die Erkennung für diese Domain fehl.</li>
-<li>Über <code>https://firma.example/.well-known/itp</code> die Metadaten und daraus den Verweis auf das signierte Teilnehmerdokument ermitteln. Die Webseite enthält weder Kundendaten noch Zahlungsdetails. Ein gültiges HTTPS-Zertifikat allein reicht zur Akzeptanz nicht aus.</li>
-<li>Signatur des Teilnehmerdokuments mit einem dort enthaltenen, nicht delegierten Schlüssel prüfen. Nur lokal vorkonfigurierte Vertrauensanker akzeptieren. Herausgeber, zulässige Rollen, Attesttypen, Länder, Gültigkeit und Listenfolge prüfen. Ein von der Rechnung selbst mitgelieferter neuer Vertrauensanker wird verworfen.</li>
-</ol>
-<p><a href="https://www.ietf.org/archive/id/draft-martinez-itp-core-00.html#section-6.2">Core §6.2</a> kennt drei alternative Grundlagen für ein Teilnehmerdokument.</p>
-<div class="scroll"><table>
-<thead>
-<tr>
-<th>Pfad</th>
-<th>Erforderliche Nachweise</th>
-<th>Konsequenz für den Pilot</th>
+<th>Step</th>
+<th>Check</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>1</td>
-<td>Ein akzeptierter Herausgeber bindet PID und Schlüssel durch <code>kyb</code> oder <code>tax-registration</code></td>
-<td>Ein vorhandener Anbieter kann die Identifikation übernehmen. Die eigene VIES-Abfrage reicht nicht aus.</td>
+<td>Enforce size limits, strict JSON, unique keys, JWS structure and critical headers.</td>
 </tr>
 <tr>
 <td>2</td>
-<td>Validiertes DNSSEC, passender <code>kt</code> und akzeptiertes <code>domain-control</code> für genau diese Firma, Domain und diesen Schlüssel</td>
-<td>Nutzt die DNS-Idee. Der DNS-Eintrag allein genügt nicht.</td>
+<td>Check participant documents and issuer, seller and buyer identities. Accept direct invoices only in this pilot.</td>
 </tr>
 <tr>
 <td>3</td>
-<td>Signierender Schlüssel mit geeigneter X.509-Kette und eindeutiger PID-Zuordnung nach lokal akzeptiertem Zertifikatsprofil</td>
-<td>Ein passendes Unternehmenssiegel kann den Einstieg erleichtern. Ein normales Webzertifikat genügt nicht.</td>
-</tr>
-</tbody>
-</table></div>
-<p>Pfade 1 und 3 sind ohne eigene Domain möglich. Daraus folgt keine pauschale Bestätigung der Maildomain. Pfad 2 darf die stärkeren Pfade nicht ablösen. Ein späteres Teilnehmerdokument darf bekannte Schlüssel nicht entfernen und keinen protokollierten Widerruf rückgängig machen. Versionsrückschritte ablehnen. Bei gleicher Sequenz und abweichendem Inhalt gelten die Transparenzregeln des Entwurfs. Im Zweifel die Aktualisierung anhalten.</p>
-<p>Für den Testbetrieb werden getrennte, lokal akzeptierte Testanker verwendet. Produktionskonfigurationen dürfen sie nicht laden. Vor einem realen Betrieb muss nachgewiesen sein, wer die benötigten Atteste tatsächlich ausstellt, Statuslisten und Transparenzbelege betreibt und im Schadensfall widerrufen kann. Der Entwurf beschreibt die Referenzimplementierung als in Entwicklung. Ohne nutzbare Herausgeber bleibt der unsignierte lokale Prüfpfad verfügbar.</p>
-<h3 id="konzept-43-prüfablauf-des-itp-adapters">4.3 Prüfablauf des ITP-Adapters</h3>
-<div class="scroll"><table>
-<thead>
-<tr>
-<th>Schritt nach <a href="https://www.ietf.org/archive/id/draft-martinez-itp-core-00.html#section-11">Core §11</a></th>
-<th>Technischer Inhalt</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>1</td>
-<td>Größenlimits, I-JSON, keine doppelten Schlüssel, korrekte JWS-Struktur und kritische Felder</td>
-</tr>
-<tr>
-<td>2</td>
-<td>Teilnehmerdokument und Identitäten des Ausstellers und Verkäufers prüfen. Im Pilot nur Direktrechnung an den erwarteten Käufer. Andere Rollen separat behandeln.</td>
-</tr>
-<tr>
-<td>3</td>
-<td>Signaturen über die empfangenen Bytes prüfen. Keine Neuserialisierung vor der Prüfung. <code>typ</code>, <code>crit</code>, <code>itp_role</code>, <code>kid</code>, <code>alg</code>, <code>sig_algs</code>, Schlüsselrolle und vertrauenswürdige Zeit auswerten.</td>
+<td>Verify signatures over the received bytes with the intended algorithm, key and role.</td>
 </tr>
 <tr>
 <td>4</td>
-<td>Den SHA-256-Digest des Originaldokuments aus den exakten Bytes neu berechnen. Felder des signierten Kerns mit dem strukturierten Beleg abgleichen. Im Pilot nur eingebettetes <code>content_b64</code>, externe <code>href</code> bleiben offen.</td>
+<td>Recompute the original file digest and compare signed fields with the actual document and payment details.</td>
 </tr>
 <tr>
 <td>5</td>
-<td>Transparenzbelege und gegebenenfalls Inklusionsbeweise nachprüfen. Fehlende Registrierung allein ist kein Fälschungsnachweis.</td>
+<td>Verify transparency receipts and inclusion evidence. Distinguish unavailable evidence from a demonstrated conflict.</td>
 </tr>
 <tr>
 <td>6</td>
-<td>Zusätzliche Nachweise und Dokumentfassungen prüfen. Fehlende Pflichtnachweise gesondert darstellen.</td>
+<td>Check supporting evidence and additional document versions. Identify missing mandatory proofs.</td>
 </tr>
 <tr>
 <td>7</td>
-<td>Umschlag und wirtschaftlichen Beleg auf Dubletten prüfen. Erneute Zustellung kann weitere Nachweise enthalten.</td>
+<td>Detect duplicate envelopes and duplicate business invoices while permitting fresh evidence on a redelivery.</td>
 </tr>
 <tr>
 <td>8</td>
-<td>Signierte Statusfolge prüfen. Widersprüche, Korrekturen und Abtretungen im Pilot zurückstellen.</td>
+<td>Check signed status history. Escalate corrections, contradictory states and assignments.</td>
 </tr>
 </tbody>
 </table></div>
-<p>Fehler in den ersten vier Schritten betreffen die Umschlaggültigkeit. Nicht beschaffbare Daten werden lokal als unvollständig markiert. Ergebnisse der Schritte 5–8 werden gesondert ausgewiesen und können den Zahlungsvorgang unabhängig von der Signatur stoppen. Die lokale Bezeichnung <code>VERIFIED</code> ist für vollständig geprüfte, im Pilot unterstützte Fälle reserviert. Andernfalls gilt <code>INCOMPLETE</code>, <code>RECENT</code>, <code>INVALID</code> oder <code>ABSENT</code>. Eine lediglich mathematisch korrekte Signatur erreicht diesen Status nicht.</p>
-<p>Nach Core §6.4 muss eine vollständige Implementierung Ed25519, ES256 und PS256 prüfen können. Die lokale Pilotsequenz beginnt mit Ed25519 und verweigert positive Aussagen zu noch nicht unterstützten Fällen. Für den Protokolltest nie Produktionsschlüssel einsetzen.</p>
-<h3 id="konzept-44-bankattest-schlüsselalter-und-änderungen">4.4 Bankattest, Schlüsselalter und Änderungen</h3>
-<ul>
-<li>Das private Kontoattest <code>payment-account</code> kommt gemäß <a href="https://datatracker.ietf.org/doc/html/draft-martinez-itp-lifecycle-00#section-7">Lifecycle §§6–8</a> von der kontoführenden Institution oder einem Dienst, der diese befragt. Es ist höchstens 90 Tage gültig. <code>sub</code> muss den Zahlungsempfänger als PID-URN benennen. Vollständiges offengelegtes Konto, Herausgeber, Status, Signatur und Gültigkeit müssen passen. Das Attest gehört in den geschützten Austausch, niemals in das öffentliche Teilnehmerdokument.</li>
-<li>Eine gewöhnliche API-Antwort zum Kontonamen ist kein solches signiertes Attest. Sie liefert einen separaten Befund. Wenn <code>payment.methods</code> Konten attestiert und die Rechnung ein nicht abgedecktes Konto enthält, liegt ein Konflikt vor.</li>
-<li>Bei erstmalig über eine registrierte Attestierung gebundenem Schlüssel gelten 72 Stunden ab Registrierung. Bei der erstmaligen Annahme eines Schlüssels über Zertifikatspfad 3 zählt <code>notBefore</code> des Zertifikats. Neue Schlüssel bei einem Wechsel müssen durch die vorgesehene Kontinuität oder einen geeigneten Transparenzbeleg gedeckt sein. Nicht jeder reguläre Wechsel löst dieselbe Frist aus. Unbekannte Zeitpunkte liefern keinen positiven Befund.</li>
-<li>Solange ein relevanter Schlüssel <code>recently bound</code> ist, gelten Zahlungsdaten aus dieser Signatur als unbestätigt. Nach Fristablauf erneut prüfen. Die Frist läuft nicht pauschal ab Rechnungseingang. Eine abgelaufene Wartezeit ersetzt weder die Kontoprüfung noch eine menschliche Erstfreigabe.</li>
-<li>Einen vereinbarten ITP-Kanal und <code>pin_max_age</code> aus akzeptierten Teilnehmerdokumenten berücksichtigen. Bei fehlendem erwarteten Nachweis gilt im Pilot eine Sperre für den vorliegenden Eingang. Die lokale Vertragsregel kann über die technische Bindungsdauer hinaus gelten.</li>
-<li>Zahlungsdaten bei einem Erstkonto oder einer Abtretung benötigen eine eigene menschliche Entscheidung. Die im Pilot zusätzlich verlangte zweite Person und der Rückruf bei jeder Kontoänderung sind eigene Betriebsregeln.</li>
-</ul>
-<h3 id="konzept-45-versand-ohne-zentrales-rechnungsportal">4.5 Versand ohne zentrales Rechnungsportal</h3>
-<p>Der optionale Sender liest den finalen, im ERP freigegebenen Beleg aus einem geschützten Exportpfad. Er vergleicht Verkäufer, Empfänger, Betrag und Konto mit der freigegebenen Buchung und den erlaubten Konten der eigenen Firma. Abweichungen halten den Versand an.</p>
-<p>Das ERP oder der angebundene Dienst bildet den ITP-Kern inklusive Originaldatei und Digest, verwendet eine neue UUIDv7 und signiert gemäß Core §7. Der private Schlüssel liegt außerhalb des Mailkontos in einem geeigneten Schlüsseldienst. Keine freie Signaturfunktion für beliebige Anhänge. Das Mailkonto darf weder Bankverbindungen verwalten noch Signaturschlüssel austauschen.</p>
-<p>Die Buchhaltung empfängt den Nachweis zusammen mit dem Beleg oder über ihren bestehenden Partner. Bei einem regulären ITP-Transport übernimmt ein vollständiger Knoten die Zustellung. Ein kompromittiertes Mailkonto kann eine unsignierte Fälschung liefern oder Nachweise entfernen. Die gespeicherte Kanalerwartung verhindert eine unbemerkte Herabstufung. Wird dagegen der freigebende ERP-Prozess selbst kompromittiert, können gültige Signaturen entstehen. Deshalb bleibt die sachliche Kontrolle getrennt.</p>
-<h2 id="konzept-5-architektur-für-den-eigenbetrieb">5. Architektur für den Eigenbetrieb</h2>
-<p><strong>Eine Installation pro Käufer.</strong> Für den Pilot reichen Docker Compose, ein lokaler Anwendungsdienst, ein isolierter Parser, PostgreSQL, ein separater Worker und ein geschützter Dateispeicher. Vorhandenes Traefik kann HTTPS terminieren. Kein öffentlich erreichbarer Eingang für Zahlungsfreigaben.</p>
+<p>The pilot verifies configured issuer and report signatures and the report binding locally. Report freshness and the age of the key binding are separate checks. Invalid evidence remains adverse across alternative file submissions. A private bank attestation would need a recognized issuer, exact account, payee identifier, current validity and revocation checks. The current import profile provides no positive account attestation. Delivery may continue through existing channels. Access to an external portal is unnecessary for ordinary file intake.</p>
+<h2 id="design-5-self-hosted-architecture">5. Self-hosted architecture</h2>
+<p>A Django service handles the UI and session API. The worker stores encrypted originals and exchanges bounded parser jobs through a spool with a networkless parser. Formal validation covers supported UBL, CII and hybrid inputs. Visual-only PDFs require manual entry. A connector process handles approved pilot connections. One PostgreSQL database stores the business state.</p>
 <div class="scroll"><table>
 <thead>
 <tr>
-<th>Komponente</th>
-<th>Technische Entscheidung und Rechte</th>
+<th>Record</th>
+<th>Purpose</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Eingang</td>
-<td>Start mit geschütztem Importordner für EML, XML, PDF und ITP. Danach auf ein einzelnes Rechnungspostfach beschränkter Nur-Lese-Zugang. Keine Berechtigung zum Versand.</td>
+<td>Source and envelope</td>
+<td>Preserve original bytes, digests, intake status and supporting evidence.</td>
 </tr>
 <tr>
-<td>Parser</td>
-<td>Eigener Container ohne Netzwerk und ohne Datenbankzugang. Größen- und Zeitlimits, keine DTDs oder externen Entitäten, keine aktiven PDF-Inhalte. Ausgaben sind nicht vertrauenswürdig.</td>
+<td>Purchase and case</td>
+<td>Compare a versioned ERP order with a payment draft and the original invoice.</td>
 </tr>
 <tr>
-<td>Anwendung</td>
-<td>Django mit DRF, Admin-Oberfläche oder einfache serverseitige Prüfansicht, Rollen für Einkauf, Buchhaltung, Freigabe und Administration. OIDC mit MFA.</td>
+<td>Event</td>
+<td>Bind a protected snapshot to its actor, action, version and preceding digest.</td>
 </tr>
 <tr>
-<td>Worker</td>
-<td>Datenbankgestützte Aufträge mit eindeutigen Verarbeitungsschlüsseln und begrenzten Wiederholungen. DNS, HTTPS, Register und Bank nur über freigegebene Adapter. Netzwerkzugriff auf öffentliche, zulässige Ziele begrenzen. Auch Weiterleitungen und aufgelöste Adressen prüfen.</td>
+<td>Receipt and reservation</td>
+<td>Handle idempotent retries and concurrent attempts in observation mode.</td>
 </tr>
 <tr>
-<td>Datenhaltung</td>
-<td>PostgreSQL, verschlüsselte Originale mit restriktiven Leserechten, getrennte Schlüssel je Installation, verschlüsselte Backups mit Rücksicherungstest.</td>
-</tr>
-<tr>
-<td>Prüfprotokoll</td>
-<td>Versionierte Entscheidungen mit Quellenbezug und Akteur. Regelmäßig signierte Prüfpunkte in einen getrennt verwalteten, schreibgeschützten Speicher exportieren. Ein lokaler Hash allein schützt nicht vor einem Administrator mit Vollzugriff.</td>
-</tr>
-<tr>
-<td>ERP-Schnittstelle</td>
-<td>Anfangs lesender CSV-Import von Lieferanten, Bestellungen, Kontofreigaben und Zahlungsjournal. Später Prüfung des endgültigen Zahlungsentwurfs über lokalen API-Aufruf. Kein Bankzugang für die Anwendung erforderlich.</td>
+<td>Booking and assessment</td>
+<td>Reconcile an external journal entry and evaluate a specific review version.</td>
 </tr>
 </tbody>
 </table></div>
-<p>Externe Abfragen nur nach Zweck und Bedarf. Die Bank kann Namen und IBAN sehen, DNS-Resolver und beteiligte Webserver können Domainabrufe beobachten. Deshalb Metadaten zwischenspeichern, keine Belegdaten in URLs, keine vollständigen IBANs in technischen Logs. Ein lokales Deployment macht externe Abfragen nicht unsichtbar.</p>
-<h3 id="konzept-eingangsformate">Eingangsformate</h3>
-<ul>
-<li>XRechnung in UBL und CII mit dem <a href="https://github.com/itplr-kosit/validator">KoSIT-Validator</a> und einer zur Rechnung passenden <a href="https://github.com/itplr-kosit/validator-configuration-xrechnung">XRechnung-Konfiguration</a> prüfen.</li>
-<li>ZUGFeRD mit unterstütztem EN-16931-Profil verarbeiten. XML extrahieren, den strukturierten Inhalt für die Freigabe selbst darstellen und die sichtbaren Zahlungsdaten vergleichen. Widerspruch sperrt, unklarer Vergleich führt zur Sichtprüfung. Eine formal gültige Rechnung kann betrügerisch sein.</li>
-<li>Reines PDF im Pilot als manuell zu prüfende Quelle behandeln. Datenextraktion darf Felder vorschlagen. Unsichere Erkennung, Bild-PDF oder mehrere mögliche Zielkonten bleiben offen.</li>
-<li>Mindestens <a href="https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-tc434/">Rechnungsnummer, Bestellbezug, Verkäufer, Käufer, Zahlungsempfänger, IBAN, Währung und Zahlbetrag</a> berücksichtigen. Bei EN 16931 insbesondere BT-1, BT-13, BT-27, BT-31, BT-44, BT-48, BT-59, BT-84, BT-5 und BT-115. Geldbeträge als Dezimalzahl oder ganzzahlige Untereinheiten speichern. Für die Überweisung den fälligen Betrag verwenden. Anzahlungen können ihn vom Bruttobetrag unterscheiden.</li>
-</ul>
-<h3 id="konzept-minimales-datenmodell">Minimales Datenmodell</h3>
+<p>The <a href="openapi.json">API contract</a> describes imports, case reads and versioned actions. Authenticate the session and check permissions for each action. Lock current state, reject stale writes, bind evidence to its scope and commit the event with the change. A repeated idempotency key cannot authorize a different request. Retrieve current state after conflicts or replays.</p>
+<h2 id="design-6-decision-precedence">6. Decision precedence</h2>
 <div class="scroll"><table>
 <thead>
 <tr>
-<th>Tabelle</th>
-<th>Wesentliche Felder</th>
+<th>Route</th>
+<th>Meaning</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>supplier</code></td>
-<td><code>id, legal_name, register_ref, state, revision</code></td>
+<td><code>BLOCKED</code></td>
+<td>A contradiction, revoked account, invalid signature, required evidence violation or bank mismatch prevents local progression.</td>
 </tr>
 <tr>
-<td><code>identity_binding</code></td>
-<td><code>supplier_id, kind, normalized_value, authority, evidence_id, valid_from, valid_until, revoked_at</code> für PID, Domain, Kanal, Schlüssel</td>
+<td><code>CLARIFY</code></td>
+<td>Missing, ambiguous, stale or incomplete evidence requires a named task.</td>
 </tr>
 <tr>
-<td><code>account_binding</code></td>
-<td><code>supplier_id, payee_id, iban_ciphertext, iban_tag, scope, state, first_paid_at, revision, evidence_id</code></td>
+<td><code>SECOND_REVIEW</code></td>
+<td>A first or changed account has the required evidence and needs independent review.</td>
 </tr>
 <tr>
-<td><code>evidence</code></td>
-<td><code>id, kind, source_group, source_ref, subject, scope_digest, verified_at, expires_at, actor_id, status</code></td>
-</tr>
-<tr>
-<td><code>invoice</code></td>
-<td><code>id, supplier_id, buyer_id, order_id, number, doc_type, issue_date, amount_due, currency, original_sha256, envelope_digest, storage_ref</code></td>
-</tr>
-<tr>
-<td><code>check_run</code></td>
-<td><code>invoice_id, rule_version, draft_version, evidence_refs, bank_result, route, reason_codes, created_at</code></td>
-</tr>
-<tr>
-<td><code>approval</code></td>
-<td><code>scope_digest, reviewer_id, role, decision, created_at, expires_at</code></td>
-</tr>
-<tr>
-<td><code>payment_event</code></td>
-<td><code>payment_ref, invoice_id, status, scope_digest, bank_ref, observed_at</code></td>
+<td><code>STANDARD</code></td>
+<td>An approved and previously paid account matches with current checks.</td>
 </tr>
 </tbody>
 </table></div>
-<p>Ein interner Kontovergleich kann <code>HMAC-SHA-256</code> über die normierte IBAN mit einem privaten, installationsspezifischen Vergleichsschlüssel verwenden. Für die Anzeige und den Bankabgleich bleibt eine separat verschlüsselte Fassung erforderlich. Das HMAC ist ein lokaler Suchindex und wird nie veröffentlicht.</p>
-<p>Zustände der Kontoverbindung sind <code>PROPOSED</code>, <code>APPROVED</code>, <code>PAID_CONFIRMED</code> und <code>REVOKED</code>. Eine häufig wiederholte IBAN und eine einmal ausgeführte Überweisung begründen für sich kein Vertrauen. Erst dokumentierte Freigabe plus abgeglichener Zahlungsausgang ergeben ein Bestandskonto. Ein einmaliges Mandat ist nach Verbrauch nicht wiederverwendbar.</p>
-<h3 id="konzept-lokale-api-und-transaktionsgrenzen">Lokale API und Transaktionsgrenzen</h3>
-<div class="scroll"><table>
-<thead>
-<tr>
-<th>Aufruf</th>
-<th>Verhalten</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>POST /v1/imports</code></td>
-<td>Datei und interner Quellbezug, idempotenter Import, Rückgabe von <code>case_id</code></td>
-</tr>
-<tr>
-<td><code>GET /v1/cases/{id}</code></td>
-<td>Erwartete und beobachtete Werte nebeneinander, Herkunft, Unsicherheiten und nächste Aufgabe</td>
-</tr>
-<tr>
-<td><code>POST /v1/cases/{id}/callbacks</code></td>
-<td>Bestätigungsdaten mit Kontaktquelle und Rollenbezug serverseitig vergleichen</td>
-</tr>
-<tr>
-<td><code>POST /v1/cases/{id}/check-payment</code></td>
-<td>Zahlungsentwurf mit Empfänger, IBAN, Betrag, Währung, Referenz und Buchungs-ID prüfen, aktuellen Bankbefund zuordnen</td>
-</tr>
-<tr>
-<td><code>POST /v1/cases/{id}/reviews</code></td>
-<td>Entscheidung einer authentifizierten Person über die aktuelle Version. Zweite Person muss verschieden sein.</td>
-</tr>
-<tr>
-<td><code>POST /v1/cases/{id}/reconcile</code></td>
-<td>Berechtigten Import des Zahlungsjournals abgleichen, Bestandsstatus und Dublettenindex aktualisieren</td>
-</tr>
-</tbody>
-</table></div>
-<p>Keine vom Client gesetzten Felder wie <code>verified=true</code>, <code>bank=MATCH</code> oder <code>callback=true</code> akzeptieren. Nur vertrauenswürdige interne Adapter erzeugen diese Befunde aus belegten Quellen. Ein manueller Bankvermerk läuft über getrennte, berechtigte Eingabe und Kontrolle.</p>
-<p>Der Server bindet eine Entscheidung über einen kanonisch erzeugten <code>scope_digest</code> an Käufer, Lieferant, Zahlungsempfänger, Beleg- und Umschlagdigest, Bestellung, Konto-Tag, Betrag, Währung, Verwendungszweck, Fälligkeit, Zahlungs-ID, Stammdatenrevision und Regelversion. Selbst bei unveränderter Summe macht eine neue Ziel-IBAN den alten Beschluss unbrauchbar.</p>
-<p>Vor dem Export unter Transaktionssperre Gültigkeit und Status der Nachweise, Zweitfreigabe, Versionen und Dubletten erneut kontrollieren. Für den eingeschränkten Pilotfall genau eine aktive Zahlungsreservierung pro Forderung zulassen. Wiederholte Importe nicht als neue Verbindlichkeit anlegen. Ein Versand desselben Belegs über unterschiedliche Kanäle wird zusammengeführt. Bei gleicher wirtschaftlicher Referenz und geändertem Inhalt ist die Korrektur separat zu klären. Zahlungsdatei und freigegebenen Export anhand des Digests oder über eine authentifizierte Schnittstelle vergleichen. Bleibt die Datei nach dem Export veränderbar, muss die Endkontrolle im Bankkanal erfolgen.</p>
-<p><strong>Betriebsgrenze.</strong> Beim reinen Postfachbetrieb ist eine Sperre eine interne Warnung. Erst ein verpflichtender Prüfpunkt im ERP oder im Freigabeprozess kann das Weiterreichen eines abgewiesenen Zahlungsauftrags technisch verhindern. Bereits autorisierte Zahlungen kann dieser Dienst nicht stoppen.</p>
-<h2 id="konzept-6-entscheidungsregeln">6. Entscheidungsregeln</h2>
-<p>Die Regeln wirken in der gezeigten Reihenfolge. Sämtliche Befunde bleiben sichtbar. Ein positiver Kontonamenstreffer überstimmt keinen Widerspruch.</p>
-<div class="scroll"><table>
-<thead>
-<tr>
-<th>Priorität</th>
-<th>Ergebnis</th>
-<th>Beispiel</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>1</td>
-<td><code>SPERRE</code></td>
-<td>Falscher Käufer, ungültige Signatur, PDF/XML-Konflikt, Dublette, abweichender Zahlungsempfänger, fehlender vereinbarter ITP-Nachweis, widerrufenes Konto oder <code>NO_MATCH</code></td>
-</tr>
-<tr>
-<td>2</td>
-<td><code>KLAERUNG</code></td>
-<td>Fehlender Beleg zur Identität, Status nicht erreichbar, ungeprüfte Erst-IBAN, neue IBAN ohne Rückruf, <code>CLOSE</code>, <code>PENDING</code> oder unbekannte Leistung</td>
-</tr>
-<tr>
-<td>3</td>
-<td><code>VIER_AUGEN</code></td>
-<td>Bestätigtes Erstkonto oder bestätigter Kontowechsel, vollständige übrige Nachweise</td>
-</tr>
-<tr>
-<td>4</td>
-<td><code>REGELPROZESS</code></td>
-<td>Bereits ausdrücklich freigegebenes und verwendetes Konto, Prüfdaten aktuell und ohne Konflikt</td>
-</tr>
-</tbody>
-</table></div>
-<p>Ein neuer Zugang ohne eindeutige Vorgeschichte wird niemals automatisch als Erstkontakt klassifiziert, wenn es auch ein Kontowechsel bei einer bestehenden Gesellschaft sein könnte. Im Zweifel bleibt der Verlauf unbekannt. Die Sperre bezieht sich auf den konkreten Vorgang. Eine fremde Mail darf weder ein bestehendes Konto sperren noch die gespeicherte Identität umschreiben.</p>
-<h3 id="konzept-beispiel-einer-prüfantwort">Beispiel einer Prüfantwort</h3>
-<pre class="json"><code>{
-  &quot;case_id&quot;: &quot;DEMO-41&quot;,
-  &quot;invoice_origin&quot;: &quot;UNSIGNED&quot;,
-  &quot;supplier&quot;: &quot;CONFIRMED_FROM_ORDER&quot;,
-  &quot;channel&quot;: &quot;CONFIRMED_FROM_CONTRACT&quot;,
-  &quot;account&quot;: &quot;FIRST&quot;,
-  &quot;bank&quot;: &quot;MATCH&quot;,
-  &quot;bank_source&quot;: &quot;BANK_PORTAL_MANUAL&quot;,
-  &quot;route&quot;: &quot;KLAERUNG&quot;,
-  &quot;reason_codes&quot;: [&quot;FIRST_ACCOUNT_UNCONFIRMED&quot;],
-  &quot;next_action&quot;: &quot;CALL_KNOWN_CONTACT&quot;
-}</code></pre>
-<p>Nach erfolgreichem Rückruf wechselt der Vorgang zur Vier-Augen-Prüfung. Das Feld <code>invoice_origin</code> bleibt unverändert. Damit kann die Buchhaltung später erkennen, warum sie eine unsignierte Rechnung akzeptiert hat.</p>
-<h2 id="konzept-7-dezentraler-betrieb-und-offene-entwicklung">7. Dezentraler Betrieb und offene Entwicklung</h2>
-<p>Der öffentlich verfügbare Teil sollte Parseradapter, Prüfregeln, ITP-Verifizierung, Schnittstellen und synthetische Testfälle umfassen. Für eine möglichst einfache Einbettung in kommerzielle ERP-Systeme wäre <a href="https://opensource.org/license/apache-2.0">Apache-2.0</a> eine mögliche Lizenz. Die Lizenzwahl vor Veröffentlichung und die Rechte an Abhängigkeiten gesondert klären. Mit diesem Entwurf wird noch keine Veröffentlichung oder Lizenzierung vorgenommen.</p>
-<div class="scroll"><table>
-<thead>
-<tr>
-<th>Lokal beim Käufer</th>
-<th>Optional bei unabhängigen Diensten</th>
-<th>Bleibt außerhalb öffentlicher Verzeichnisse</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Stammdaten, Bestellungen, Kontohistorie, Regeln, Freigaben und Belege</td>
-<td>Signierte Teilnehmerdokumente, Vertrauenslisten, Statusdienste, Bankabgleich, gegebenenfalls Transparenzdienste</td>
-<td>Rechnungsinhalte, konkrete Geschäftsbeziehungen, IBAN-Listen und Rechnungsnummern</td>
-</tr>
-</tbody>
-</table></div>
-<p>Mehrere Betreiber dürfen dieselben signierten Metadaten ausliefern. Ein Betreiberwechsel darf keinen Wechsel der akzeptierten Firmenidentität bewirken. Ein kompromittiertes Verzeichnis kann Antworten unterdrücken oder alte Daten liefern. Verfallszeiten, gespeicherte Sequenzen, gesonderte Widerrufsprüfung und mehrere unabhängige Bezugswege begrenzen dieses Risiko.</p>
-<p><strong>Vertrauen bleibt erforderlich.</strong> Die kontoführende Bank, akzeptierte Attestierungsstellen, die eigene Einkaufsfreigabe sowie die Verteilung von Softwareupdates bleiben sensible Punkte. Vertrauensanker getrennt vom Programm aktualisieren. Änderungen an Ankern und Regeln von zwei Personen bestätigen lassen. Versionsgebundene Images, signierte Releases, reproduzierbare Builds und eine Komponentenliste vorsehen. Keine globale Standardliste, die ein einzelner Hersteller nach Belieben ändern kann.</p>
-<h2 id="konzept-8-umsetzung-und-abnahme">8. Umsetzung und Abnahme</h2>
-<div class="scroll"><table>
-<thead>
-<tr>
-<th>Etappe</th>
-<th>Ergebnis</th>
-<th>Abnahmekriterium</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>A · Lokaler Eingang</td>
-<td>Importordner, XRechnung, ZUGFeRD, PDF-Sichtung, ERP-CSV und Prüfakte</td>
-<td>Derselbe Beleg aus zwei Kanälen erzeugt nur einen offenen Vorgang.</td>
-</tr>
-<tr>
-<td>B · Erstkontakt</td>
-<td>Rückrufmaske, Vertragsevidenz, Bankportalbefund, Vier-Augen-Prüfung</td>
-<td>Ein neuer Kontoinhaber aus der Mail kann den erwarteten Zahlungsempfänger nicht überschreiben.</td>
-</tr>
-<tr>
-<td>C · ITP-Labor</td>
-<td>Zwei unabhängige Installationen, getrennte Testschlüssel, Test-Herausgeber, signierte Umschläge, Status-, Widerrufs- und Zeitprüfung</td>
-<td>Nur vertrauenswürdig gebundene Testidentitäten bestehen. Testanker funktionieren nie in Produktion.</td>
-</tr>
-<tr>
-<td>D · Zahlungsabgleich</td>
-<td>Letzte Prüfung gegen ERP-Entwurf und Zahlungsausgang, Parallelitäts- und Wiederanlauftests</td>
-<td>Jede Änderung nach Prüfung entwertet den Beschluss. Zwei parallele Exporte reservieren dieselbe Forderung höchstens einmal.</td>
-</tr>
-<tr>
-<td>E · Pilot</td>
-<td>Zunächst im Beobachtungsmodus mit realen internen Prozessen</td>
-<td>Buchhaltung und IT haben ungeklärte Fälle, Fehlalarme und Umgehungsmöglichkeiten bewertet.</td>
-</tr>
-</tbody>
-</table></div>
-<p><strong>Messwerte für die Pilotentscheidung.</strong> Anteil der ersten Rechnungen mit bereits bekannter Kontoverbindung, notwendige Rückrufe pro 100 Erstkontakte, Zeit je Klärung, Anteil nicht verfügbarer Bankabgleiche, unnötig angehaltene Folgerechnungen und Änderungen nach der Freigabe. Die Werte nach Bestandslieferanten, Erstkontakten und Kontowechseln trennen. Keine Erkennungsquote aus synthetischen Testfällen ableiten.</p>
-<h3 id="konzept-stand-des-beiliegenden-referenzmodells">Stand des beiliegenden Referenzmodells</h3>
-<p><code>oic/policy.py</code> ist eine eigenständige Python-Funktion für den Entscheidungsweg. <code>tests/test_policy.py</code> prüft 31 Fälle. Die Funktion verarbeitet bereits festgestellte interne Befunde und entscheidet ausschließlich über die nächste Aufgabe. Sie enthält keine Benutzerverwaltung, Parser, Persistenz, Prüfung von Signaturketten oder Zahlungsanbindung.</p>
-<pre class="bash"><code>python3 -B -m oic.policy
-python3 -B -m unittest -v</code></pre>
-<p>Die Beispiele laufen ab Python 3.10 ohne externe Pakete. Für eine reale Anwendung sind die Nachweisadapter, Zugriffsrechte, Versionen, Transaktionsgrenzen und die technische Durchsetzung im ERP separat zu implementieren und zu prüfen.</p>
-<p><strong>Separater Protokolltest.</strong> Für beide <a href="https://www.ietf.org/archive/id/draft-martinez-itp-core-00.html#appendix-C">Testvektoren aus ITP Core, Anhang C</a> wurden Dokumentdigest, Umschlagdigest, Schlüsselfingerabdruck, Ed25519-Signatur und das HMAC für den Transparenznachweis lokal nachgerechnet. Eine nachträgliche Änderung der signierten Bytes wurde in beiden Fällen abgewiesen. Das bestätigt die Reproduzierbarkeit dieser Werte. Tests mit einer produktiven Bank, einer realen Attestierungsstelle oder zwei unabhängigen ITP-Implementierungen stehen aus.</p>
-<p class="end"><a href="#start">Zum Anfang ↑</a></p></section><section id="diagramme"><h2>Architektur und Abläufe</h2><figure><a href="diagramme/01.svg"><img src="diagramme/01.svg" alt="Rechnungsversand und Prüfung beim Empfänger"></a><figcaption>Rechnungsversand und Prüfung beim Empfänger · Zum Vergrößern anklicken</figcaption></figure><figure><a href="diagramme/02.svg"><img src="diagramme/02.svg" alt="Drei Vertrauensbeziehungen"></a><figcaption>Drei Vertrauensbeziehungen · Zum Vergrößern anklicken</figcaption></figure><figure><a href="diagramme/03.svg"><img src="diagramme/03.svg" alt="Erste Rechnung und unabhängiger Rückruf"></a><figcaption>Erste Rechnung und unabhängiger Rückruf · Zum Vergrößern anklicken</figcaption></figure><figure><a href="diagramme/04.svg"><img src="diagramme/04.svg" alt="Dezentraler Betrieb"></a><figcaption>Dezentraler Betrieb · Zum Vergrößern anklicken</figcaption></figure><p class="end"><a href="#start">Zum Anfang ↑</a></p></section></main>
+<p>The pure policy returns reason codes. Domain checks add buyer and formal validation findings. The route describes the local review path. A reservation carries <code>payment_authorized: false</code>. Only a matching booked journal entry closes the observed case.</p>
+<h2 id="design-7-deployment-boundaries">7. Deployment boundaries</h2>
+<p>Separate the internal web endpoint, parser, database, connectors and independently protected backups. Keep test and pilot keys separate. Each participating organization controls which issuers and services it trusts. The <a href="Operations.md">operations guide</a> covers identity, recovery and upgrades. Review outbound disclosure and service costs before enabling any connection.</p>
+<h2 id="design-8-acceptance">8. Acceptance</h2>
+<p>Run the <a href="review/README.md">reference tests</a>, exercise the synthetic callback and journal cases and rehearse a restore. Check expiry, duplicate submissions, changed drafts, lost permissions, simultaneous reservations and negative evidence. Require independent provider acceptance and a monitored comparison with the current process before extending the pilot. See the <a href="Implementation.md">implementation plan</a>.</p>
+<p class="end"><a href="#start">Back to top ↑</a></p></section><section id="diagrams"><h2>Architecture and workflows</h2><figure><a href="diagrams/01.svg"><img src="diagrams/01.svg" alt="Invoice delivery and review"></a><figcaption>Invoice delivery and review · Select to enlarge</figcaption></figure><figure><a href="diagrams/02.svg"><img src="diagrams/02.svg" alt="Three independent checks"></a><figcaption>Three independent checks · Select to enlarge</figcaption></figure><figure><a href="diagrams/03.svg"><img src="diagrams/03.svg" alt="First invoice and independent callback"></a><figcaption>First invoice and independent callback · Select to enlarge</figcaption></figure><figure><a href="diagrams/04.svg"><img src="diagrams/04.svg" alt="Decentralized architecture"></a><figcaption>Decentralized architecture · Select to enlarge</figcaption></figure><p class="end"><a href="#start">Back to top ↑</a></p></section></main>
 </body></html>

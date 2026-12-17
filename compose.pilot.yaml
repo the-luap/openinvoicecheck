@@ -2,15 +2,15 @@
 x-config: &config
   OIC_PROFILE: pilot
   OIC_CONNECTIONS_FILE: /run/secrets/connections
-  OIC_BUYER: ${OIC_BUYER:?Käufer fehlt}
-  OIC_HOST: ${OIC_HOST:?Interner Hostname fehlt}
-  OIDC_ISSUER: ${OIDC_ISSUER:?Issuer fehlt}
-  OIDC_ID: ${OIDC_ID:?Client-ID fehlt}
+  OIC_BUYER: ${OIC_BUYER:?Buyer required}
+  OIC_HOST: ${OIC_HOST:?Internal hostname required}
+  OIDC_ISSUER: ${OIDC_ISSUER:?Issuer required}
+  OIDC_ID: ${OIDC_ID:?Client ID required}
   OIC_SECRET_FILE: /run/secrets/web
   OIC_KEY_FILE: /run/secrets/key
   OIC_AUDIT_FILE: /run/secrets/audit
   OIDC_SECRET_FILE: /run/secrets/oidc
-x-secrets: &keys [web, key, audit, oidc, connections]
+x-secrets: &keys [web, key, audit, oidc, connections, database_password]
 services:
   connectors:
     image: oic-local:dev
@@ -26,7 +26,7 @@ services:
     environment:
       <<: *config
       PGHOST: db
-      PGPASSWORD: ${OIC_DB_PASSWORD:?Datenbankpasswort fehlt}
+      OIC_DB_PASSWORD_FILE: /run/secrets/database_password
       OIC_ISOLATED: "1"
     secrets: *keys
   web:
@@ -39,6 +39,8 @@ services:
     environment: *config
     secrets: *keys
 secrets:
+  database_password:
+    file: ./private/pilot-db/password
   connections:
     file: ./private/pilot/connections.json
   web:

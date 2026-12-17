@@ -129,10 +129,10 @@ class Jobs(Setup):
 
     def test_bank_form(self):
         self.client.force_login(self.clerk)
-        self.assertContains(self.client.get(f"/akten/{self.c.pk}/"), "IBAN.com")
+        self.assertContains(self.client.get(f"/cases/{self.c.pk}/"), "IBAN.com")
         self.assertEqual(
             self.client.post(
-                f"/pruefen/{self.c.pk}/bank/",
+                f"/checks/{self.c.pk}/bank/",
                 dict(version=self.c.version, consent="yes"),
             ).status_code,
             302,
@@ -191,7 +191,7 @@ class Jobs(Setup):
             send.assert_called_once_with("test", B, self.c.supplier)
         self.c.refresh_from_db()
         self.assertEqual(self.c.data()["bank"]["provider"], "BAV v4")
-        self.assertEqual(self.c.route, "VIER_AUGEN")
+        self.assertEqual(self.c.route, "SECOND_REVIEW")
 
     def test_erp_repeated(self):
         with patch(
@@ -299,7 +299,7 @@ class Jobs(Setup):
 
     def test_report_prevents_queued_dispatch(self):
         self.queue()
-        self.update("report", dict(source="Widerspruch"))
+        self.update("report", dict(source="Discrepancy"))
         with patch("oic.connections.verify_account") as send:
             self.assertFalse(sync("bank"))
             send.assert_not_called()

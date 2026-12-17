@@ -22,8 +22,8 @@ from .views import article
 
 A = "DE89370400440532013000"
 B = "DE12500105170648489890"
-CSV = (settings.BASE / "examples/bestellungen.csv").read_bytes()
-XML = (settings.BASE / "examples/rechnung.xml").read_bytes()
+CSV = (settings.BASE / "examples/orders.csv").read_bytes()
+XML = (settings.BASE / "examples/invoice.xml").read_bytes()
 
 
 @override_settings(OIC_DATA="test", ISOLATED=False)
@@ -31,9 +31,9 @@ class Workflow(TestCase):
     @classmethod
     def setUpTestData(cls):
         call_command("setup_oic")
-        cls.clerk = User.objects.get(username="Buchhaltung")
-        cls.second = User.objects.get(username="Zweitprüfung")
-        cls.order = User.objects.get(username="Einkauf")
+        cls.clerk = User.objects.get(username="Accounts Payable")
+        cls.second = User.objects.get(username="Reviewer")
+        cls.order = User.objects.get(username="Procurement")
 
     def setUp(self):
         self.c = Case.objects.get(number="RE-1042")
@@ -43,7 +43,7 @@ class Workflow(TestCase):
             amount="3280,00",
             payee=self.c.supplier,
             source="EK-51",
-            position="Buchhaltung",
+            position="Accounts Payable",
         )
 
     def do(self, action, data, user=None):
@@ -54,17 +54,17 @@ class Workflow(TestCase):
         p = self.c.data()["payment"].copy()
         p.pop("currency")
         p.pop("due")
-        return dict(p, source="Gegenprüfung", result="same")
+        return dict(p, source="Second review", result="same")
 
     def test_change_account_never_reuses_old_callback(self):
         c = self.do("callback", self.reply)
-        self.assertEqual(c.route, "VIER_AUGEN")
+        self.assertEqual(c.route, "SECOND_REVIEW")
         original = c.data()["payment"]
         self.do("review", self.review(), self.second)
         self.do("payment", dict(original, iban=B))
         data = self.c.data()
         self.assertNotEqual(c.scope, self.c.scope)
-        self.assertEqual(self.c.route, "SPERRE")
+        self.assertEqual(self.c.route, "BLOCKED")
         self.assertTrue({"callback", "review", "bank"}.isdisjoint(data))
         self.do("payment", original)
         self.assertIn("FIRST_ACCOUNT_UNCONFIRMED", self.c.reasons)
@@ -75,11 +75,11 @@ class Workflow(TestCase):
         p = self.c.data()["payment"]
         for key, value in dict(
             amount="1.00",
-            payee="Fremd",
+            payee="Other",
             currency="USD",
-            reference="neu",
+            reference="new",
             due="2028-01-01",
-            payment_id="neu",
+            payment_id="new",
         ).items():
             with self.subTest(key=key):
                 scope = self.c.scope
@@ -90,9 +90,9 @@ class Workflow(TestCase):
 
     def test_conflict_stays_blocked(self):
         self.do("callback", dict(self.reply, iban=B))
-        self.assertEqual(self.c.route, "SPERRE")
+        self.assertEqual(self.c.route, "BLOCKED")
         self.do("callback", self.reply)
-        self.assertEqual(self.c.route, "SPERRE")
+        self.assertEqual(self.c.route, "BLOCKED")
 
     def test_not_my_contact(self):
         with self.assertRaises(Invalid):
@@ -106,14 +106,14 @@ class Workflow(TestCase):
             )
             self.assertIn("BANK_" + result.upper(), self.c.reasons)
         self.do("callback", self.reply)
-        self.assertEqual(self.c.route, "SPERRE")
+        self.assertEqual(self.c.route, "BLOCKED")
         with self.assertRaises(Invalid):
             self.do(
                 "bank",
                 dict(result="match", source="Test", payee=self.c.supplier, iban=A),
             )
         self.do("payment", dict(self.c.data()["payment"], payment_id="new"))
-        self.assertEqual(self.c.route, "SPERRE")
+        self.assertEqual(self.c.route, "BLOCKED")
 
     def test_journal_idempotence_and_audit(self):
         self.do("callback", self.reply)
@@ -136,7 +136,7 @@ class Workflow(TestCase):
 
     def test_identity_not_just_role(self):
         self.do("callback", self.reply)
-        self.clerk.groups.add(Group.objects.get(name="Zweitprüfung"))
+        self.clerk.groups.add(Group.objects.get(name="Reviewer"))
         with self.assertRaises(Invalid):
             self.do("review", self.review())
         with self.assertRaises(PermissionDenied):
@@ -180,9 +180,9 @@ class Workflow(TestCase):
         mail = EmailMessage()
         mail.set_content("Test")
         mail.add_attachment(
-            XML, maintype="application", subtype="xml", filename="beleg.xml"
+            XML, maintype="application", subtype="xml", filename="document.xml"
         )
-        source, _ = enqueue(mail.as_bytes(), "eingang.eml", "B")
+        source, _ = enqueue(mail.as_bytes(), "inbox.eml", "B")
         self.assertEqual(work(source).pk, c.pk)
         self.assertEqual(c.sources.count(), 2)
         self.assertFalse(enqueue(XML, "copy.xml", "A")[1])
@@ -202,15 +202,15 @@ class Workflow(TestCase):
             s, _ = enqueue(content, name, "A")
             work(s)
             s.refresh_from_db()
-            self.assertEqual(s.status, "Fehler")
+            self.assertEqual(s.status, "Error")
             self.assertIsNone(s.case_id)
 
     def test_cii(self):
         xml = b"""<CrossIndustryInvoice xmlns="urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100">
         <ExchangedDocument><ID>C1</ID><TypeCode>380</TypeCode></ExchangedDocument>
         <SupplyChainTradeTransaction><ApplicableHeaderTradeAgreement>
-        <SellerTradeParty><Name>Musterwerk GmbH</Name></SellerTradeParty>
-        <BuyerTradeParty><Name>Beispiel Einkauf GmbH</Name></BuyerTradeParty>
+        <SellerTradeParty><Name>Example Works GmbH</Name></SellerTradeParty>
+        <BuyerTradeParty><Name>Example Procurement GmbH</Name></BuyerTradeParty>
         <BuyerOrderReferencedDocument><IssuerAssignedID>8053</IssuerAssignedID></BuyerOrderReferencedDocument>
         </ApplicableHeaderTradeAgreement><ApplicableHeaderTradeSettlement>
         <InvoiceCurrencyCode>EUR</InvoiceCurrencyCode>
@@ -246,19 +246,19 @@ class Workflow(TestCase):
         self.client.force_login(self.clerk)
         for path in (
             "/",
-            "/eingang/",
-            "/hilfe/",
-            "/hilfe/?doc=plan",
-            "/hilfe/?q=F04",
-            "/lieferanten/",
+            "/inbox/",
+            "/help/",
+            "/help/?doc=plan",
+            "/help/?q=F04",
+            "/suppliers/",
             reverse("case", args=[self.c.pk]),
         ):
             self.assertEqual(self.client.get(path).status_code, 200)
         form = self.client.get(reverse("action", args=[self.c.pk, "callback"]))
         self.assertNotContains(form, A)
-        self.assertEqual(self.client.get("/betrieb/").status_code, 403)
-        self.client.force_login(User.objects.get(username="Betrieb"))
-        self.assertEqual(self.client.get("/betrieb/").status_code, 200)
+        self.assertEqual(self.client.get("/operations/").status_code, 403)
+        self.client.force_login(User.objects.get(username="Operations"))
+        self.assertEqual(self.client.get("/operations/").status_code, 200)
         self.assertEqual(
             self.client.get(reverse("case", args=[self.c.pk])).status_code, 403
         )
@@ -308,11 +308,11 @@ class Workflow(TestCase):
 
     def test_operational_checks(self):
         self.client.force_login(self.clerk)
-        payload = dict(source="TEST-1", days="3", result="belegt")
-        self.assertEqual(self.client.post("/betrieb/B01/", payload).status_code, 403)
-        self.client.force_login(User.objects.get(username="Betrieb"))
+        payload = dict(source="TEST-1", days="3", result="documented")
+        self.assertEqual(self.client.post("/operations/B01/", payload).status_code, 403)
+        self.client.force_login(User.objects.get(username="Operations"))
         self.assertContains(
-            self.client.post("/betrieb/B01/", payload, follow=True), "TEST-1"
+            self.client.post("/operations/B01/", payload, follow=True), "TEST-1"
         )
 
     def test_old_erp_after_preview(self):
@@ -321,19 +321,19 @@ class Workflow(TestCase):
 
         content = CSV.replace(b"EK-51;no;1", b"EK-51;no;2")
         preview_response = self.client.post(
-            "/eingang/", dict(mode="csv", file=SimpleUploadedFile("test.csv", content))
+            "/inbox/", dict(mode="csv", file=SimpleUploadedFile("test.csv", content))
         )
-        self.assertContains(preview_response, "Vorschau")
+        self.assertContains(preview_response, "Preview")
         self.assertEqual(Purchase.objects.get(pk="8051").revision, 1)
         self.client.post(
-            "/eingang/", dict(mode="apply", batch=preview_response.context["batch"])
+            "/inbox/", dict(mode="apply", batch=preview_response.context["batch"])
         )
         self.assertEqual(Purchase.objects.get(pk="8051").revision, 2)
 
     def test_online_help_all_views(self):
         self.client.force_login(self.order)
         for doc in ("plan", "ux", "ops"):
-            self.assertEqual(self.client.get("/hilfe/?doc=" + doc).status_code, 200)
+            self.assertEqual(self.client.get("/help/?doc=" + doc).status_code, 200)
 
     def test_journal_batch_rolls_back(self):
         from .erp import JOURNAL, journal
@@ -376,8 +376,8 @@ class Parallel(TransactionTestCase):
         call_command("setup_oic")
         c = Case.objects.get(number="RE-1043")
         p = c.data()["payment"]
-        second = User.objects.get(username="Zweitprüfung")
-        clerk = User.objects.get(username="Buchhaltung")
+        second = User.objects.get(username="Reviewer")
+        clerk = User.objects.get(username="Accounts Payable")
         fields = {
             k: p[k] for k in ("iban", "payee", "reference", "payment_id", "amount")
         }

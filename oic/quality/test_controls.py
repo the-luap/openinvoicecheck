@@ -31,11 +31,11 @@ class Controls(Setup):
 
     def test_sample(self):
         self.client.force_login(self.second)
-        url = f"/pruefen/{self.c.pk}/sample/"
+        url = f"/checks/{self.c.pk}/sample/"
         fields = dict(version=self.c.version, result="missed", source="Testref")
         self.assertEqual(self.client.post(url, fields).status_code, 302)
         self.assertEqual(self.client.post(url, fields).status_code, 409)
-        self.assertContains(self.client.get("/pilot/"), "Pilot anhalten")
+        self.assertContains(self.client.get("/pilot/"), "Pause the pilot")
         self.assertContains(self.client.get("/pilot/"), "Testref")
         self.client.force_login(self.ops)
         self.assertNotContains(self.client.get("/pilot/"), "Testref")
@@ -68,28 +68,28 @@ class Controls(Setup):
     def test_report_counts(self):
         self.review()
         groups = {r["name"]: r for r in report()["groups"]}
-        self.assertEqual(groups["Kontowechsel"]["calls"], 100)
-        self.assertEqual(groups["Erstkonto"]["n"], 2)
-        self.assertEqual(groups["Kontowechsel"]["missing"], 0)
-        self.assertNotEqual(groups["Kontowechsel"]["minutes"], "–")
+        self.assertEqual(groups["Account change"]["calls"], 100)
+        self.assertEqual(groups["First account"]["n"], 2)
+        self.assertEqual(groups["Account change"]["missing"], 0)
+        self.assertNotEqual(groups["Account change"]["minutes"], "–")
 
     def test_anonymous(self):
         for path in (
             "/pilot/",
-            "/eingang/",
-            "/betrieb/",
-            "/hilfe/",
-            "/lieferanten/",
-            f"/akten/{self.c.pk}/",
+            "/inbox/",
+            "/operations/",
+            "/help/",
+            "/suppliers/",
+            f"/cases/{self.c.pk}/",
         ):
             self.assertEqual(self.client.get(path).status_code, 302)
 
     def test_ops_has_no_finance_access(self):
         self.client.force_login(self.ops)
         for path in (
-            "/eingang/",
-            "/lieferanten/",
-            f"/akten/{self.c.pk}/",
+            "/inbox/",
+            "/suppliers/",
+            f"/cases/{self.c.pk}/",
             f"/v1/cases/{self.c.pk}",
         ):
             self.assertEqual(self.client.get(path).status_code, 403)
@@ -182,7 +182,7 @@ class Controls(Setup):
         )
         self.assertEqual(response.status_code, 202)
         received = self.client.get("/v1/imports/" + response.json()["import_id"])
-        self.assertEqual(received.json()["status"], "wartet")
+        self.assertEqual(received.json()["status"], "Queued")
         self.assertIsNone(received.json()["case_id"])
 
     def test_api_summary(self):

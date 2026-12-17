@@ -1,0 +1,25 @@
+flowchart TD
+    A["Invoice"]
+    A --> B["Corporate identity"]
+    A --> C["Document integrity"]
+    A --> D["Payee"]
+
+    B --> E["Registry and order"]
+    B --> F["Domain and ITP identity"]
+
+    C --> G["Digital signature"]
+    C --> H["Compare PDF and XML"]
+
+    D --> I["Bank check"]
+    D --> J["Confirmed account history"]
+
+    E --> K["Local decision"]
+    F --> K
+    G --> K
+    H --> K
+    I --> K
+    J --> K
+
+    K --> L["Standard process"]
+    K --> M["Manual review"]
+    K --> N["Block case"]

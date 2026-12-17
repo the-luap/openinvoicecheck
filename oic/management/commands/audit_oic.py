@@ -10,13 +10,14 @@ from django.db import transaction
 from django.utils import timezone
 
 from oic.domain import canonical, sha
+from oic.legacy import canonical as canonical_label
 from oic.models import Case, Source, read
 from oic.services import chain, system
 from oic.settings import secret
 
 
 class Command(BaseCommand):
-    help = "Ketten und Originale prüfen und einen signierten Prüfpunkt ausgeben"
+    help = "Verify event chains and originals and export a signed checkpoint"
 
     def add_arguments(self, parser):
         parser.add_argument("--compare", type=Path)
@@ -31,14 +32,14 @@ class Command(BaseCommand):
             for event in case.events.order_by("version"):
                 number += 1
                 if event.version != number or chain(prev, event) != event.digest:
-                    raise CommandError("Ereigniskette ungültig: " + str(case.pk))
+                    raise CommandError("Invalid event chain: " + str(case.pk))
                 prev = event.digest
                 snap = read(event.snapshot)
             if (
                 not number
                 or number != case.version
                 or snap["data"] != case.data()
-                or snap["route"] != case.route
+                or canonical_label(snap["route"]) != case.route
                 or snap["draft"] != case.draft
                 or snap["owner"] != case.owner
                 or snap["data"]["invoice"]["number"] != case.number
@@ -49,12 +50,12 @@ class Command(BaseCommand):
                 or snap["closed"] != case.closed
                 or snap["reasons"] != case.reasons
             ):
-                raise CommandError("Aktueller Stand weicht ab: " + str(case.pk))
+                raise CommandError("Current state differs: " + str(case.pk))
             tips[str(case.pk)] = prev
         files = 0
         for source in Source.objects.all().iterator(chunk_size=4):
             if sha(settings.CIPHER.decrypt(bytes(source.original))) != source.digest:
-                raise CommandError("Datei beschädigt: " + str(source.pk))
+                raise CommandError("Corrupted file: " + str(source.pk))
             files += 1
         checkpoint = dict(tips=tips, files=files, at=timezone.now().isoformat())
         private = secret("OIC_AUDIT", lambda: secrets.token_hex(32))
@@ -71,9 +72,9 @@ class Command(BaseCommand):
                     or previous["files"] != files
                     or exported["public"] != key.public_key().public_bytes_raw().hex()
                 ):
-                    raise CommandError("Prüfpunkt passt nicht zur Sicherung.")
+                    raise CommandError("Checkpoint does not match the backup.")
             except (OSError, ValueError, TypeError, KeyError, InvalidSignature):
-                raise CommandError("Prüfpunkt oder Signatur ungültig.") from None
+                raise CommandError("Invalid checkpoint or signature.") from None
         self.stdout.write(
             json.dumps(
                 dict(

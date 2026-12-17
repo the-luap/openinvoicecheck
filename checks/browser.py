@@ -21,7 +21,7 @@ class Browser(LiveServerTestCase):
             executable_path=str(chrome) if chrome.exists() else None
         )
         self.addCleanup(browser.close)
-        self.page = browser.new_page(locale="de-DE", base_url=self.live_server_url)
+        self.page = browser.new_page(locale="en-GB", base_url=self.live_server_url)
         self.page.set_default_timeout(6000)
         self.page.add_init_script(
             path=os.getenv(
@@ -64,32 +64,62 @@ class Browser(LiveServerTestCase):
         p.get_by_role("button", name=role).click()
         self.audit()
 
+    def capture(self, name):
+        if os.getenv("OIC_SCREENSHOTS") == "1":
+            self.page.mouse.move(0, 0)
+            self.page.screenshot(
+                path=settings.BASE / f"docs/screenshots/{name}.png", full_page=True
+            )
+
+    def test_language_switch(self):
+        p = self.page
+        p.goto("/login/")
+        for language in ("de", "en"):
+            p.locator(f"button[name=language][value={language}]").click()
+            self.assertEqual(p.locator("html").get_attribute("lang"), language)
+            self.audit()
+            if language == "de":
+                p.locator('[name=role][value="Accounts Payable"]').click()
+                self.audit()
+                p.locator("a", has_text="RE-1042").click()
+                self.audit()
+                p.goto("/help/?q=F04")
+                self.audit()
+            else:
+                self.assertTrue(p.url.endswith("/help/?q=F04"))
+                self.assertIn("Callback", p.locator("main").inner_text())
+        self.assertEqual(self.issues, [])
+
     def test_workflow_and_keyboard(self):
         p = self.page
+        p.set_viewport_size(dict(width=1360, height=800))
         p.goto("/")
         self.audit()
         p.keyboard.press("Tab")
         self.assertTrue(p.locator(".skip").evaluate("el=>el===document.activeElement"))
         p.keyboard.press("Enter")
         self.assertTrue(p.url.endswith("#main"))
-        self.role("Buchhaltung")
+        self.role("Accounts Payable")
+        self.capture("cases")
         p.locator("a", has_text="RE-1042").click()
         self.audit()
+        self.capture("review")
         url = p.url.split("?")[0]
         p.goto(url + "callback/")
+        self.capture("callback")
         self.audit()
         for key, v in dict(
             source="EK-51",
-            position="Buchhaltung",
+            position="Accounts Payable",
             iban="DE89370400440532013000",
             amount="3280,00",
             number="RE-1042",
-            payee="Nordwerk Papier KG",
+            payee="North Mill Paper KG",
         ).items():
             p.locator(f'input[name="{key}"]').fill(v)
-        p.get_by_role("button", name="Angaben vergleichen").click()
-        self.assertIn("Vier-Augen-Prüfung", p.locator("main").inner_text())
-        self.role("Zweitprüfung")
+        p.get_by_role("button", name="Compare details").click()
+        self.assertIn("Second review", p.locator("main").inner_text())
+        self.role("Reviewer")
         p.goto(url + "review/")
         self.audit()
         payment_id = "OIC-" + url.split("/")[-2]
@@ -99,12 +129,12 @@ class Browser(LiveServerTestCase):
             amount="3280,00",
             reference="RE-1042",
             payment_id=payment_id,
-            payee="Nordwerk Papier KG",
+            payee="North Mill Paper KG",
         ).items():
             p.locator(f'input[name="{key}"]').fill(v)
         p.locator("select").select_option("same")
-        p.get_by_role("button", name="Gegenprüfung dokumentieren").click()
-        self.assertIn("Gegenprüfung dokumentiert", p.locator("main").inner_text())
+        p.get_by_role("button", name="Record second review").click()
+        self.assertIn("Second review recorded", p.locator("main").inner_text())
         self.audit()
         self.assertEqual(self.issues, [])
 
@@ -113,18 +143,18 @@ class Browser(LiveServerTestCase):
         p.set_viewport_size(dict(width=360, height=800))
         p.goto("/")
         self.audit()
-        self.role("Buchhaltung")
+        self.role("Accounts Payable")
         p.locator("a", has_text="RE-1042").click()
         self.audit()
         for path in (
-            "/eingang/",
-            "/hilfe/",
-            "/hilfe/?doc=connections",
-            "/lieferanten/",
+            "/inbox/",
+            "/help/",
+            "/help/?doc=connections",
+            "/suppliers/",
             "/pilot/",
         ):
             response = p.goto(path)
             self.assertTrue(response.ok, path)
             self.audit()
-        self.role("Betrieb")
+        self.role("Operations")
         self.assertEqual(self.issues, [])

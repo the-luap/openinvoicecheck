@@ -13,7 +13,7 @@ from oic.services import change, register
 
 
 class Command(BaseCommand):
-    help = "Käufer und Betriebsprofil festlegen. Testdaten nur in einer neuen Demo."
+    help = "Set buyer and profile. Seed sample data only in a new demo."
 
     @transaction.atomic
     def handle(self, **kwargs):
@@ -22,15 +22,15 @@ class Command(BaseCommand):
         )
         if (state.profile, state.buyer) != (settings.PROFILE, settings.BUYER):
             raise CommandError(
-                "Bestehende Installation gehört zu anderem Käufer oder Profil."
+                "Installation belongs to another buyer or profile."
             )
         if not created or not settings.DEMO:
             return
-        for role in ("Einkauf", "Buchhaltung", "Zweitprüfung", "Betrieb"):
+        for role in ("Procurement", "Accounts Payable", "Reviewer", "Operations"):
             user = User.objects.create_user(username=role, password=None)
             user.groups.add(Group.objects.get_or_create(name=role)[0])
-        clerk = User.objects.get(username="Buchhaltung")
-        content = (settings.BASE / "examples/bestellungen.csv").read_bytes()
+        clerk = User.objects.get(username="Accounts Payable")
+        content = (settings.BASE / "examples/orders.csv").read_bytes()
         apply_csv(content, "Demo")
         for i, row in enumerate(list(preview(content).values())[:3]):
             account = "DE89370400440532013000" if i < 2 else "DE12500105170648489890"
@@ -44,28 +44,28 @@ class Command(BaseCommand):
                 order=row["order"],
                 due=(timezone.localdate() + timedelta(days=i * 3)).isoformat(),
             )
-            c = register(raw, sha(raw["number"].encode()), "Demo", kind="Testdaten")
+            c = register(raw, sha(raw["number"].encode()), "Demo", kind="Sample data")
             basic = dict(payee=c.supplier, iban=account)
             c = change(
                 clerk,
                 c.pk,
                 c.version,
                 "sight",
-                dict(basic, amount=row["amount"], source="Demo-Beleg", result="same"),
+                dict(basic, amount=row["amount"], source="Sample invoice", result="same"),
             )
             c = change(
-                User.objects.get(username="Einkauf"),
+                User.objects.get(username="Procurement"),
                 c.pk,
                 c.version,
                 "channel",
-                dict(source="Vertrag", result="same"),
+                dict(source="Contract", result="same"),
             )
             c = change(
                 clerk,
                 c.pk,
                 c.version,
                 "bank",
-                dict(basic, source="Testportal", result="match" if i else "no_match"),
+                dict(basic, source="Test portal", result="match" if i else "no_match"),
             )
             if i == 2:
                 change(
@@ -78,7 +78,7 @@ class Command(BaseCommand):
                         amount=row["amount"],
                         number=c.number,
                         source=row["contact"],
-                        position="Testbuchhaltung",
+                        position="Test accounts team",
                     ),
                 )
-        self.stdout.write("Demo eingerichtet. Nur synthetische Daten verwenden.")
+        self.stdout.write("Demo ready. Use sample data only.")

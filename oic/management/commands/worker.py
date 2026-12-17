@@ -32,7 +32,7 @@ def collect(path):
         ) as f:
             if not stat.S_ISREG(os.fstat(f.fileno()).st_mode):
                 return
-            enqueue(f.read(10_000_001), path.name.split("-", 2)[-1], "Importordner")
+            enqueue(f.read(10_000_001), path.name.split("-", 2)[-1], "Import folder")
         path.unlink(missing_ok=True)
     except Invalid:
         path.rename(path.with_suffix(path.suffix + ".rejected"))
@@ -66,11 +66,11 @@ def tick():
     System.objects.filter(pk=1).update(heartbeat=now, parser=parser)
     refresh()
     stale = Source.objects.filter(
-        status="läuft", touched__lt=now - timedelta(minutes=2)
+        status="Processing", touched__lt=now - timedelta(minutes=2)
     )
-    stale.filter(attempts__lt=3).update(status="wartet")
+    stale.filter(attempts__lt=3).update(status="Queued")
     stale.filter(attempts__gte=3).update(
-        status="Fehler", error="Verarbeitung abgebrochen. B01 prüfen."
+        status="Error", error="Processing interrupted. Check B01."
     )
     settings.INBOX.mkdir(parents=True, exist_ok=True)
     for path in settings.INBOX.iterdir():
@@ -83,13 +83,13 @@ def tick():
         try:
             collect(path)
         except OSError:
-            logging.warning("Dateizugriff fehlgeschlagen. B04 prüfen.")
-    for source in Source.objects.filter(status="wartet").order_by("created")[:3]:
+            logging.warning("File access failed. Check B04.")
+    for source in Source.objects.filter(status="Queued").order_by("created")[:3]:
         work(source)
 
 
 class Command(BaseCommand):
-    help = "Importordner prüfen, Aufträge bearbeiten und abgelaufene Befunde entwerten"
+    help = "Read the inbox, process jobs and expire stale evidence"
 
     def add_arguments(self, parser):
         parser.add_argument("--once", action="store_true")
@@ -104,7 +104,7 @@ class Command(BaseCommand):
                 if once:
                     raise
                 logging.error(
-                    "Auftragsverarbeitung fehlgeschlagen. B01 und B04 prüfen."
+                    "Processing failed. Check B01 and B04."
                 )
             if once:
                 return

@@ -1,7 +1,7 @@
-{% extends "base.html" %}{% block title %}Hilfe{% endblock %}{% block main %}
-<div class="heading"><h1>Hilfe und Anleitungen</h1><p>Lokale Dokumentation · Die Planungsdokumente beschreiben auch künftige Funktionen.</p></div>
+{% extends "base.html" %}{% load i18n labels %}{% block title %}{% translate "Help" %}{% endblock %}{% block main %}
+<div class="heading"><h1>{% translate "Help and guides" %}</h1><p>{% translate "Local documentation · Planning documents also cover future features." %}</p></div>
 <section class="card doc">
-<nav class="row" aria-label="Dokumentation"><a href="/hilfe/?doc=connections">Anschlüsse</a><a href="/hilfe/">Externe Aufgaben</a><a href="/hilfe/?doc=ops">Betrieb und Anleitung</a><a href="/hilfe/?doc=plan">Implementierungsplan</a><a href="/hilfe/?doc=ux">Bedienkonzept</a></nav>
-<form method="get" class="search" action="/hilfe/"><input type="search" name="q" value="{{ q }}" aria-label="Aufgaben durchsuchen" placeholder="Rückruf, ERP oder F04"><button>Suchen</button></form>
-<div class="scroll" tabindex="0" role="region" aria-label="Dokumentinhalt">{{ content|safe }}</div></section>
+<nav class="row" aria-label="{% translate 'Documentation' %}"><a href="/help/?doc=connections">{% translate "Connections" %}</a><a href="/help/">{% translate "External tasks" %}</a><a href="/help/?doc=ops">{% translate "Operations guide" %}</a><a href="/help/?doc=plan">{% translate "Implementation plan" %}</a><a href="/help/?doc=ux">{% translate "User experience" %}</a></nav>
+<form method="get" class="search" action="/help/"><input type="search" name="q" value="{{ q }}" aria-label="{% translate 'Search tasks' %}" placeholder="{% translate 'Callback, ERP or F04' %}"><button>{% translate "Search" %}</button></form>
+<div class="scroll" tabindex="0" role="region" aria-label="{% translate 'Document contents' %}">{{ content|safe }}</div></section>
 {% endblock %}

@@ -17,13 +17,13 @@ from .test_intake import pdf
 
 class Navigation(Setup):
     def test_demo_switch_and_ops_landing(self):
-        self.assertContains(self.client.get("/login/"), "Demo-Rolle")
+        self.assertContains(self.client.get("/login/"), "demo role")
         self.assertRedirects(
-            self.client.post("/login/", {"role": "Betrieb"}),
+            self.client.post("/login/", {"role": "Operations"}),
             "/",
             target_status_code=302,
         )
-        self.assertRedirects(self.client.get("/"), "/betrieb/")
+        self.assertRedirects(self.client.get("/"), "/operations/")
         self.client.post("/logout/")
         self.assertRedirects(self.client.get("/"), "/login/?next=/")
 
@@ -50,29 +50,29 @@ class Navigation(Setup):
 
     def test_search_persists_across_filter_and_clear(self):
         self.client.force_login(self.clerk)
-        response = self.client.post("/", {"q": " nordWERK "})
+        response = self.client.post("/", {"q": " north MILL "})
         self.assertContains(response, "RE-1042")
         self.assertNotContains(response, "RE-1043")
         self.assertEqual(
-            self.client.get("/?route=SPERRE").context["page"].paginator.count, 0
+            self.client.get("/?route=BLOCKED").context["page"].paginator.count, 0
         )
         self.client.post("/", {"q": ""})
-        self.assertContains(self.client.get("/?route=SPERRE"), "RE-1041")
+        self.assertContains(self.client.get("/?route=BLOCKED"), "RE-1041")
         self.assertEqual(self.client.get("/?route=unknown").context["total"], 3)
 
     def test_help_article_and_empty_search(self):
         self.client.force_login(self.shop)
-        self.assertContains(self.client.get("/hilfe/?q=F04"), "Rückruf")
-        self.assertContains(self.client.get("/hilfe/?q=unbekannt999"), "Kein Treffer")
+        self.assertContains(self.client.get("/help/?q=F04"), "Callback")
+        self.assertContains(self.client.get("/help/?q=unknown999"), "No results")
         self.assertContains(
-            self.client.get("/hilfe/?doc=connections"), "Anschlüsse einrichten"
+            self.client.get("/help/?doc=connections"), "Set up connections"
         )
 
     def test_csv_template_only_for_procurement(self):
         self.client.force_login(self.clerk)
-        self.assertEqual(self.client.get("/vorlage/").status_code, 403)
+        self.assertEqual(self.client.get("/sample/").status_code, 403)
         self.client.force_login(self.shop)
-        response = self.client.get("/vorlage/")
+        response = self.client.get("/sample/")
         self.assertIn("attachment", response["Content-Disposition"])
         self.assertEqual(b"".join(response.streaming_content), CSV)
 
@@ -82,28 +82,28 @@ class Navigation(Setup):
         ConnectionState.objects.create(name="mail", healthy=True)
         checks = {
             label: bool(ok)
-            for label, _, ok, _ in self.client.get("/betrieb/").context["checks"]
+            for label, _, ok, _ in self.client.get("/operations/").context["checks"]
         }
         self.assertTrue(checks["IMAP"])
-        self.assertFalse(checks["ERP über HTTPS"])
+        self.assertFalse(checks["ERP over HTTPS"])
 
     def test_control_rejects_external_url_and_invalid_duration(self):
         self.client.force_login(self.ops)
         for ref, days in (("https://example.invalid", 1), ("Ref", 0), ("Ref", 366)):
             response = self.client.post(
-                "/betrieb/B01/",
-                dict(source=ref, result="belegt", days=days),
+                "/operations/B01/",
+                dict(source=ref, result="documented", days=days),
                 follow=True,
             )
             self.assertEqual(response.status_code, 200)
             self.assertFalse(Control.objects.exists())
-        self.assertEqual(self.client.post("/betrieb/B99/").status_code, 404)
+        self.assertEqual(self.client.post("/operations/B99/").status_code, 404)
 
 
 class CaseForms(Setup):
     def setUp(self):
         self.client.force_login(self.clerk)
-        self.url = f"/akten/{self.c.pk}/"
+        self.url = f"/cases/{self.c.pk}/"
 
     def test_assign_remind_and_clear(self):
         self.assertNotContains(self.client.get("/?route=mine"), self.c.number)
@@ -124,7 +124,7 @@ class CaseForms(Setup):
         response = self.client.post(
             self.url + "assign/", dict(version=self.c.version, reminder="2027-02-29")
         )
-        self.assertContains(response, "Ungültiges Datum", status_code=400)
+        self.assertContains(response, "Invalid date", status_code=400)
         self.assertContains(response, 'value="2027-02-29"', status_code=400)
         self.c.refresh_from_db()
         self.assertEqual(self.c.owner, "")
@@ -134,25 +134,25 @@ class CaseForms(Setup):
         response = self.client.post(
             self.url + "assign/", dict(version=self.c.version - 1)
         )
-        self.assertContains(response, "Aktuellen Entwurf prüfen", status_code=409)
+        self.assertContains(response, "Check current draft", status_code=409)
         self.assertNotContains(response, 'name="version"', status_code=409)
 
     def test_missing_case_and_action(self):
         missing = uuid4()
         self.assertEqual(self.client.get(self.url + "bogus/").status_code, 404)
         self.assertEqual(
-            self.client.post(f"/akten/{missing}/assign/", dict(version=1)).status_code,
+            self.client.post(f"/cases/{missing}/assign/", dict(version=1)).status_code,
             404,
         )
         self.assertEqual(
-            self.client.post(f"/pruefen/{missing}/sample/").status_code, 403
+            self.client.post(f"/checks/{missing}/sample/").status_code, 403
         )
         self.client.force_login(self.second)
         self.assertEqual(
-            self.client.post(f"/pruefen/{missing}/sample/").status_code, 404
+            self.client.post(f"/checks/{missing}/sample/").status_code, 404
         )
         self.assertEqual(
-            self.client.post(f"/pruefen/{self.c.pk}/bogus/").status_code, 404
+            self.client.post(f"/checks/{self.c.pk}/bogus/").status_code, 404
         )
 
     def test_missing_api_case(self):
@@ -168,7 +168,7 @@ class CaseForms(Setup):
     def test_conflicting_sight_limits_actions(self):
         self.update("sight", dict(result="different", source="PDF"))
         response = self.client.get(self.url)
-        self.assertEqual(response.context["c"].route, "SPERRE")
+        self.assertEqual(response.context["c"].route, "BLOCKED")
         self.assertEqual(
             {key for key, _ in response.context["actions"]},
             {"report", "assign", "payment"},
@@ -177,10 +177,10 @@ class CaseForms(Setup):
     @override_settings(CONNECTIONS={"bank": {"key": "dummy"}})
     def test_queued_bank_hides_manual_entry(self):
         self.client.post(
-            f"/pruefen/{self.c.pk}/bank/", dict(version=self.c.version, consent="yes")
+            f"/checks/{self.c.pk}/bank/", dict(version=self.c.version, consent="yes")
         )
         response = self.client.get(self.url)
-        self.assertContains(response, "Abfrage angefordert")
+        self.assertContains(response, "Request queued")
         self.assertNotIn("bank", dict(response.context["actions"]))
 
     def test_review_disagreement_is_recorded(self):
@@ -201,13 +201,13 @@ class ImportForms(Setup):
 
     def upload(self, mode, name, content):
         return self.client.post(
-            "/eingang/", {"mode": mode, "file": SimpleUploadedFile(name, content)}
+            "/inbox/", {"mode": mode, "file": SimpleUploadedFile(name, content)}
         )
 
     def preview_booking(self):
         self.review()
         self.assertEqual(
-            self.client.get(f"/akten/{self.c.pk}/").context["priority"], "reconcile"
+            self.client.get(f"/cases/{self.c.pk}/").context["priority"], "reconcile"
         )
         fields = dict(
             self.payment,
@@ -220,43 +220,43 @@ class ImportForms(Setup):
         response = self.upload(
             "journal", "bookings.csv", f"{JOURNAL}\n{row}\n".encode()
         )
-        self.assertContains(response, "Journalvorschau")
+        self.assertContains(response, "Journal preview")
         self.assertFalse(Booking.objects.exists())
         return response.context["batch"]
 
     def test_journal_preview_commit_and_replay(self):
         batch = self.preview_booking()
         data = dict(mode="match", batch=batch)
-        self.assertRedirects(self.client.post("/eingang/", data), "/eingang/")
-        response = self.client.get(f"/akten/{self.c.pk}/")
+        self.assertRedirects(self.client.post("/inbox/", data), "/inbox/")
+        response = self.client.get(f"/cases/{self.c.pk}/")
         self.assertTrue(response.context["c"].closed)
         self.assertEqual(response.context["actions"], [])
-        self.assertContains(self.client.post("/eingang/", data), "Vorschau abgelaufen")
+        self.assertContains(self.client.post("/inbox/", data), "Preview expired")
         self.assertEqual(Booking.objects.get().reference, "journal-123")
 
     def test_journal_wrong_preview_token(self):
         self.preview_booking()
         self.assertContains(
-            self.client.post("/eingang/", dict(mode="match", batch="wrong")),
-            "Andere Vorschau",
+            self.client.post("/inbox/", dict(mode="match", batch="wrong")),
+            "Another preview",
         )
         self.assertFalse(Booking.objects.exists())
 
     def test_journal_draft_changed_after_preview(self):
         batch = self.preview_booking()
         self.update("payment", dict(self.payment, amount="2.00"))
-        response = self.client.post("/eingang/", dict(mode="match", batch=batch))
-        self.assertContains(response, "nicht aktuell")
+        response = self.client.post("/inbox/", dict(mode="match", batch=batch))
+        self.assertContains(response, "out of date")
         self.assertFalse(Booking.objects.exists())
 
     def test_invoice_upload_dedup_and_download(self):
         for name in ("original.xml", "copy.xml"):
-            self.assertRedirects(self.upload("invoice", name, XML), "/eingang/")
+            self.assertRedirects(self.upload("invoice", name, XML), "/inbox/")
         src = Source.objects.get()
-        url = f"/beleg/{src.pk}/"
+        url = f"/document/{src.pk}/"
         response = self.client.get(url)
         self.assertEqual(response["Content-Type"], "application/octet-stream")
-        self.assertIn(f"Beleg-{src.pk}.xml", response["Content-Disposition"])
+        self.assertIn(f"Document-{src.pk}.xml", response["Content-Disposition"])
         self.assertEqual(response.content, XML)
         self.client.force_login(self.ops)
         self.assertEqual(self.client.get(url).status_code, 403)
@@ -265,29 +265,29 @@ class ImportForms(Setup):
         src = enqueue(b"bad", "bad.xml", "A")[0]
         work(src)
         src.refresh_from_db()
-        self.assertEqual(src.status, "Fehler")
+        self.assertEqual(src.status, "Error")
         self.assertRedirects(
-            self.client.post("/eingang/", dict(mode="retry", id=src.pk)), "/eingang/"
+            self.client.post("/inbox/", dict(mode="retry", id=src.pk)), "/inbox/"
         )
         src.refresh_from_db()
-        self.assertEqual((src.status, src.attempts, src.error), ("wartet", 0, ""))
+        self.assertEqual((src.status, src.attempts, src.error), ("Queued", 0, ""))
         self.assertContains(
-            self.client.post("/eingang/", dict(mode="retry", id="bad")),
-            "Ungültige Eingangs-ID",
+            self.client.post("/inbox/", dict(mode="retry", id="bad")),
+            "Invalid import ID",
         )
 
     def test_visual_pdf_invalid_then_valid_manual_capture(self):
         source = enqueue(pdf(), "manual.pdf", "A")[0]
         work(source)
-        url = f"/eingang/{source.pk}/"
-        self.assertContains(self.client.get(url), "PDF erfassen")
+        url = f"/inbox/{source.pk}/"
+        self.assertContains(self.client.get(url), "Enter PDF details")
         fields = parse(XML, ".xml")["raw"]
         self.assertContains(
-            self.client.post(url, dict(fields, due="2027-02-29")), "Fälligkeitsdatum"
+            self.client.post(url, dict(fields, due="2027-02-29")), "Due date"
         )
         self.assertFalse(Case.objects.filter(digest=source.digest).exists())
         response = self.client.post(url, fields)
         c = Case.objects.get(digest=source.digest)
-        self.assertRedirects(response, f"/akten/{c.pk}/")
+        self.assertRedirects(response, f"/cases/{c.pk}/")
         self.assertEqual(c.data()["formal"], "manual")
         self.assertEqual(self.client.get(url).status_code, 404)

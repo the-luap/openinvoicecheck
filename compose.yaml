@@ -4,11 +4,13 @@ x-app: &app
   build: .
   environment: &env
     OIC_PROFILE: demo
+    OIC_LEGACY_DEMO: ${OIC_LEGACY_DEMO:-0}
     OIC_ISOLATED: "1"
     OIC_SPOOL: /spool
     OIC_INBOX: /inbox
     PGHOST: db
-    PGPASSWORD: ${OIC_DB_PASSWORD:?Bitte ./start.sh verwenden}
+    OIC_DB_PASSWORD_FILE: /run/secrets/database_password
+  secrets: [database_password]
   volumes:
     - state:/app/data
   cap_drop: [ALL]
@@ -21,7 +23,8 @@ services:
     environment:
       POSTGRES_DB: oic
       POSTGRES_USER: oic
-      POSTGRES_PASSWORD: ${OIC_DB_PASSWORD:?Bitte ./start.sh verwenden}
+      POSTGRES_PASSWORD_FILE: /run/secrets/database_password
+    secrets: [database_password]
     volumes: [database:/var/lib/postgresql/data]
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U oic -d oic"]
@@ -80,3 +83,6 @@ volumes:
   database:
   spool:
   inbox:
+secrets:
+  database_password:
+    file: ./private/demo-db/password

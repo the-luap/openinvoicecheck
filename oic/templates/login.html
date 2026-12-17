@@ -1,14 +1,14 @@
-{% extends "base.html" %}
-{% block title %}Rolle wählen{% endblock %}
+{% extends "base.html" %}{% load i18n labels %}
+{% block title %}{% translate "Choose role" %}{% endblock %}
 {% block main %}
 <section class="welcome">
 <div><span class="overline">OpenInvoCheck / Demo</span>
-<h1>Rechnungen prüfen</h1>
-<p>Was stimmt mit der Bestellung überein? Welcher Nachweis fehlt? Öffnen Sie eine Testakte und folgen Sie den Prüfschritten.</p>
-<div class="example"><strong>Beispiel · RE-1042</strong><p>Beginnen Sie als Buchhaltung mit dem Rückruf. Wechseln Sie danach zur Zweitprüfung.</p></div></div>
+<h1>{% translate "Review invoices" %}</h1>
+<p>{% translate "Does the invoice match the order? What evidence is missing? Open a sample case and follow the review steps." %}</p>
+<div class="example"><strong>{% translate "Example · RE-1042" %}</strong><p>{% translate "Start in Accounts Payable and record the callback. Then switch to Reviewer." %}</p></div></div>
 <form method="post" class="card choices">{% csrf_token %}
-<h2>Demo-Rolle wählen</h2>
-<p>Jeder Zugang ist frei wählbar. Keine echten Belege verwenden.</p>
-{% for role in options %}<button name="role" value="{{ role }}"><span>{{ role }}</span><span aria-hidden="true">→</span></button>{% endfor %}
+<h2>{% translate "Choose a demo role" %}</h2>
+<p>{% translate "All roles are available. Use sample documents only." %}</p>
+{% for role in options %}<button name="role" value="{{ role }}"><span>{{ role|ui }}</span><span aria-hidden="true">→</span></button>{% endfor %}
 </form></section>
 {% endblock %}

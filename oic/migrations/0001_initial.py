@@ -128,7 +128,7 @@ class Migration(migrations.Migration):
                 ("label", models.CharField(max_length=160)),
                 ("actor", models.CharField(max_length=160)),
                 ("created", models.DateTimeField(auto_now_add=True)),
-                ("status", models.CharField(default="wartet", max_length=30)),
+                ("status", models.CharField(default="Queued", max_length=30)),
                 ("attempts", models.PositiveIntegerField(default=0)),
                 ("error", models.CharField(blank=True, max_length=160)),
                 ("touched", models.DateTimeField(auto_now=True)),

@@ -20,8 +20,8 @@ CII = b"""<CrossIndustryInvoice xmlns="urn:un:unece:uncefact:data:standard:Cross
 <IssueDateTime><DateTimeString>20261215</DateTimeString></IssueDateTime></ExchangedDocument>
 <SupplyChainTradeTransaction>
 <ApplicableHeaderTradeAgreement>
-  <SellerTradeParty><Name>Musterwerk GmbH</Name></SellerTradeParty>
-  <BuyerTradeParty><Name>Beispiel Einkauf GmbH</Name></BuyerTradeParty>
+  <SellerTradeParty><Name>Example Works GmbH</Name></SellerTradeParty>
+  <BuyerTradeParty><Name>Example Procurement GmbH</Name></BuyerTradeParty>
   <BuyerOrderReferencedDocument><IssuerAssignedID>8053</IssuerAssignedID></BuyerOrderReferencedDocument>
 </ApplicableHeaderTradeAgreement>
 <ApplicableHeaderTradeSettlement>
@@ -101,7 +101,7 @@ class Documents(SimpleTestCase):
         result = parse(mail(("invoice.pdf", data)), ".eml")
         validator.assert_called_once_with(data)
         self.assertEqual(result["digest"], sha(data))
-        self.assertEqual(result["kind"], "Hybrid-PDF · CII")
+        self.assertEqual(result["kind"], "Hybrid PDF · CII")
         self.assertEqual(result["raw"]["iban"], A)
         self.assertFalse(result["contradiction"])
 

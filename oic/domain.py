@@ -1,4 +1,4 @@
-"""Normalisierung und Ableitung interner Befunde. Keine Datenbankabhängigkeit."""
+"""Normalize data and derive findings without database access."""
 
 import hashlib
 import hmac
@@ -7,6 +7,7 @@ import re
 from datetime import date
 from decimal import Decimal
 
+from .legacy import canonical as canonical_label
 from .policy import ITP, Account, Bank, Check, Decision, Facts, Route, evaluate
 
 RULE = "0.2"
@@ -45,7 +46,7 @@ def field(data, key, size=100):
         isinstance(value, str)
         and 0 < len(value.strip()) <= size
         and value.strip().isprintable(),
-        f"Feld {key} fehlt oder ist ungültig.",
+        f"Field {key} is missing or invalid.",
     )
     return value.strip()
 
@@ -54,10 +55,10 @@ def money(value):
     must(
         isinstance(value, str)
         and re.fullmatch(r"[0-9]{1,12}([.,]\d{1,2})?", value, re.ASCII),
-        "Betrag ohne Tausendertrennzeichen eingeben.",
+        "Enter the amount without thousands separators.",
     )
     amount = Decimal(value.replace(",", "."))
-    must(amount > 0, "Nur positive Beträge werden unterstützt.")
+    must(amount > 0, "Only positive amounts are supported.")
     return f"{amount:.2f}"
 
 
@@ -98,16 +99,16 @@ LENGTHS = dict(
 
 
 def iban(value):
-    must(isinstance(value, str) and value.isascii(), "Ungültige IBAN-Zeichen.")
+    must(isinstance(value, str) and value.isascii(), "Invalid IBAN characters.")
     v = value.upper().replace(" ", "")
     must(
         len(v) == LENGTHS.get(v[:2])
         and re.fullmatch("[A-Z]{2}[0-9]{2}[0-9A-Z]+", v)
         and (not v.startswith("DE") or v[2:].isdigit()),
-        "IBAN-Format nicht unterstützt.",
+        "Unsupported IBAN format.",
     )
     digits = "".join(str(ord(x) - 55) if x.isalpha() else x for x in v[4:] + v[:4])
-    must(int(digits) % 97 == 1, "IBAN-Prüfziffer falsch.")
+    must(int(digits) % 97 == 1, "Invalid IBAN checksum.")
     return v
 
 
@@ -125,11 +126,11 @@ def invoice(raw):
     out["payee"] = field(raw, "payee", 180) if raw.get("payee") else out["supplier"]
     out["iban"] = iban(raw.get("iban"))
     out["amount"] = money(raw.get("amount"))
-    must(out["currency"] == "EUR", "Nur EUR im Pilot.")
+    must(out["currency"] == "EUR", "Only EUR is supported in the pilot.")
     try:
         out["due"] = date.fromisoformat(field(raw, "due")).isoformat()
     except ValueError:
-        raise Invalid("Fälligkeitsdatum im Format JJJJ-MM-TT erforderlich.")
+        raise Invalid("Due date must use YYYY-MM-DD.")
     return out
 
 
@@ -221,7 +222,7 @@ def decision(d, now):
     verdict = evaluate(facts)
     if (
         d.get("formal", "unavailable") in ("rejected", "unavailable")
-        and d.get("kind") != "Testdaten"
+        and canonical_label(d.get("kind")) != "Sample data"
     ):
         unresolved = (
             verdict.reasons if verdict.route in (Route.STOP, Route.REVIEW) else ()

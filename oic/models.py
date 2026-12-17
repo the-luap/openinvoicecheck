@@ -81,7 +81,7 @@ class Source(models.Model):
     label = models.CharField(max_length=160)
     actor = models.CharField(max_length=160)
     created = models.DateTimeField(auto_now_add=True)
-    status = models.CharField(max_length=30, default="wartet")
+    status = models.CharField(max_length=30, default="Queued")
     attempts = models.PositiveIntegerField(default=0)
     error = models.CharField(max_length=160, blank=True)
     touched = models.DateTimeField(auto_now=True)

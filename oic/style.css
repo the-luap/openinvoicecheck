@@ -9,12 +9,12 @@ header{background:var(--ink);color:white}
 .logo img{display:block;width:12.5rem;max-width:100%}
 .head nav{margin-right:auto;gap:1.6rem}
 .head nav a{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px}
-.head a,.exit{color:#e2eef7;text-decoration:none}
+.head a,.locale,.exit{color:#e2eef7;text-decoration:none}
 .head a:not(.logo){padding:1.4rem 0 1.2rem;border-bottom:3px solid transparent}
 .head a[aria-current],.head a:hover{color:white;border-color:#1bdbc0}
 button,.button{font:inherit;font-weight:650;font-size:.93rem;text-decoration:none;padding:.68rem 1rem;border-radius:.5rem;background:var(--teal);color:white;border:1px solid transparent;cursor:pointer;display:inline-block}
 button:hover,.button:hover{background:#00493e}
-.exit{border-color:#62809c;background:transparent;font-size:.85rem}
+.locale,.exit{border-color:#62809c;background:transparent;font-size:.85rem}
 .env{background:white;border-bottom:1px solid var(--line);font-size:.84rem;color:var(--muted)}
 .env .shell{padding-block:.65rem;gap:.45rem}
 main.shell{padding-top:2rem;min-height:68vh}
@@ -53,10 +53,10 @@ a+.heading{margin-top:1.4rem}
 .choices button:hover,.secondary:hover{background:var(--soft);border-color:var(--teal);color:var(--teal)}
 .actions a{text-decoration:none;border-top:1px solid var(--line);padding:.78rem 0 0;font-size:.94rem}
 .actions a:hover{text-decoration:underline}
-.SPERRE{--tone:#98253a;--bg:#ffedf1}
-.KLAERUNG{--tone:#794300;--bg:#fff2d6}
-.VIER_AUGEN{--tone:#254e9c;--bg:#e9f0ff}
-.REGELPROZESS{--tone:#00675c;--bg:#dcf7ee}
+.BLOCKED{--tone:#98253a;--bg:#ffedf1}
+.CLARIFY{--tone:#794300;--bg:#fff2d6}
+.SECOND_REVIEW{--tone:#254e9c;--bg:#e9f0ff}
+.STANDARD{--tone:#00675c;--bg:#dcf7ee}
 .stats a{padding:1.1rem 1.35rem;color:var(--ink);text-decoration:none}
 .stats span,.tag{display:inline-flex;align-items:center;gap:.55rem;font-size:.875rem}
 .stats i,.tag:before{content:"";width:.55rem;height:.55rem;flex:none;border-radius:50%;background:var(--tone)}

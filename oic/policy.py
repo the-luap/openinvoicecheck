@@ -1,6 +1,4 @@
-"""Reine, lokale Routinglogik. Verarbeitet intern erhobene Befunde, niemals Anhangdaten.
-Kein ITP-Verifizierer, keine Bankanbindung, keine Zahlungsfreigabe. Python >= 3.10.
-"""
+"""Pure routing rules for typed local evidence. No bank or payment integration."""
 from dataclasses import dataclass, fields
 from enum import Enum
 
@@ -36,28 +34,28 @@ class ITP(Enum):
 
 
 class Route(Enum):
-    STOP = 'SPERRE'
-    REVIEW = 'KLAERUNG'
-    FIRST = 'VIER_AUGEN'
-    NORMAL = 'REGELPROZESS'
+    STOP = 'BLOCKED'
+    REVIEW = 'CLARIFY'
+    FIRST = 'SECOND_REVIEW'
+    NORMAL = 'STANDARD'
 
 
 @dataclass(frozen=True)
 class Facts:
-    # Die Fachadapter liefern nach Abgleich mit lokalen Quellen genau diese Werte.
-    supplier: Check = Check.UNKNOWN      # eindeutiger, unabhängig erwarteter Rechtsträger
-    business: Check = Check.UNKNOWN      # Auftrag, Käufer, Betrag und Leistung
-    consistency: Check = Check.UNKNOWN   # Original, Ansichten, Konto, Zahlungsentwurf
-    unique: Check = Check.UNKNOWN        # Dubletten, Kopien und offene bzw. bezahlte Posten
-    channel: Check = Check.UNKNOWN       # Versandweg gegen lokale Vereinbarung
-    direct: Check = Check.UNKNOWN        # direkter Zahlungsempfänger = Lieferant
-    account: Account = Account.UNKNOWN   # ausschließlich aus freigegebenen Stammdaten
-    bank: Bank = Bank.PENDING            # aktuell, zum konkreten erwarteten Empfänger
+    # Adapters supply findings checked against independent sources.
+    supplier: Check = Check.UNKNOWN      # Independently identified legal entity
+    business: Check = Check.UNKNOWN      # Order, buyer, amount and delivery
+    consistency: Check = Check.UNKNOWN   # Original, document views, account and draft
+    unique: Check = Check.UNKNOWN        # Duplicates, open items and paid invoices
+    channel: Check = Check.UNKNOWN       # Agreed delivery channel
+    direct: Check = Check.UNKNOWN        # Supplier is the direct payee
+    account: Account = Account.UNKNOWN   # Approved master data only
+    bank: Bank = Bank.PENDING            # Current result for the expected payee
     itp: ITP = ITP.ABSENT
     require_itp: bool = False
-    contract_account: bool = False       # exakte IBAN im unabhängig bestätigten Vertrag
-    callback: bool = False               # unabhängig bestätigt, an genau diesen Vorgang gebunden
-    attested_account: bool = False       # aktuell, passender Typ, Payee-PID und konkrete IBAN
+    contract_account: bool = False       # Exact IBAN in an independent contract
+    callback: bool = False               # Independent callback tied to this draft
+    attested_account: bool = False       # Current attestation for the payee PID and IBAN
 
 
 @dataclass(frozen=True)
@@ -68,7 +66,7 @@ class Decision:
 
 def evaluate(f: Facts) -> Decision:
     if type(f) is not Facts or any(type(getattr(f, c.name)) is not c.type for c in fields(Facts)):
-        raise TypeError('Nur typisierte interne Befunde sind zulässig')
+        raise TypeError('Only typed internal findings are allowed')
     stops, review = [], []
     for field in ('supplier', 'business', 'consistency', 'unique', 'direct'):
         value = getattr(f, field)
@@ -117,14 +115,14 @@ if __name__ == '__main__':
                     unique=Check.PASS, channel=Check.PASS, direct=Check.PASS,
                     bank=Bank.MATCH, account=Account.FIRST)
     for name, changes in [
-        ('Nur der Name passt zur neuen IBAN', {}),
-        ('IBAN steht im bestätigten Vertrag', dict(contract_account=True)),
-        ('Rückruf für diesen Beleg dokumentiert', dict(callback=True)),
-        ('Signiert, Kontonachweis fehlt', dict(itp=ITP.VERIFIED)),
-        ('ITP samt Kontonachweis', dict(itp=ITP.VERIFIED, attested_account=True)),
-        ('Bestandskonto, bereits freigegeben und bezahlt', dict(account=Account.ESTABLISHED)),
-        ('Neue IBAN trotz passendem Namen', dict(account=Account.CHANGED)),
-        ('Erwartete Signatur fehlt', dict(require_itp=True, account=Account.ESTABLISHED)),
+        ('Only the name matches the new IBAN', {}),
+        ('IBAN appears in a confirmed contract', dict(contract_account=True)),
+        ('Callback recorded for this invoice', dict(callback=True)),
+        ('Signed without account evidence', dict(itp=ITP.VERIFIED)),
+        ('ITP with account evidence', dict(itp=ITP.VERIFIED, attested_account=True)),
+        ('Previously approved and paid account', dict(account=Account.ESTABLISHED)),
+        ('New IBAN despite a matching name', dict(account=Account.CHANGED)),
+        ('Expected signature missing', dict(require_itp=True, account=Account.ESTABLISHED)),
     ]:
         decision = evaluate(replace(initial, **changes))
         print(f'{name:<49} {decision.route.value:<15}', ', '.join(decision.reasons))

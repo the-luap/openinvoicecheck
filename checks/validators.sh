@@ -20,8 +20,8 @@ parser() {
 for verdict in accepted rejected; do
   parser python -c "import sys; from oic.parser import hybrid_check; result=hybrid_check(sys.stdin.buffer.read()); print('Mustang',result); assert result=='$verdict'" < "$work/$verdict.pdf"
 done
-for file in xrechnung rechnung; do
+for file in xrechnung invoice; do
   expected=accepted
-  if [ "$file" = rechnung ]; then expected=rejected; fi
+  if [ "$file" = invoice ]; then expected=rejected; fi
   parser python -I oic/parser.py .xml < "examples/$file.xml" | python3 -c "import json,sys; result=json.load(sys.stdin)['formal']; print('KoSIT',result); assert result=='$expected'"
 done

@@ -1,62 +1,62 @@
-{% extends "base.html" %}
+{% extends "base.html" %}{% load i18n labels %}
 {% block title %}{{ c.number }}{% endblock %}
 {% block main %}
-<a href="{% if action %}{% url 'case' c.pk %}{% elif back %}{{ back }}{% else %}/{% endif %}">← {% if action %}Zur Akte{% else %}Prüfakten{% endif %}</a>
+<a href="{% if action %}{% url 'case' c.pk %}{% elif back %}{{ back }}{% else %}/{% endif %}">← {% if action %}{% translate "Back to case" %}{% else %}{% translate "Cases" %}{% endif %}</a>
 <div class="heading row">
-<div><p>{{ c.number }} &nbsp; / &nbsp; Bestellung {{ c.order }} &nbsp; / &nbsp; Entwurf {{ c.draft }}</p><h1>{{ c.supplier }}</h1><p>{{ d.invoice.amount|floatformat:"2g" }} € &nbsp; · &nbsp; Fällig am {{ c.due|date:"d.m.Y" }}</p></div>
-<span class="tag {{ c.route }}">{{ c.title }}</span></div>
-{% if not erp_current %}<p role="alert" class="notice error">ERP-Abruf veraltet oder fehlgeschlagen. Gegenprüfung, Bankabfrage, Reservierung und Buchungsabschluss sind angehalten. <a href="/hilfe/?q=B04">B04 prüfen</a></p>{% endif %}
+<div><p>{{ c.number }} {% translate "&nbsp; / &nbsp; Order" %} {{ c.order }} {% translate "&nbsp; / &nbsp; Draft" %} {{ c.draft }}</p><h1>{{ c.supplier }}</h1><p>{{ d.invoice.amount|floatformat:"2g" }} {% translate "€ &nbsp; · &nbsp; Due" %} {{ c.due|date:"SHORT_DATE_FORMAT" }}</p></div>
+<span class="tag {{ c.route }}">{{ c.title|ui }}</span></div>
+{% if not erp_current %}<p role="alert" class="notice error">{% translate "ERP data is stale or unavailable. Second reviews, bank checks, reservations and booking confirmation are paused." %} <a href="/help/?q=B04">{% translate "Check B04" %}</a></p>{% endif %}
 {% if action %}
-<div class="columns"><section class="card"><h2>{{ title }}</h2><p>{{ notice }}</p>
-{% if action == "callback" %}<p>Kontaktkarte im Einkauf &nbsp; <strong>{{ d.erp.contact|default:"Fehlt · vom Einkauf anfordern" }}</strong></p>{% endif %}
-{% if action == "review" or action == "reconcile" %}<p>Zahlungs-ID <strong>{{ d.payment.payment_id }}</strong> · {{ d.payment.currency }} · {{ d.payment.due }}</p>{% endif %}
-{% if action == "bank" %}<p>Erwartet laut Bestellung &nbsp; <strong>{{ d.erp.supplier|default:"Noch offen" }}</strong></p>{% endif %}
-{% if status == 409 %}<a class="button" href="{% url 'case' c.pk %}">Aktuellen Entwurf prüfen</a>{% else %}{% include "fields.html" %}{% endif %}
-</section><aside class="card doc"><span class="overline">Schritt für Schritt</span>{{ helptext|safe }}</aside></div>
+<div class="columns"><section class="card"><h2>{{ title|ui }}</h2><p>{{ notice|ui }}</p>
+{% if action == "callback" %}<p>{% translate "Procurement contact &nbsp;" %} <strong>{{ d.erp.contact|default:_("Missing · ask Procurement") }}</strong></p>{% endif %}
+{% if action == "review" or action == "reconcile" %}<p>{% translate "Payment ID" %} <strong>{{ d.payment.payment_id }}</strong> · {{ d.payment.currency }} · {{ d.payment.due }}</p>{% endif %}
+{% if action == "bank" %}<p>{% translate "Expected from order &nbsp;" %} <strong>{{ d.erp.supplier|default:_("Pending") }}</strong></p>{% endif %}
+{% if status == 409 %}<a class="button" href="{% url 'case' c.pk %}">{% translate "Check current draft" %}</a>{% else %}{% include "fields.html" %}{% endif %}
+</section><aside class="card doc"><span class="overline">{% translate "Step by step" %}</span>{{ helptext|safe }}</aside></div>
 {% else %}
 <div class="columns">
 <div>
 <section class="card">
-<div class="flow" aria-label="Beziehungen"><a href="#soll">Bestellung</a> → <a href="#soll">Lieferant</a> → <a href="#soll">Beleg</a> → <a href="#bank">Konto</a> → <a href="#entwurf">Entwurf {{ c.draft }}</a></div>
-<div class="focus {{ c.route }}"><h2>{% if c.closed %}Zahlung im Journal abgeglichen{% elif d.review %}Gegenprüfung dokumentiert{% else %}{{ c.reason }}{% endif %}</h2>
-{% if c.route == "SPERRE" %}<p>Geben Sie diesen Entwurf nicht weiter. Das ERP bleibt bedienbar.</p>
-{% elif d.review %}<p>Die Zahlungsfreigabe bleibt im ERP.</p>
-{% elif c.help_id == "F04" %}<p>Ein Namenstreffer allein bestätigt die Bankverbindung für diesen Auftrag nicht. Kontaktieren Sie die bekannte Zentrale.</p>
-{% elif c.help_id == "F07" %}<p>Eine andere Person muss Entwurf und Bankanzeige selbst prüfen.</p>{% endif %}
-{% if not c.closed and not d.review %}{% for reason,id in c.explanations|slice:"1:" %}<p>+ {{ reason }} · <a href="/hilfe/?q={{ id }}">{{ id }}</a></p>{% endfor %}{% endif %}
-{% for key,label in actions %}{% if key == priority %}<a class="button" href="{% url 'action' c.pk key %}">{{ label }} →</a>{% endif %}{% endfor %}
+<div class="flow" aria-label="{% translate 'Relationships' %}"><a href="#comparison">{% translate "Order" %}</a> → <a href="#comparison">{% translate "Supplier" %}</a> → <a href="#comparison">{% translate "Document" %}</a> → <a href="#bank">{% translate "Account" %}</a> → <a href="#draft">{% translate "Draft" %} {{ c.draft }}</a></div>
+<div class="focus {{ c.route }}"><h2>{% if c.closed %}{% translate "Payment reconciled with journal" %}{% elif d.review %}{% translate "Second review recorded" %}{% else %}{{ c.reason|ui }}{% endif %}</h2>
+{% if c.route == "BLOCKED" %}<p>{% translate "Do not forward this draft. The ERP remains available." %}</p>
+{% elif d.review %}<p>{% translate "Payments must be approved in the ERP." %}</p>
+{% elif c.help_id == "F04" %}<p>{% translate "A name match alone cannot confirm the account for this order. Call the supplier on a known number." %}</p>
+{% elif c.help_id == "F07" %}<p>{% translate "Another person must independently check the draft and the bank response." %}</p>{% endif %}
+{% if not c.closed and not d.review %}{% for reason,id in c.explanations|slice:"1:" %}<p>+ {{ reason|ui }} · <a href="/help/?q={{ id }}">{{ id }}</a></p>{% endfor %}{% endif %}
+{% for key,label in actions %}{% if key == priority %}<a class="button" href="{% url 'action' c.pk key %}">{{ label|ui }} →</a>{% endif %}{% endfor %}
 </div>
-<details class="doc"><summary>Warum dieses Ergebnis? · {{ c.help_id }}</summary>{{ helptext|safe }}</details>
-<h2 id="soll">Soll und Ist</h2>
+<details class="doc"><summary>{% translate "Why this result? ·" %} {{ c.help_id }}</summary>{{ helptext|safe }}</details>
+<h2 id="comparison">{% translate "Expected and actual details" %}</h2>
 <dl>
-<div><dt>Bestellung</dt><dd>{% if d.erp %}{{ d.erp.supplier }} · {{ d.erp.amount|floatformat:"2g" }} €<small>ERP · Revision {{ d.revision }} · Leistung {% if d.erp.received == "yes" %}bestätigt{% else %}offen{% endif %}</small>{% else %}Offen · Einkauf benötigt{% endif %}</dd></div>
-<div><dt>Rechnung</dt><dd>{{ d.invoice.payee }} · {{ d.invoice.amount|floatformat:"2g" }} €<small>{{ d.kind }} · {% if d.sighted %}Sichtprüfung dokumentiert{% else %}Sichtprüfung offen{% endif %} · {% if d.kind == "Hybrid-PDF · CII" %}Mustang 2.27.0 · PDF/A-3 und EN 16931 · {% if d.formal == "accepted" %}angenommen{% elif d.formal == "rejected" %}abgelehnt{% else %}ungeprüft{% endif %}{% elif d.formal == "accepted" %}KoSIT 1.6.3 · Konfiguration 3.0.2 vom 31.08.2026 · XML angenommen{% elif d.formal == "rejected" %}KoSIT · XML abgelehnt{% else %}Keine Normbestätigung{% endif %}</small>
-{% for source in c.sources.all %}<a href="{% url 'original' source.pk %}">Original herunterladen · nur geschützt öffnen</a>{% endfor %}</dd></div>
-{% if d.itp %}<div><dt>ITP</dt><dd>{% if d.itp.status == "verified" and "ITP_INCOMPLETE" not in c.reasons %}Prüfbericht bestätigt{% elif d.itp.status == "invalid" %}Ungültig{% elif d.itp.status == "recently_bound" %}Schlüssel zu neu{% else %}Unvollständig oder abgelaufen{% endif %} · <a href="/hilfe/?doc=connections">Nachweisanforderungen</a></dd></div>{% endif %}
-<div><dt>Versandweg</dt><dd>{% if d.channel %}Manuell geprüft · {{ d.channel.source }}{% else %}Unbestätigt{% endif %}</dd></div>
-<div id="bank"><dt>Bankantwort</dt><dd>{{ bank }}{% if d.bank_job %}<small>Abfrage angefordert · <a href="">Status aktualisieren</a></small>{% endif %}{% if d.bank %}<small>{{ d.bank.provider|default:"Manueller Vermerk" }} · {{ d.bank.actor }} · {{ d.bank.source }}</small>{% endif %}</dd></div>
-<div><dt>Rückruf</dt><dd>{% if d.callback %}Manueller Vermerk · {{ d.callback.source }} · {{ d.callback.actor }}{% else %}Kein Nachweis{% endif %}</dd></div>
-<div id="entwurf"><dt>Zahlungsentwurf</dt><dd>{{ d.payment.payee }} · {{ d.payment.amount|floatformat:"2g" }} {{ d.payment.currency }}<small>{{ d.payment.reference }} · {{ d.payment.due }}<br>{{ d.payment.payment_id }}</small>
-<details><summary>Konten vergleichen</summary><p>Beleg · {{ d.invoice.iban }}</p><p>Entwurf · {{ d.payment.iban }}</p><p>ERP · {{ d.erp.account|default:"Kein Konto" }}</p></details></dd></div>
-{% if d.journal %}<div><dt>Journal</dt><dd>{{ d.journal.status }} · {{ d.journal.source }}</dd></div>{% endif %}
+<div><dt>{% translate "Order" %}</dt><dd>{% if d.erp %}{{ d.erp.supplier }} · {{ d.erp.amount|floatformat:"2g" }} €<small>{% translate "ERP · Revision" %} {{ d.revision }} {% translate "· Delivery" %} {% if d.erp.received == "yes" %}{% translate "confirmed" %}{% else %}{% translate "open" %}{% endif %}</small>{% else %}{% translate "Pending · Procurement input required" %}{% endif %}</dd></div>
+<div><dt>{% translate "Invoice" %}</dt><dd>{{ d.invoice.payee }} · {{ d.invoice.amount|floatformat:"2g" }} €<small>{{ d.kind|ui }} · {% if d.sighted %}{% translate "Visual check recorded" %}{% else %}{% translate "Visual check pending" %}{% endif %} · {% if d.kind == "Hybrid PDF · CII" %}{% translate "Mustang 2.27.0 · PDF/A-3 and EN 16931 ·" %} {% if d.formal == "accepted" %}{% translate "accepted" %}{% elif d.formal == "rejected" %}{% translate "rejected" %}{% else %}{% translate "unchecked" %}{% endif %}{% elif d.formal == "accepted" %}{% translate "KoSIT 1.6.3 · Configuration 3.0.2 dated 2026-08-31 · XML accepted" %}{% elif d.formal == "rejected" %}{% translate "KoSIT · XML rejected" %}{% else %}{% translate "No formal validation" %}{% endif %}</small>
+{% for source in c.sources.all %}<a href="{% url 'original' source.pk %}">{% translate "Download original · open in a protected environment" %}</a>{% endfor %}</dd></div>
+{% if d.itp %}<div><dt>ITP</dt><dd>{% if d.itp.status == "verified" and "ITP_INCOMPLETE" not in c.reasons %}{% translate "Verification report confirmed" %}{% elif d.itp.status == "invalid" %}{% translate "Invalid" %}{% elif d.itp.status == "recently_bound" %}{% translate "Key too new" %}{% else %}{% translate "Incomplete or expired" %}{% endif %} · <a href="/help/?doc=connections">{% translate "Evidence requirements" %}</a></dd></div>{% endif %}
+<div><dt>{% translate "Delivery channel" %}</dt><dd>{% if d.channel %}{% translate "Manually checked ·" %} {{ d.channel.source }}{% else %}{% translate "Unconfirmed" %}{% endif %}</dd></div>
+<div id="bank"><dt>{% translate "Bank response" %}</dt><dd>{{ bank|ui }}{% if d.bank_job %}<small>{% translate "Request queued ·" %} <a href="">{% translate "Refresh status" %}</a></small>{% endif %}{% if d.bank %}<small>{{ d.bank.provider|default:_("Manual note") }} · {{ d.bank.actor|ui }} · {{ d.bank.source }}</small>{% endif %}</dd></div>
+<div><dt>{% translate "Callback" %}</dt><dd>{% if d.callback %}{% translate "Manual note ·" %} {{ d.callback.source }} · {{ d.callback.actor|ui }}{% else %}{% translate "No evidence" %}{% endif %}</dd></div>
+<div id="draft"><dt>{% translate "Payment draft" %}</dt><dd>{{ d.payment.payee }} · {{ d.payment.amount|floatformat:"2g" }} {{ d.payment.currency }}<small>{{ d.payment.reference }} · {{ d.payment.due }}<br>{{ d.payment.payment_id }}</small>
+<details><summary>{% translate "Compare accounts" %}</summary><p>{% translate "Document ·" %} {{ d.invoice.iban }}</p><p>{% translate "Draft ·" %} {{ d.payment.iban }}</p><p>ERP · {{ d.erp.account|default:_("No account") }}</p></details></dd></div>
+{% if d.journal %}<div><dt>Journal</dt><dd>{{ d.journal.status|ui }} · {{ d.journal.source }}</dd></div>{% endif %}
 </dl>
-<small>Regeln 0.2 · Entwurf {{ c.draft }} · Prüfstand {{ c.version }}{% if c.expires %} · Nächster Ablauf {{ c.expires|date:"d.m.Y H:i" }}{% endif %}<br>Akten-ID {{ c.pk }}</small>
+<small>{% translate "Rules 0.2 · Draft" %} {{ c.draft }} {% translate "· Version" %} {{ c.version }}{% if c.expires %} {% translate "· Next expiry" %} {{ c.expires|date:"SHORT_DATETIME_FORMAT" }}{% endif %}<br>{% translate "Case ID" %} {{ c.pk }}</small>
 </section>
 </div>
 <aside>
 {% if book and erp_current and bank_enabled and not d.bank_job %}
-<details class="card"><summary>Bankabgleich anfordern</summary><p>{{ d.erp.supplier }} und {{ d.payment.iban }} werden an IBAN.com übermittelt. Abfrage kann Kosten verursachen.</p>
-<form method="post" action="{% url 'external' c.pk 'bank' %}">{% csrf_token %}<input type="hidden" name="version" value="{{ c.version }}"><p><label><input type="checkbox" name="consent" value="yes" required> Ich bestätige die konkrete Zahlungsabsicht und die Übermittlung.</label></p><button>Jetzt abfragen</button></form></details>
+<details class="card"><summary>{% translate "Request bank check" %}</summary><p>{{ d.erp.supplier }} {% translate "and" %} {{ d.payment.iban }} {% translate "will be sent to IBAN.com. Fees may apply." %}</p>
+<form method="post" action="{% url 'external' c.pk 'bank' %}">{% csrf_token %}<input type="hidden" name="version" value="{{ c.version }}"><p><label><input type="checkbox" name="consent" value="yes" required> {% translate "I confirm the intent to pay and authorize this data transfer." %}</label></p><button>{% translate "Check now" %}</button></form></details>
 {% endif %}
-{% if actions %}<section class="card actions"><h2>Aufgaben</h2><p>{{ c.owner|default:"Noch nicht zugewiesen" }}</p>
-{% for key,label in actions %}<a href="{% url 'action' c.pk key %}">{{ label }} <span aria-hidden="true">→</span></a>{% endfor %}
-{% if priority == "review" and not reviewer %}<p>Zur Gegenprüfung bitte die Rolle Zweitprüfung verwenden.</p>{% endif %}</section>{% endif %}
-{% if demo and c.number == "RE-1042" %}<details class="card"><summary>Übungsdaten für den Rückruf</summary><p>Testkontakt EK-51 · Rechnungswesen · Nordwerk Papier KG · RE-1042 · 3280,00 EUR</p><p>DE89370400440532013000</p></details>{% endif %}
-{% if reviewer %}<details class="card"><summary>Stichprobe bewerten</summary>
-{% if sample %}<p>Prüfstand bereits bewertet.</p>{% else %}
-<p>Mit dem bisherigen Prozess vergleichen. Die Bewertung ändert keine Entscheidung. Kritische Befunde sofort getrennt melden.</p>
-<form class="edit" method="post" action="{% url 'external' c.pk 'sample' %}">{% csrf_token %}<input type="hidden" name="version" value="{{ c.version }}"><label>Bewertung<select name="result" required><option value="">Bitte wählen</option>{% for key,label in options %}<option value="{{ key }}">{{ label }}</option>{% endfor %}</select></label><label>Interne Prüf- oder Ticketreferenz<input required maxlength="180" name="source"></label><button>Bewertung speichern</button></form>{% endif %}</details>{% endif %}
-<section class="card"><h2>Verlauf</h2><ol class="timeline">{% for e in events %}<li>{{ e.action }}<small>{{ e.created|date:"d.m. H:i" }} · {{ e.actor|truncatechars:20 }} · V{{ e.version }}</small></li>{% endfor %}</ol></section>
+{% if actions %}<section class="card actions"><h2>{% translate "Tasks" %}</h2><p>{{ c.owner|ui|default:_("Unassigned") }}</p>
+{% for key,label in actions %}<a href="{% url 'action' c.pk key %}">{{ label|ui }} <span aria-hidden="true">→</span></a>{% endfor %}
+{% if priority == "review" and not reviewer %}<p>{% translate "Use the Reviewer role for the second review." %}</p>{% endif %}</section>{% endif %}
+{% if demo and c.number == "RE-1042" %}<details class="card"><summary>{% translate "Callback exercise" %}</summary><p>{% translate "Test contact EK-51 · Accounts" %} · {{ c.supplier }} · RE-1042 · {{ d.invoice.amount|floatformat:"2g" }} EUR</p><p>DE89370400440532013000</p></details>{% endif %}
+{% if reviewer %}<details class="card"><summary>{% translate "Assess sample" %}</summary>
+{% if sample %}<p>{% translate "This version has already been assessed." %}</p>{% else %}
+<p>{% translate "Compare with the existing process. This assessment does not change the decision. Report critical findings separately without delay." %}</p>
+<form class="edit" method="post" action="{% url 'external' c.pk 'sample' %}">{% csrf_token %}<input type="hidden" name="version" value="{{ c.version }}"><label>{% translate "Assessment" %}<select name="result" required><option value="">{% translate "Choose an option" %}</option>{% for key,label in options %}<option value="{{ key }}">{{ label|ui }}</option>{% endfor %}</select></label><label>{% translate "Internal review or ticket reference" %}<input required maxlength="180" name="source"></label><button>{% translate "Save assessment" %}</button></form>{% endif %}</details>{% endif %}
+<section class="card"><h2>{% translate "History" %}</h2><ol class="timeline">{% for e in events %}<li>{{ e.action|ui }}<small>{{ e.created|date:"SHORT_DATETIME_FORMAT" }} · {{ e.actor|ui|truncatechars:20 }} · V{{ e.version }}</small></li>{% endfor %}</ol></section>
 </aside>
 </div>
 {% endif %}

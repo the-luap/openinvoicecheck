@@ -11,9 +11,9 @@ def validate(config):
         "mail": {"host", "user", "password"},
         "itp": {"verifier", "key", "buyer", "sellers"},
     }
-    must(type(config) is dict and config.keys() <= schema.keys(), "Konfiguration")
+    must(type(config) is dict and config.keys() <= schema.keys(), "Configuration")
     for section, values in config.items():
-        must(type(values) is dict and values.keys() == schema[section], "Felder")
+        must(type(values) is dict and values.keys() == schema[section], "Fields")
         for key, value in values.items():
             if key == "sellers":
                 must(
@@ -27,10 +27,10 @@ def validate(config):
                         and re.fullmatch("[0-9a-f]{64}", x["key"])
                         for x in value.values()
                     ),
-                    "Zuordnung",
+                    "Mapping",
                 )
                 continue
-            must(type(value) is str and value.strip() and value.isprintable(), "Wert")
+            must(type(value) is str and value.strip() and value.isprintable(), "Value")
             if key in ("url", "verifier"):
                 addr = urlsplit(value)
                 must(
@@ -45,5 +45,5 @@ def validate(config):
             if key == "host":
                 must(re.fullmatch(r"[a-zA-Z0-9.-]+", value), "Host")
         if section == "itp":
-            must(re.fullmatch("[0-9a-f]{64}", values["key"]), "Schlüssel")
+            must(re.fullmatch("[0-9a-f]{64}", values["key"]), "Key")
     return config

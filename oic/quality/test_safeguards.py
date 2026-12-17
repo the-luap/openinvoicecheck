@@ -41,7 +41,7 @@ class Evidence(Setup):
     def test_no_purchase_never_becomes_a_known_account(self):
         self.data.pop("erp")
         verdict = decision(self.data, self.now)
-        self.assertEqual(segment(self.data), "Unbekannt")
+        self.assertEqual(segment(self.data), "Unknown")
         self.assertIn("ACCOUNT_HISTORY_UNKNOWN", verdict.reasons)
         self.assertIn("BUSINESS_OPEN", verdict.reasons)
         self.assertIn("SUPPLIER_OPEN", verdict.reasons)
@@ -51,10 +51,10 @@ class Evidence(Setup):
         erp = self.data["erp"]
         erp.update(account=self.payment["iban"], status="contract")
         self.assertEqual(decision(self.data, self.now).route, Route.FIRST)
-        self.assertEqual(segment(self.data), "Sonstige")
+        self.assertEqual(segment(self.data), "Other")
         erp["status"] = "paid"
         self.assertEqual(decision(self.data, self.now).route, Route.NORMAL)
-        self.assertEqual(segment(self.data), "Bestandskonto")
+        self.assertEqual(segment(self.data), "Existing account")
         erp["proof"] = ""
         self.assertIn(
             "FIRST_ACCOUNT_UNCONFIRMED", decision(self.data, self.now).reasons
@@ -88,11 +88,11 @@ class Evidence(Setup):
         self.assertIn("BANK_PENDING", self.c.reasons)
 
     def test_stale_route_is_recomputed_before_display(self):
-        self.c.route = "REGELPROZESS"
+        self.c.route = "STANDARD"
         self.c.reasons = ["APPROVED_ACCOUNT"]
         self.c.save()
         refresh_locked(self.c)
-        self.assertEqual(self.c.route, "VIER_AUGEN")
+        self.assertEqual(self.c.route, "SECOND_REVIEW")
         self.assertIn("CHANGED_ACCOUNT", self.c.reasons)
 
     def test_corrupt_text_encodings_are_handled(self):
@@ -126,13 +126,13 @@ class Ledger(Setup):
 
     def test_booking_blocks_duplicate_reservation(self):
         self.existing_booking()
-        with self.assertRaisesMessage(Conflict, "bereits gebucht"):
+        with self.assertRaisesMessage(Conflict, "already booked"):
             self.reserve_current()
         self.assertFalse(Reservation.objects.exists())
 
     def test_booking_blocks_second_journal_reference(self):
         self.existing_booking()
-        with self.assertRaisesMessage(Conflict, "bereits gebucht"):
+        with self.assertRaisesMessage(Conflict, "already booked"):
             self.reconcile("booked")
         self.assertEqual(Booking.objects.count(), 1)
         self.c.refresh_from_db()
@@ -145,7 +145,7 @@ class Ledger(Setup):
             scope=self.other.scope,
             payment=self.payment_key,
         )
-        with self.assertRaisesMessage(Conflict, "bereits reserviert"):
+        with self.assertRaisesMessage(Conflict, "already reserved"):
             self.reserve_current()
         self.assertEqual(Reservation.objects.get().case_id, self.other.pk)
 
@@ -156,7 +156,7 @@ class Ledger(Setup):
             scope="previous",
             payment=self.payment_key,
         )
-        with self.assertRaisesMessage(Conflict, "Andere Reservierung"):
+        with self.assertRaisesMessage(Conflict, "Another reservation"):
             self.reserve_current()
         self.assertNotIn("reservation", self.c.data())
 
@@ -182,7 +182,7 @@ class Audit(Setup):
         Source.objects.filter(pk=source.pk).update(
             original=settings.CIPHER.encrypt(b"replacement")
         )
-        with self.assertRaisesMessage(CommandError, "Datei beschädigt"):
+        with self.assertRaisesMessage(CommandError, "Corrupted file"):
             call_command("audit_oic")
 
     def test_valid_signature_different_backup_contents(self):
@@ -195,5 +195,5 @@ class Audit(Setup):
             file = Path(tmp, "checkpoint.json")
             file.write_text(out.getvalue())
             enqueue(XML, "invoice.xml", "A")
-            with self.assertRaisesMessage(CommandError, "passt nicht"):
+            with self.assertRaisesMessage(CommandError, "does not match"):
                 call_command("audit_oic", compare=file)

@@ -94,7 +94,7 @@ class Worker(Setup):
             self.assertTrue(doc.exists())
             tick()
             self.assertTrue(ignored.exists())
-            self.assertEqual(Source.objects.get().status, "übernommen")
+            self.assertEqual(Source.objects.get().status, "Imported")
 
     def test_already_claimed_file_is_skipped(self):
         with TemporaryDirectory() as tmp:

@@ -1,0 +1,20 @@
+flowchart TD
+    A["First invoice received"] --> B{"Company independently confirmed?"}
+
+    B -->|No| C["Verify order and identity"]
+    B -->|Yes| D{"Order and delivery match?"}
+
+    D -->|No| E["Check delivery"]
+    D -->|Yes| F{"Bank match?"}
+
+    F -->|No| G["Block case"]
+    F -->|Unclear| H["Check bank details"]
+    F -->|Yes| I{"Account independently confirmed?"}
+
+    I -->|Contract or accepted proof| J["Second review"]
+    I -->|No| K["Independent callback"]
+
+    K -->|Confirmed| J
+    K -->|Mismatch| G
+
+    J --> L["Record supplier relationship"]

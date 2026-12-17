@@ -7,8 +7,9 @@ from django.core.exceptions import PermissionDenied
 from django.db import transaction
 from django.http import HttpResponseForbidden
 from django.shortcuts import redirect
+from django.utils.translation import gettext
 
-ROLES = ("Einkauf", "Buchhaltung", "Zweitprüfung", "Betrieb")
+ROLES = ("Procurement", "Accounts Payable", "Reviewer", "Operations")
 FINANCE = ROLES[:3]
 
 
@@ -31,10 +32,10 @@ def context(request):
         demo=settings.DEMO,
         buyer=settings.BUYER,
         finance=bool(roles.intersection(FINANCE)),
-        ops="Betrieb" in roles,
-        book="Buchhaltung" in roles,
-        shop="Einkauf" in roles,
-        reviewer="Zweitprüfung" in roles,
+        ops="Operations" in roles,
+        book="Accounts Payable" in roles,
+        shop="Procurement" in roles,
+        reviewer="Reviewer" in roles,
         roles=sorted(roles),
     )
 
@@ -88,7 +89,7 @@ def oidc(request):
         ).hexdigest()
     except Exception:
         logout(request)
-        return HttpResponseForbidden("Anmeldung fehlgeschlagen. B03 prüfen.")
+        return HttpResponseForbidden(gettext("Sign-in failed. Check B03."))
     with transaction.atomic():
         user, _ = User.objects.get_or_create(username="idp-" + identity)
         if user.has_usable_password():

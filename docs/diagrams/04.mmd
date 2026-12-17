@@ -1,0 +1,23 @@
+flowchart TD
+    subgraph A["Company A"]
+        A1["ERP"]
+        A2["Local ITP node"]
+        A3["Local keys"]
+        A1 --> A2
+        A3 --> A2
+    end
+
+    subgraph B["Company B"]
+        B1["Local ITP node"]
+        B2["Accounts Payable"]
+        B3["Local trust history"]
+        B1 --> B2
+        B3 --> B1
+    end
+
+    A2 -->|Signed invoice| B1
+
+    C["DNS and HTTPS"] --> B1
+    D["Banks and VoP"] --> B1
+    E["Trusted attestation providers"] --> B1
+    F["Transparency services"] --> B1

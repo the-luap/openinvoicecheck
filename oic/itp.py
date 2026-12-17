@@ -12,7 +12,7 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 
 from .domain import Invalid, money, must, sha
 
-BAD = "ITP · Nachweis ungültig oder Profil nicht unterstützt. B08 prüfen."
+BAD = "ITP · Invalid evidence or unsupported profile. Check B08."
 
 
 def encode(data):

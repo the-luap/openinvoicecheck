@@ -118,14 +118,14 @@ class Intake(Setup):
             s = enqueue(raw, label, "A")[0]
             work(s)
             s.refresh_from_db()
-            self.assertEqual(s.status, "Sichtprüfung")
+            self.assertEqual(s.status, "Visual check")
             self.assertEqual(s.document_digest, sha(data))
             c = attach(
                 s.id,
                 dict(
                     raw=parse(XML, ".xml")["raw"],
                     digest=s.document_digest,
-                    kind="PDF · manuell",
+                    kind="PDF · Manual",
                 ),
             )
         self.assertEqual(c.sources.count(), 2)
@@ -135,14 +135,14 @@ class Intake(Setup):
         source.digest = "0" * 64
         work(source)
         source.refresh_from_db()
-        self.assertEqual(source.status, "Fehler")
+        self.assertEqual(source.status, "Error")
 
     def test_worker_timeout(self):
         s = enqueue(XML, "a.xml", "A")[0]
         with patch("oic.intake.parse", side_effect=TimeoutError):
             work(s)
         s.refresh_from_db()
-        self.assertIn("Zeitlimit", s.error)
+        self.assertIn("Time limit", s.error)
 
     def test_repeat_job(self):
         s = enqueue(XML, "a.xml", "A")[0]
@@ -209,12 +209,12 @@ class Intake(Setup):
     def test_stalled_work(self):
         src = enqueue(XML, "invoice.xml", "A")[0]
         Source.objects.filter(pk=src.pk).update(
-            status="läuft", attempts=3, touched=timezone.now() - timedelta(minutes=3)
+            status="Processing", attempts=3, touched=timezone.now() - timedelta(minutes=3)
         )
         with tempfile.TemporaryDirectory() as root, self.settings(INBOX=Path(root)):
             tick()
         src.refresh_from_db()
-        self.assertEqual(src.status, "Fehler")
+        self.assertEqual(src.status, "Error")
 
     def test_worker_end_to_end(self):
         from django.core.management import call_command
@@ -222,7 +222,7 @@ class Intake(Setup):
         with tempfile.TemporaryDirectory() as root, self.settings(INBOX=Path(root)):
             Path(root, "test.xml").write_bytes(XML)
             call_command("worker", once=True)
-            self.assertEqual(Source.objects.get().status, "übernommen")
+            self.assertEqual(Source.objects.get().status, "Imported")
 
     def test_isolated_roundtrip(self):
         import json

@@ -77,7 +77,7 @@ class Identity(TestCase):
                 iat=now,
                 nonce=self.query["nonce"][0],
                 amr=["mfa"],
-                groups=["OIC-Einkauf", "admin"],
+                groups=["OIC-Procurement", "admin"],
             )
             claims.update(self.claims)
             body = (
@@ -117,7 +117,7 @@ class Identity(TestCase):
         user = User.objects.get()
         self.assertFalse(user.has_usable_password())
         self.assertFalse(user.is_staff)
-        self.assertEqual(list(user.groups.values_list("name", flat=True)), ["Einkauf"])
+        self.assertEqual(list(user.groups.values_list("name", flat=True)), ["Procurement"])
 
     def test_replay(self):
         state = self.begin()
@@ -160,7 +160,7 @@ class Identity(TestCase):
             exp=123,
             sub="",
             iss="other",
-            groups="OIC-Einkauf",
+            groups="OIC-Procurement",
             amr="mfa",
         ).items():
             self.claims = {key: value}

@@ -11,10 +11,10 @@ class Setup(TestCase):
     @classmethod
     def setUpTestData(cls):
         call_command("setup_oic")
-        cls.clerk = User.objects.get(username="Buchhaltung")
-        cls.second = User.objects.get(username="Zweitprüfung")
-        cls.shop = User.objects.get(username="Einkauf")
-        cls.ops = User.objects.get(username="Betrieb")
+        cls.clerk = User.objects.get(username="Accounts Payable")
+        cls.second = User.objects.get(username="Reviewer")
+        cls.shop = User.objects.get(username="Procurement")
+        cls.ops = User.objects.get(username="Operations")
         cls.c = Case.objects.get(number="RE-1043")
         cls.payment = cls.c.data()["payment"]
 

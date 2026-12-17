@@ -1,0 +1,1634 @@
+msgid ""
+msgstr ""
+"Language: de\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "%(code)s recorded. This note does not replace a technical test."
+msgstr "%(code)s dokumentiert. Der Vermerk ersetzt keinen technischen Test."
+
+msgid "%(count)s journal entries reconciled."
+msgstr "%(count)s Journaleinträge abgeglichen."
+
+msgid "%(count)s orders updated."
+msgstr "%(count)s Bestellungen aktualisiert."
+
+msgid "&nbsp; / &nbsp; Draft"
+msgstr "&nbsp; / &nbsp; Entwurf"
+
+msgid "&nbsp; / &nbsp; Order"
+msgstr "&nbsp; / &nbsp; Bestellung"
+
+msgid "A JSON object with a version is required."
+msgstr "JSON-Objekt mit Version erforderlich."
+
+msgid "A different person must review this draft."
+msgstr "Eine andere Person muss prüfen."
+
+msgid "A first account cannot include an existing IBAN."
+msgstr "Erstkonto darf keine Bestands-IBAN enthalten."
+
+msgid "A name match alone cannot confirm the account for this order. Call the supplier on a known number."
+msgstr "Ein Namenstreffer allein bestätigt die Bankverbindung für diesen Auftrag nicht. Kontaktieren Sie die bekannte Zentrale."
+
+msgid "A negative result remains binding for this draft."
+msgstr "Ein negativer Befund bleibt für diesen Entwurf gesperrt."
+
+msgid "Access and logging"
+msgstr "Zugriff und Protokolle"
+
+msgid "Account"
+msgstr "Konto"
+
+msgid "Account change"
+msgstr "Kontowechsel"
+
+msgid "Account change needs a second review"
+msgstr "Kontowechsel benötigt eine zweite Prüfung"
+
+msgid "Account history missing"
+msgstr "Kontohistorie fehlt"
+
+msgid "Account holder"
+msgstr "Kontoinhaber"
+
+msgid "Account status"
+msgstr "Kontostatus"
+
+msgid "Accounts Payable"
+msgstr "Buchhaltung"
+
+msgid "All assessments recorded during this period, including older invoices and earlier versions. Reviewers compare the result with the established process. Investigate each critical discrepancy separately. Samples cannot establish a detection rate."
+msgstr "Alle im Zeitraum erfassten Bewertungen, auch für ältere Rechnungen und frühere Prüfstände. Die Zweitprüfung vergleicht in der Akte das Ergebnis mit dem bisherigen Prozess. Jede kritische Abweichung muss separat geklärt werden. Stichproben erlauben keine Aussage zur Erkennungsquote."
+
+msgid "All details match"
+msgstr "Alle Angaben stimmen überein"
+
+msgid "All open"
+msgstr "Alle offenen"
+
+msgid "All roles are available. Use sample documents only."
+msgstr "Jeder Zugang ist frei wählbar. Keine echten Belege verwenden."
+
+msgid "Amount"
+msgstr "Betrag"
+
+msgid "Amount due differs"
+msgstr "Fälliger Betrag weicht ab"
+
+msgid "Amount due in EUR"
+msgstr "Fälliger Betrag in EUR"
+
+msgid "Another person must independently check the draft and the bank response."
+msgstr "Eine andere Person muss Entwurf und Bankanzeige selbst prüfen."
+
+msgid "Another preview is open. Check the file again."
+msgstr "Andere Vorschau geöffnet. Datei erneut prüfen."
+
+msgid "Another reservation exists."
+msgstr "Andere Reservierung vorhanden."
+
+msgid "Another version of the same invoice"
+msgstr "Weitere Version derselben Rechnung"
+
+msgid "Apply batch"
+msgstr "Charge übernehmen"
+
+msgid "Approved"
+msgstr "Freigegeben"
+
+msgid "Assess sample"
+msgstr "Stichprobe bewerten"
+
+msgid "Assessed"
+msgstr "Bewertet"
+
+msgid "Assessment"
+msgstr "Bewertung"
+
+msgid "Assessment correct"
+msgstr "Einschätzung stimmt"
+
+msgid "Assessment recorded in the pilot report."
+msgstr "Bewertung im Pilotbericht erfasst."
+
+msgid "Assign this case to yourself. Reminders do not affect evidence."
+msgstr "Ordnen Sie sich diese Akte zu. Die Wiedervorlage hat keine Wirkung auf Nachweise."
+
+msgid "Assigned to me"
+msgstr "Mir zugewiesen"
+
+msgid "Assignment"
+msgstr "Zuständigkeit"
+
+msgid "At intake"
+msgstr "Bei Eingang"
+
+msgid "Awaiting response"
+msgstr "Antwort steht aus"
+
+msgid "BAV job processor"
+msgstr "BAV-Auftragsdienst"
+
+msgid "BAV · Bank response"
+msgstr "BAV · Bankantwort"
+
+msgid "BAV · Check requested"
+msgstr "BAV · Abfrage angefordert"
+
+msgid "BAV · No reliable response"
+msgstr "BAV · Keine belastbare Antwort"
+
+msgid "Back to case"
+msgstr "Zur Akte"
+
+msgid "Bank check already in progress."
+msgstr "Bankprüfung läuft noch."
+
+msgid "Bank check unavailable for this case."
+msgstr "Bankprüfung hier nicht möglich."
+
+msgid "Bank connection disabled · Request cancelled"
+msgstr "Bankanschluss deaktiviert · Abfrage abgebrochen"
+
+msgid "Bank could not complete the check"
+msgstr "Die Bank konnte den Abgleich nicht durchführen"
+
+msgid "Bank pending"
+msgstr "Bank offen"
+
+msgid "Bank portal · Manual note"
+msgstr "Bankportal · manueller Vermerk"
+
+msgid "Bank reports a payee mismatch"
+msgstr "Die Bank meldet eine Abweichung beim Empfänger"
+
+msgid "Bank response"
+msgstr "Bankantwort"
+
+msgid "Before the pilot"
+msgstr "Vor dem Pilotbetrieb"
+
+msgid "Blocked"
+msgstr "Sperre"
+
+msgid "Booked"
+msgstr "Gebucht"
+
+msgid "Business team samples"
+msgstr "Stichproben des Fachbereichs"
+
+msgid "Buyer"
+msgstr "Käufer"
+
+msgid "CSV too large."
+msgstr "CSV zu groß."
+
+msgid "CSV with case ID and version."
+msgstr "CSV mit Akten-ID und Prüfstand."
+
+msgid "Callback"
+msgstr "Rückruf"
+
+msgid "Callback confirmed"
+msgstr "Rückruf bestätigt"
+
+msgid "Callback discrepancy"
+msgstr "Widerspruch beim Rückruf"
+
+msgid "Callback exercise"
+msgstr "Übungsdaten für den Rückruf"
+
+msgid "Callback recorded for this invoice"
+msgstr "Rückruf für diesen Beleg dokumentiert"
+
+msgid "Callback, ERP or F04"
+msgstr "Rückruf, ERP oder F04"
+
+msgid "Callbacks per 100 cases"
+msgstr "Rückrufe je 100 Fälle"
+
+msgid "Cancel"
+msgstr "Abbrechen"
+
+msgid "Cancelled"
+msgstr "Storniert"
+
+msgid "Case ID"
+msgstr "Akten-ID"
+
+msgid "Case changed. Review the current version."
+msgstr "Die Akte wurde geändert. Bitte aktuelle Version erneut prüfen."
+
+msgid "Case closed or out of date."
+msgstr "Akte abgeschlossen oder nicht aktuell."
+
+msgid "Case closed."
+msgstr "Dieser Vorgang ist abgeschlossen."
+
+msgid "Case not found."
+msgstr "Akte fehlt."
+
+msgid "Case updated."
+msgstr "Prüfakte aktualisiert."
+
+msgid "Cases"
+msgstr "Fälle"
+
+msgid "Changed"
+msgstr "Geändert"
+
+msgid "Changed orders require a higher ERP revision."
+msgstr "Geänderte Bestellungen benötigen eine höhere ERP-Revision."
+
+msgid "Changes invalidate previous bank checks, callbacks and reviews."
+msgstr "Eine Änderung entwertet die bisherigen Bankbefunde, Rückrufe und Prüfentscheidungen."
+
+msgid "Check"
+msgstr "Prüfen"
+
+msgid "Check B04"
+msgstr "B04 prüfen"
+
+msgid "Check current draft"
+msgstr "Aktuellen Entwurf prüfen"
+
+msgid "Check delivery channel"
+msgstr "Versandweg prüfen"
+
+msgid "Check master data changes"
+msgstr "Stammdatenänderungen prüfen"
+
+msgid "Check now"
+msgstr "Jetzt abfragen"
+
+msgid "Check open item"
+msgstr "Offenen Posten prüfen"
+
+msgid "Check result"
+msgstr "Prüfergebnis"
+
+msgid "Check the bank response."
+msgstr "Bankanzeige prüfen."
+
+msgid "Check the details before saving. This action will be logged."
+msgstr "Prüfen Sie die Angaben vor dem Speichern. Der Vorgang wird protokolliert."
+
+msgid "Check the full draft and bank response yourself. This will not initiate a payment."
+msgstr "Prüfen Sie den vollständigen Entwurf und die Bankanzeige selbst. Es wird keine Zahlung ausgelöst."
+
+msgid "Check the source, amount, account status and revision. Changes invalidate evidence for open cases."
+msgstr "Prüfen Sie Quelle, Betrag, Kontostatus und Revision. Änderungen entwerten bisherige Nachweise offener Akten."
+
+msgid "Check unavailable"
+msgstr "Prüfung nicht möglich"
+
+msgid "Checkpoint does not match the backup."
+msgstr "Prüfpunkt passt nicht zur Sicherung."
+
+msgid "Choose a demo role"
+msgstr "Demo-Rolle wählen"
+
+msgid "Choose an option"
+msgstr "Bitte wählen"
+
+msgid "Choose role"
+msgstr "Rolle wählen"
+
+msgid "Clear status filter"
+msgstr "Statusfilter entfernen"
+
+msgid "Close match"
+msgstr "Nahezu übereinstimmend"
+
+msgid "Closed"
+msgstr "Abgeschlossen"
+
+msgid "Columns and instructions"
+msgstr "Spalten und Anleitung"
+
+msgid "Columns do not match the CSV template."
+msgstr "Spalten stimmen nicht mit der CSV-Vorlage überein."
+
+msgid "Columns do not match the journal template."
+msgstr "Spalten stimmen nicht mit der Journalvorlage überein."
+
+msgid "Company"
+msgstr "Firma"
+
+msgid "Company, invoice or order"
+msgstr "Firma, Beleg oder Bestellung"
+
+msgid "Compare accounts"
+msgstr "Konten vergleichen"
+
+msgid "Compare details"
+msgstr "Angaben vergleichen"
+
+msgid "Compare document"
+msgstr "Beleg abgleichen"
+
+msgid "Compare the document and structured data. Leave it open if unsure."
+msgstr "Vergleichen Sie Beleg und strukturierte Daten. Bei Unklarheit offen lassen."
+
+msgid "Compare with the existing process. This assessment does not change the decision. Report critical findings separately without delay."
+msgstr "Mit dem bisherigen Prozess vergleichen. Die Bewertung ändert keine Entscheidung. Kritische Befunde sofort getrennt melden."
+
+msgid "Comparison missing."
+msgstr "Vergleich fehlt."
+
+msgid "Complete the second review first."
+msgstr "Erst Gegenprüfung abschließen."
+
+msgid "Configuration"
+msgstr "Konfiguration"
+
+msgid "Confirm journal matches"
+msgstr "Journal verbindlich zuordnen"
+
+msgid "Conflicting ITP details"
+msgstr "ITP-Angaben widersprechen sich"
+
+msgid "Conflicting document, draft or evidence"
+msgstr "Widerspruch bei Beleg, Entwurf oder Nachweis"
+
+msgid "Connection check failed."
+msgstr "Anschlussprüfung fehlgeschlagen."
+
+msgid "Connections"
+msgstr "Anschlüsse"
+
+msgid "Contact record"
+msgstr "Kontaktkarte"
+
+msgid "Contact role"
+msgstr "Funktion der Auskunftsperson"
+
+msgid "Contract"
+msgstr "Vertrag"
+
+msgid "Corrupted file:"
+msgstr "Datei beschädigt:"
+
+msgid "Create new version"
+msgstr "Neue Version anlegen"
+
+msgid "Critical discrepancy missed"
+msgstr "Kritische Abweichung übersehen"
+
+msgid "Critical discrepancy missed. Pause the pilot and investigate with the business team."
+msgstr "Kritische Abweichung übersehen. Pilot anhalten und Fälle mit dem Fachteam untersuchen."
+
+msgid "Currency"
+msgstr "Währung"
+
+msgid "Current state differs:"
+msgstr "Aktueller Stand weicht ab:"
+
+msgid "DNS and HTTPS"
+msgstr "DNS und HTTPS"
+
+msgid "Database"
+msgstr "Datenbank"
+
+msgid "Delivery channel"
+msgstr "Versandweg"
+
+msgid "Delivery channel checked"
+msgstr "Versandweg verglichen"
+
+msgid "Delivery channel inconsistent"
+msgstr "Versandweg widersprüchlich"
+
+msgid "Delivery channel pending"
+msgstr "Versandweg offen"
+
+msgid "Delivery channel unconfirmed"
+msgstr "Versandweg noch nicht bestätigt"
+
+msgid "Demo ready. Use sample data only."
+msgstr "Demo eingerichtet. Nur synthetische Daten verwenden."
+
+msgid "Demo without network isolation"
+msgstr "Demo ohne Netzwerkisolation"
+
+msgid "Demo · Sample data only &nbsp; / &nbsp;"
+msgstr "Demo · Nur Testdaten &nbsp; / &nbsp;"
+
+msgid "Discrepancies"
+msgstr "Abweichungen"
+
+msgid "Discrepancy reported"
+msgstr "Widerspruch gemeldet"
+
+msgid "Do not forward this draft. The ERP remains available."
+msgstr "Geben Sie diesen Entwurf nicht weiter. Das ERP bleibt bedienbar."
+
+msgid "Document"
+msgstr "Beleg"
+
+msgid "Document checked"
+msgstr "Beleg verglichen"
+
+msgid "Document contents"
+msgstr "Dokumentinhalt"
+
+msgid "Document inconsistent"
+msgstr "Beleg widersprüchlich"
+
+msgid "Document missing."
+msgstr "Beleg fehlt."
+
+msgid "Document received"
+msgstr "Beleg eingegangen"
+
+msgid "Document ·"
+msgstr "Beleg ·"
+
+msgid "Documentation"
+msgstr "Dokumentation"
+
+msgid "Does the invoice match the order? What evidence is missing? Open a sample case and follow the review steps."
+msgstr "Was stimmt mit der Bestellung überein? Welcher Nachweis fehlt? Öffnen Sie eine Testakte und folgen Sie den Prüfschritten."
+
+msgid "Download original"
+msgstr "Original herunterladen"
+
+msgid "Download original · open in a protected environment"
+msgstr "Original herunterladen · nur geschützt öffnen"
+
+msgid "Download sample CSV"
+msgstr "Vorlage mit Testdaten"
+
+msgid "Draft"
+msgstr "Entwurf"
+
+msgid "Draft and bank response reviewed"
+msgstr "Entwurf und Bankanzeige gegengeprüft"
+
+msgid "Draft unchanged."
+msgstr "Entwurf ist unverändert."
+
+msgid "Draft ·"
+msgstr "Entwurf ·"
+
+msgid "Due"
+msgstr "Fällig"
+
+msgid "Due date"
+msgstr "Fälligkeit"
+
+msgid "Due date must use YYYY-MM-DD."
+msgstr "Fälligkeitsdatum im Format JJJJ-MM-TT erforderlich."
+
+msgid "Due ↓"
+msgstr "Fällig ↓"
+
+msgid "Duplicate journal entry."
+msgstr "Doppelter Journaleintrag."
+
+msgid "Duplicate order."
+msgstr "Doppelte Bestellung."
+
+msgid "ERP check · Test reservation"
+msgstr "ERP-Abgleich · Testreservierung"
+
+msgid "ERP checkpoint"
+msgstr "ERP-Prüfpunkt"
+
+msgid "ERP data is stale or unavailable. Second reviews, bank checks, reservations and booking confirmation are paused."
+msgstr "ERP-Abruf veraltet oder fehlgeschlagen. Gegenprüfung, Bankabfrage, Reservierung und Buchungsabschluss sind angehalten."
+
+msgid "ERP data missing or out of date. Check B04."
+msgstr "ERP-Abruf fehlt oder ist veraltet. B04 prüfen."
+
+msgid "ERP draft mismatch."
+msgstr "ERP-Entwurf weicht ab."
+
+msgid "ERP export"
+msgstr "ERP-Export"
+
+msgid "ERP import"
+msgstr "ERP-Import"
+
+msgid "ERP over HTTPS"
+msgstr "ERP über HTTPS"
+
+msgid "ERP update · Evidence invalidated"
+msgstr "ERP-Änderung · Nachweise entwertet"
+
+msgid "ERP · Revision"
+msgstr "ERP · Revision"
+
+msgid "Each invoice counts once per column. Changes include new drafts and ERP revisions. Time is the median from intake to first recorded second review, excluding cases still awaiting review. Assessments count only for the current version."
+msgstr "Jede Rechnung zählt einmal je Spalte. Geändert umfasst neue Entwürfe und ERP-Revisionen. Die Zeit ist der Median vom Eingang bis zur ersten dokumentierten Gegenprüfung. Offene Fälle fehlen in diesem Zeitwert. Bewertet zählt nur den aktuellen Prüfstand."
+
+msgid "Edit draft"
+msgstr "Entwurf ändern"
+
+msgid "English"
+msgstr "English"
+
+msgid "Enter PDF details"
+msgstr "PDF erfassen"
+
+msgid "Enter an internal reference instead of an external URL."
+msgstr "Interne Referenz statt externer URL eintragen."
+
+msgid "Enter manually"
+msgstr "Manuell erfassen"
+
+msgid "Enter supported individual invoices only. Copy all values from the protected original."
+msgstr "Nur unterstützte Einzelrechnungen erfassen. Bitte alle Werte vom geschützten Original übernehmen."
+
+msgid "Enter the amount without thousands separators."
+msgstr "Betrag ohne Tausendertrennzeichen eingeben."
+
+msgid "Error"
+msgstr "Fehler"
+
+msgid "Evidence"
+msgstr "Nachweis"
+
+msgid "Evidence does not match this draft version. Request a review."
+msgstr "Nachweise passen nicht zur Entwurfsversion. Akte prüfen lassen."
+
+msgid "Evidence expired"
+msgstr "Nachweis abgelaufen"
+
+msgid "Evidence requirements"
+msgstr "Nachweisanforderungen"
+
+msgid "Example · RE-1042"
+msgstr "Beispiel · RE-1042"
+
+msgid "Existing account"
+msgstr "Bestandskonto"
+
+msgid "Expected and actual details"
+msgstr "Soll und Ist"
+
+msgid "Expected details from ERP orders ·"
+msgstr "Erwartete Angaben aus den ERP-Bestellungen ·"
+
+msgid "Expected from order &nbsp;"
+msgstr "Erwartet laut Bestellung &nbsp;"
+
+msgid "Expected signature missing"
+msgstr "Erwartete Signatur fehlt"
+
+msgid "Expected yes or no."
+msgstr "yes oder no erwartet."
+
+msgid "External controls"
+msgstr "Externe Betriebskontrollen"
+
+msgid "External steps"
+msgstr "Externe Schritte"
+
+msgid "External tasks"
+msgstr "Externe Aufgaben"
+
+msgid "F06 · Enter and verify the details manually."
+msgstr "F06 · Angaben manuell erfassen und gegenprüfen."
+
+msgid "Failed imports"
+msgstr "Fehlerhafte Importe"
+
+msgid "Field"
+msgstr "Feld"
+
+msgid "Field %(key)s is missing or invalid."
+msgstr "Feld %(key)s fehlt oder ist ungültig."
+
+msgid "Fields"
+msgstr "Felder"
+
+msgid "File access failed. Check B04."
+msgstr "Dateizugriff fehlgeschlagen. B04 prüfen."
+
+msgid "File missing."
+msgstr "Datei fehlt."
+
+msgid "First account"
+msgstr "Erstkonto"
+
+msgid "First account needs a second review"
+msgstr "Erstkonto benötigt eine zweite Prüfung"
+
+msgid "Full IBAN"
+msgstr "Vollständige IBAN"
+
+msgid "German"
+msgstr "Deutsch"
+
+msgid "Handoff unavailable."
+msgstr "Übergabe nicht möglich."
+
+msgid "Hash mismatch."
+msgstr "Hash stimmt nicht."
+
+msgid "Help"
+msgstr "Hilfe"
+
+msgid "Help and guides"
+msgstr "Hilfe und Anleitungen"
+
+msgid "Hide the account details before the call. Ask the contact to state all details."
+msgstr "Die Kontodaten vor dem Gespräch ausblenden. Lassen Sie sich alle Angaben nennen."
+
+msgid "History"
+msgstr "Verlauf"
+
+msgid "Host and package"
+msgstr "Host und Paket"
+
+msgid "Hybrid PDF · CII"
+msgstr "Hybrid-PDF · CII"
+
+msgid "I confirm the intent to pay and authorize this data transfer."
+msgstr "Ich bestätige die konkrete Zahlungsabsicht und die Übermittlung."
+
+msgid "IBAN appears in a confirmed contract"
+msgstr "IBAN steht im bestätigten Vertrag"
+
+msgid "IMAP error."
+msgstr "IMAP-Fehler."
+
+msgid "ITP ID reused with different content"
+msgstr "ITP-ID mit abweichendem Inhalt"
+
+msgid "ITP evidence updated"
+msgstr "ITP-Nachweis aktualisiert"
+
+msgid "ITP trust anchor changed"
+msgstr "ITP-Vertrauensanker geändert"
+
+msgid "ITP with account evidence"
+msgstr "ITP samt Kontonachweis"
+
+msgid "ITP · Invalid evidence or unsupported profile. Check B08."
+msgstr "ITP · Nachweis ungültig oder Profil nicht unterstützt. B08 prüfen."
+
+msgid "Idempotency-Key is required."
+msgstr "Idempotency-Key fehlt."
+
+msgid "Implementation plan"
+msgstr "Implementierungsplan"
+
+msgid "Import folder"
+msgstr "Importordner"
+
+msgid "Import has been updated."
+msgstr "Eingang wurde aktualisiert."
+
+msgid "Import invoice"
+msgstr "Rechnung einlesen"
+
+msgid "Imported"
+msgstr "übernommen"
+
+msgid "Inbox"
+msgstr "Eingang"
+
+msgid "Incomplete ITP evidence"
+msgstr "ITP-Nachweis unvollständig"
+
+msgid "Incomplete or expired"
+msgstr "Unvollständig oder abgelaufen"
+
+msgid "Independently confirmed Procurement contact required."
+msgstr "Unabhängig bestätigte Kontaktreferenz aus dem Einkauf erforderlich."
+
+msgid "Installation and profile do not match."
+msgstr "Installation und Profil passen nicht zusammen."
+
+msgid "Installation belongs to another buyer or profile."
+msgstr "Bestehende Installation gehört zu anderem Käufer oder Profil."
+
+msgid "Internal HTTPS access"
+msgstr "Interner HTTPS-Zugang"
+
+msgid "Internal handoff will be blocked. The ERP remains available."
+msgstr "Die interne Weitergabe wird gesperrt. Das ERP bleibt bedienbar."
+
+msgid "Internal invoice review"
+msgstr "Interne Rechnungsprüfung"
+
+msgid "Internal review or ticket reference"
+msgstr "Interne Prüf- oder Ticketreferenz"
+
+msgid "Internal review or ticket reference without credentials"
+msgstr "Interne Prüf- oder Ticketreferenz ohne Zugangsdaten"
+
+msgid "Invalid"
+msgstr "Ungültig"
+
+msgid "Invalid IBAN characters."
+msgstr "Ungültige IBAN-Zeichen."
+
+msgid "Invalid IBAN checksum."
+msgstr "IBAN-Prüfziffer falsch."
+
+msgid "Invalid ITP evidence"
+msgstr "ITP-Nachweis ungültig"
+
+msgid "Invalid case ID."
+msgstr "Ungültige Akten-ID."
+
+msgid "Invalid checkpoint or signature."
+msgstr "Prüfpunkt oder Signatur ungültig."
+
+msgid "Invalid connection configuration. Check the guide."
+msgstr "Anschlusskonfiguration ungültig. Anleitung prüfen."
+
+msgid "Invalid date."
+msgstr "Ungültiges Datum."
+
+msgid "Invalid digest."
+msgstr "Digest ungültig."
+
+msgid "Invalid event chain:"
+msgstr "Ereigniskette ungültig:"
+
+msgid "Invalid import ID."
+msgstr "Ungültige Eingangs-ID."
+
+msgid "Invalid parser output."
+msgstr "Parserausgabe ungültig."
+
+msgid "Invalid revision."
+msgstr "Revision ungültig."
+
+msgid "Invalid, ambiguous or unsupported file. Check F06."
+msgstr "Datei ungültig, mehrdeutig oder nicht unterstützt. F06 prüfen."
+
+msgid "Investigate discrepancies"
+msgstr "Abweichungen nachverfolgen"
+
+msgid "Invoice"
+msgstr "Rechnung"
+
+msgid "Invoice belongs to a different buyer"
+msgstr "Rechnung gehört zu einem anderen Käufer"
+
+msgid "Invoice number"
+msgstr "Rechnungsnummer"
+
+msgid "Invoice review"
+msgstr "Rechnungsprüfung"
+
+msgid "Journal ID"
+msgstr "Journal-ID"
+
+msgid "Journal does not match the draft. No match recorded."
+msgstr "Journal und Entwurf weichen ab. Keine Zuordnung."
+
+msgid "Journal file"
+msgstr "Journaldatei"
+
+msgid "Journal preview ·"
+msgstr "Journalvorschau ·"
+
+msgid "Journal reconciled"
+msgstr "Journal abgeglichen"
+
+msgid "Journal reference already used."
+msgstr "Journalreferenz bereits verwendet."
+
+msgid "Journal status"
+msgstr "Journalstatus"
+
+msgid "Journal too large."
+msgstr "Journal zu groß."
+
+msgid "Key"
+msgstr "Schlüssel"
+
+msgid "Key too new"
+msgstr "Schlüssel zu neu"
+
+msgid "Known account matches"
+msgstr "Bestandskonto stimmt überein"
+
+msgid "KoSIT 1.6.3 · Configuration 3.0.2 dated 2026-08-31 · XML accepted"
+msgstr "KoSIT 1.6.3 · Konfiguration 3.0.2 vom 31.08.2026 · XML angenommen"
+
+msgid "KoSIT · XML rejected"
+msgstr "KoSIT · XML abgelehnt"
+
+msgid "Language"
+msgstr "Sprache"
+
+msgid "Last 28 days since"
+msgstr "Letzte 28 Tage seit"
+
+msgid "Last checked"
+msgstr "Zuletzt"
+
+msgid "Local documentation"
+msgstr "Lokale Dokumentation"
+
+msgid "Local documentation · Planning documents also cover future features."
+msgstr "Lokale Dokumentation · Die Planungsdokumente beschreiben auch künftige Funktionen."
+
+msgid "Look up the status in the ERP or bank journal. Use the unique journal ID as the source reference."
+msgstr "Status im ERP oder Bankjournal nachschlagen. Die Quellenreferenz muss die eindeutige Journal-ID sein."
+
+msgid "Main navigation"
+msgstr "Hauptnavigation"
+
+msgid "Manual evidence includes a check time and expiry. Resolve open tasks and failed tests before use."
+msgstr "Manuelle Nachweise mit Prüfzeit und Ablauf. Offene Aufgaben und fehlgeschlagene Tests vor dem Einsatz klären."
+
+msgid "Manual note"
+msgstr "Manueller Vermerk"
+
+msgid "Manual note ·"
+msgstr "Manueller Vermerk ·"
+
+msgid "Manually checked ·"
+msgstr "Manuell geprüft ·"
+
+msgid "Mapping"
+msgstr "Zuordnung"
+
+msgid "Match"
+msgstr "Übereinstimmung"
+
+msgid "Maximum 10 MB per file."
+msgstr "Maximal 10 MB je Datei."
+
+msgid "Message changed."
+msgstr "Nachricht geändert."
+
+msgid "Message too large."
+msgstr "Nachricht zu groß."
+
+msgid "Metrics by account"
+msgstr "Kennzahlen nach Konto"
+
+msgid "Missing"
+msgstr "Fehlt"
+
+msgid "Missing or extra columns."
+msgstr "Spalten fehlen oder sind überzählig."
+
+msgid "Missing · ask Procurement"
+msgstr "Fehlt · vom Einkauf anfordern"
+
+msgid "Mustang 2.27.0 · PDF/A-3 and EN 16931 ·"
+msgstr "Mustang 2.27.0 · PDF/A-3 und EN 16931 ·"
+
+msgid "Needs clarification"
+msgstr "Klärung"
+
+msgid "New"
+msgstr "Neu"
+
+msgid "New IBAN despite a matching name"
+msgstr "Neue IBAN trotz passendem Namen"
+
+msgid "New IBAN requires a callback"
+msgstr "Neue IBAN erfordert einen Rückruf"
+
+msgid "New invoices"
+msgstr "Neu eingegangene Rechnungen"
+
+msgid "New payment draft · Evidence invalidated"
+msgstr "Neuer Zahlungsentwurf · Nachweise entwertet"
+
+msgid "Next"
+msgstr "Weiter"
+
+msgid "No account"
+msgstr "Kein Konto"
+
+msgid "No conclusive result."
+msgstr "Kein eindeutiges Ergebnis."
+
+msgid "No evidence"
+msgstr "Kein Nachweis"
+
+msgid "No files received yet."
+msgstr "Noch keine Dateien eingegangen."
+
+msgid "No formal validation"
+msgstr "Keine Normbestätigung"
+
+msgid "No invoices received in this period."
+msgstr "Keine Eingänge in diesem Zeitraum."
+
+msgid "No match"
+msgstr "Keine Übereinstimmung"
+
+msgid "No matching cases."
+msgstr "Keine passenden Akten."
+
+msgid "No orders yet."
+msgstr "Noch keine Bestellungen."
+
+msgid "No results. Search for callback, ERP or a task ID."
+msgstr "Kein Treffer. Suchen Sie nach Rückruf, ERP oder einer Aufgaben-ID."
+
+msgid "No second review pending."
+msgstr "Keine ausstehende Gegenprüfung möglich."
+
+msgid "Normalize data and derive findings without database access."
+msgstr "Normalisierung und Ableitung interner Befunde. Keine Datenbankabhängigkeit."
+
+msgid "OIDC with MFA"
+msgstr "OIDC mit MFA"
+
+msgid "Observation mode"
+msgstr "Beobachtungsbetrieb"
+
+msgid "Observation mode · ERP remains available"
+msgstr "Beobachtungsmodus · ERP bleibt bedienbar"
+
+msgid "Only EUR is supported in the pilot."
+msgstr "Nur EUR im Pilot."
+
+msgid "Only check the bank portal when you intend to pay. Use the expected name from the order."
+msgstr "Erst bei konkreter Zahlungsabsicht im Bankportal prüfen. Verwenden Sie den erwarteten Namen aus der Bestellung."
+
+msgid "Only file is allowed."
+msgstr "Nur file ist zulässig."
+
+msgid "Only positive amounts are supported."
+msgstr "Nur positive Beträge werden unterstützt."
+
+msgid "Only the name matches the new IBAN"
+msgstr "Nur der Name passt zur neuen IBAN"
+
+msgid "Only typed internal findings are allowed"
+msgstr "Nur typisierte interne Befunde sind zulässig"
+
+msgid "Open"
+msgstr "Offen"
+
+msgid "Open case"
+msgstr "Akte ansehen"
+
+msgid "Open cases"
+msgstr "Prüfakten öffnen"
+
+msgid "OpenInvoCheck (OIC) – self-hosted invoice review."
+msgstr "OpenInvoCheck (OIC) – lokale Rechnungsprüfung."
+
+msgid "OpenInvoCheck · No payment instructions ·"
+msgstr "OpenInvoCheck · Keine Zahlungsanweisung ·"
+
+msgid "Operational checks"
+msgstr "Betriebsprüfung"
+
+msgid "Operations"
+msgstr "Betrieb"
+
+msgid "Operations and business teams must both verify readiness. A working connection alone does not establish approval."
+msgstr "Getrennte Prüfung durch Betrieb und Fachteam erforderlich. Die aktuelle Verbindung allein belegt keine Betriebsfreigabe."
+
+msgid "Operations guide"
+msgstr "Betrieb und Anleitung"
+
+msgid "Optional connections"
+msgstr "Optionale Adapter"
+
+msgid "Order"
+msgstr "Bestellung"
+
+msgid "Order missing."
+msgstr "Bestellung fehlt."
+
+msgid "Order or delivery confirmation missing"
+msgstr "Bestellung oder Leistung fehlt"
+
+msgid "Order payee and full draft IBAN required."
+msgstr "Empfänger aus Bestellung und vollständige Entwurfs-IBAN erforderlich."
+
+msgid "Original has been modified."
+msgstr "Original wurde verändert."
+
+msgid "Other"
+msgstr "Sonstige"
+
+msgid "Other discrepancy"
+msgstr "Weitere Abweichung"
+
+msgid "Outdated version."
+msgstr "Veralteter Prüfstand."
+
+msgid "Owner"
+msgstr "Zuständig"
+
+msgid "Ownership assigned"
+msgstr "Aufgabe übernommen"
+
+msgid "PDF · Manual"
+msgstr "PDF · manuell"
+
+msgid "POST only."
+msgstr "Nur POST möglich."
+
+msgid "Page"
+msgstr "Seite"
+
+msgid "Paid"
+msgstr "Bezahlt"
+
+msgid "Partial payee name match"
+msgstr "Empfängername nur teilweise bestätigt"
+
+msgid "Payee"
+msgstr "Empfänger"
+
+msgid "Payee differs from supplier"
+msgstr "Empfänger weicht vom Lieferanten ab"
+
+msgid "Payee unclear"
+msgstr "Zahlungsempfänger unklar"
+
+msgid "Payment ID"
+msgstr "Zahlungs-ID"
+
+msgid "Payment ID already booked."
+msgstr "Zahlungs-ID bereits gebucht."
+
+msgid "Payment ID already reserved."
+msgstr "Zahlungs-ID bereits reserviert."
+
+msgid "Payment ID reserved elsewhere."
+msgstr "Zahlungs-ID anderweitig reserviert."
+
+msgid "Payment draft"
+msgstr "Zahlungsentwurf"
+
+msgid "Payment draft mismatch."
+msgstr "Abweichung zum Zahlungsentwurf."
+
+msgid "Payment journal"
+msgstr "Zahlungsjournal"
+
+msgid "Payment journal reconciled"
+msgstr "Zahlungsjournal abgeglichen"
+
+msgid "Payment reconciled with journal"
+msgstr "Zahlung im Journal abgeglichen"
+
+msgid "Payment reference"
+msgstr "Verwendungszweck"
+
+msgid "Payments must be approved in the ERP."
+msgstr "Die Zahlungsfreigabe bleibt im ERP."
+
+msgid "Pending"
+msgstr "Ausstehend"
+
+msgid "Pending · Procurement input required"
+msgstr "Offen · Einkauf benötigt"
+
+msgid "Perform second review"
+msgstr "Zweitprüfung durchführen"
+
+msgid "Pilot report"
+msgstr "Pilotbericht"
+
+msgid "Pilot requires a buyer, HTTPS identity provider, isolated parser and PostgreSQL"
+msgstr "Pilot benötigt Käufer, HTTPS-IdP, isolierten Parser und PostgreSQL"
+
+msgid "Preview expired."
+msgstr "Vorschau abgelaufen."
+
+msgid "Preview matches"
+msgstr "Zuordnung prüfen"
+
+msgid "Preview orders"
+msgstr "Vorschau prüfen"
+
+msgid "Preview ·"
+msgstr "Vorschau ·"
+
+msgid "Previous"
+msgstr "Zurück"
+
+msgid "Previously approved and paid account"
+msgstr "Bestandskonto, bereits freigegeben und bezahlt"
+
+msgid "Processing"
+msgstr "läuft"
+
+msgid "Processing failed. Check B01 and B04."
+msgstr "Auftragsverarbeitung fehlgeschlagen. B01 und B04 prüfen."
+
+msgid "Processing interrupted. Check B01."
+msgstr "Verarbeitung abgebrochen. B01 prüfen."
+
+msgid "Procurement"
+msgstr "Einkauf"
+
+msgid "Procurement contact &nbsp;"
+msgstr "Kontaktkarte im Einkauf &nbsp;"
+
+msgid "Procurement contact reference"
+msgstr "Kontaktreferenz aus dem Einkauf"
+
+msgid "Purchase order"
+msgstr "Auftrag"
+
+msgid "Queued"
+msgstr "wartet"
+
+msgid "Queued for processing."
+msgstr "Für Verarbeitung vorgemerkt."
+
+msgid "Read the inbox, process jobs and expire stale evidence"
+msgstr "Importordner prüfen, Aufträge bearbeiten und abgelaufene Befunde entwerten"
+
+msgid "Recent imports"
+msgstr "Letzte Eingänge"
+
+msgid "Reconcile journal"
+msgstr "Journal abgleichen"
+
+msgid "Record bank response"
+msgstr "Bankantwort erfassen"
+
+msgid "Record callback"
+msgstr "Rückruf erfassen"
+
+msgid "Record second review"
+msgstr "Gegenprüfung dokumentieren"
+
+msgid "Refresh status"
+msgstr "Status aktualisieren"
+
+msgid "Rejected"
+msgstr "Abgewiesen"
+
+msgid "Relationships"
+msgstr "Beziehungen"
+
+msgid "Reminder"
+msgstr "Wiedervorlage"
+
+msgid "Reminder (optional)"
+msgstr "Wiedervorlage (optional)"
+
+msgid "Report discrepancy"
+msgstr "Widerspruch melden"
+
+msgid "Request bank check"
+msgstr "Bankabgleich anfordern"
+
+msgid "Request queued ·"
+msgstr "Abfrage angefordert ·"
+
+msgid "Request queued. Refresh the case in a few minutes."
+msgstr "Abfrage vorgemerkt. Akte in einigen Minuten aktualisieren."
+
+msgid "Required ITP evidence missing"
+msgstr "Vereinbarter ITP-Nachweis fehlt"
+
+msgid "Reservation is no longer current."
+msgstr "Reservierung nicht mehr aktuell."
+
+msgid "Reset"
+msgstr "Zurücksetzen"
+
+msgid "Resolve the existing journal status first."
+msgstr "Vorhandenen Journalstatus zuerst klären."
+
+msgid "Response does not match."
+msgstr "Antwort passt nicht."
+
+msgid "Response too large."
+msgstr "Antwort zu groß."
+
+msgid "Restore"
+msgstr "Rücksicherung"
+
+msgid "Result"
+msgstr "Ergebnis"
+
+msgid "Result missing."
+msgstr "Ergebnis fehlt."
+
+msgid "Retry"
+msgstr "Erneut prüfen"
+
+msgid "Review invoices"
+msgstr "Rechnungen prüfen"
+
+msgid "Review status updated"
+msgstr "Prüfstatus aktualisiert"
+
+msgid "Review unclear documents →"
+msgstr "Unklare Belege prüfen →"
+
+msgid "Reviewed · Journal pending"
+msgstr "Gegengeprüft · Journal offen"
+
+msgid "Reviewer"
+msgstr "Zweitprüfung"
+
+msgid "Revoked"
+msgstr "Widerrufen"
+
+msgid "Revoked account"
+msgstr "Widerrufenes Konto"
+
+msgid "Row"
+msgstr "Zeile"
+
+msgid "Row %(line)s · %(reason)s"
+msgstr "Zeile %(line)s · %(reason)s"
+
+msgid "Rule change · Review again"
+msgstr "Regeländerung · neu prüfen"
+
+msgid "Rule or key changes"
+msgstr "Regel- oder Schlüsselwechsel"
+
+msgid "Rules 0.2 · Draft"
+msgstr "Regeln 0.2 · Entwurf"
+
+msgid "Run explicitly configured pilot connections only"
+msgstr "Nur explizit eingerichtete Pilotanschlüsse ausführen"
+
+msgid "Same invoice number with different content"
+msgstr "Gleiche Rechnungsnummer mit anderem Inhalt"
+
+msgid "Sample data"
+msgstr "Testdaten"
+
+msgid "Sample invoice"
+msgstr "Demo-Beleg"
+
+msgid "Save"
+msgstr "Speichern"
+
+msgid "Save assessment"
+msgstr "Bewertung speichern"
+
+msgid "Save check"
+msgstr "Prüfvermerk speichern"
+
+msgid "Search"
+msgstr "Suchen"
+
+msgid "Search tasks"
+msgstr "Aufgaben durchsuchen"
+
+msgid "Second review"
+msgstr "Vier-Augen-Prüfung"
+
+msgid "Second review discrepancy"
+msgstr "Gegenprüfung widerspricht"
+
+msgid "Second review recorded"
+msgstr "Gegenprüfung dokumentiert"
+
+msgid "Second review required."
+msgstr "Gegenprüfung fehlt."
+
+msgid "Select an assessment."
+msgstr "Bewertung wählen."
+
+msgid "Select an option"
+msgstr "Bitte auswählen"
+
+msgid "Semicolon-separated CSV · UTF-8 · up to 2 MB."
+msgstr "Semikolongetrennte CSV · UTF-8 · maximal 2 MB."
+
+msgid "Service unavailable."
+msgstr "Dienst nicht verfügbar."
+
+msgid "Set buyer and profile. Seed sample data only in a new demo."
+msgstr "Käufer und Betriebsprofil festlegen. Testdaten nur in einer neuen Demo."
+
+msgid "Set up ERP export →"
+msgstr "ERP-Export einrichten →"
+
+msgid "Set up and test connections"
+msgstr "Anschlüsse einrichten und testen"
+
+msgid "Sign out"
+msgstr "Abmelden"
+
+msgid "Sign-in"
+msgstr "Anmeldung"
+
+msgid "Sign-in and permissions"
+msgstr "Anmeldung und Rechte"
+
+msgid "Sign-in failed. Check B03."
+msgstr "Anmeldung fehlgeschlagen. B03 prüfen."
+
+msgid "Signed without account evidence"
+msgstr "Signiert, Kontonachweis fehlt"
+
+msgid "Signing key too new"
+msgstr "Schlüssel noch zu neu"
+
+msgid "Skip to content"
+msgstr "Zum Inhalt"
+
+msgid "Sorted by urgency and due date"
+msgstr "Nach Dringlichkeit und Fälligkeit sortiert"
+
+msgid "Source reference"
+msgstr "Quellenreferenz"
+
+msgid "Standard process"
+msgstr "Regelprozess"
+
+msgid "Start in Accounts Payable and record the callback. Then switch to Reviewer."
+msgstr "Beginnen Sie als Buchhaltung mit dem Rückruf. Wechseln Sie danach zur Zweitprüfung."
+
+msgid "Status and next step"
+msgstr "Status und nächster Schritt"
+
+msgid "Status filters"
+msgstr "Statusfilter"
+
+msgid "Step by step"
+msgstr "Schritt für Schritt"
+
+msgid "Submit document"
+msgstr "Beleg einreichen"
+
+msgid "Supplier"
+msgstr "Lieferant"
+
+msgid "Supplier differs from the order"
+msgstr "Lieferant weicht von der Bestellung ab"
+
+msgid "Supplier not yet confirmed"
+msgstr "Lieferant noch nicht bestätigt"
+
+msgid "Supplier ↓"
+msgstr "Lieferant ↓"
+
+msgid "Suppliers"
+msgstr "Lieferanten"
+
+msgid "Switch role"
+msgstr "Wechseln"
+
+msgid "System status"
+msgstr "Systemstatus"
+
+msgid "Take ownership"
+msgstr "Aufgabe übernehmen"
+
+msgid "Tasks"
+msgstr "Aufgaben"
+
+msgid "Test accounts team"
+msgstr "Testbuchhaltung"
+
+msgid "Test contact EK-51 · Accounts"
+msgstr "Testkontakt EK-51 · Rechnungswesen"
+
+msgid "Test portal"
+msgstr "Testportal"
+
+msgid "This account needs independent confirmation"
+msgstr "Für dieses Konto fehlt eine unabhängige Bestätigung"
+
+msgid "This file was already imported."
+msgstr "Diese Datei wurde bereits eingelesen."
+
+msgid "This key was used with different data."
+msgstr "Schlüssel wurde für andere Daten verwendet."
+
+msgid "This version has already been assessed."
+msgstr "Prüfstand bereits bewertet."
+
+msgid "Time limit exceeded. Check the parser and try again."
+msgstr "Zeitlimit erreicht. Parser prüfen und erneut versuchen."
+
+msgid "Time to review (min)"
+msgstr "Bis Gegenprüfung (Min.)"
+
+msgid "Transmission not confirmed."
+msgstr "Übermittlung nicht bestätigt."
+
+msgid "UBL, CII, ZUGFeRD, PDF, ITP or EML with one attachment. Check the extracted values. Open originals only in a protected environment."
+msgstr "UBL, CII, ZUGFeRD, PDF, ITP oder EML mit einem Anhang. Der Parser extrahiert Vorschläge. Originale nur in geschützter Umgebung öffnen."
+
+msgid "Unassigned"
+msgstr "Noch nicht zugewiesen"
+
+msgid "Unconfirmed"
+msgstr "Unbestätigt"
+
+msgid "Unexpected input fields."
+msgstr "Unzulässige Eingabefelder."
+
+msgid "Unknown"
+msgstr "Unbekannt"
+
+msgid "Unknown account status."
+msgstr "Unbekannter Kontostatus."
+
+msgid "Unknown bank response."
+msgstr "Unbekannte Bankanzeige."
+
+msgid "Unknown journal status."
+msgstr "Journalstatus unbekannt."
+
+msgid "Unknown operating profile"
+msgstr "Unbekanntes Betriebsprofil"
+
+msgid "Unknown task."
+msgstr "Unbekannte Aufgabe."
+
+msgid "Unknown validation status."
+msgstr "Unbekannter Validierungsstand."
+
+msgid "Unnecessary hold"
+msgstr "Unnötig angehalten"
+
+msgid "Unsupported IBAN format."
+msgstr "IBAN-Format nicht unterstützt."
+
+msgid "Unsupported file type."
+msgstr "Dateityp nicht unterstützt."
+
+msgid "Update ERP data"
+msgstr "ERP-Daten aktualisieren"
+
+msgid "Updates and outages"
+msgstr "Update und Ausfall"
+
+msgid "Use 1 to 1,000 journal rows per file."
+msgstr "1 bis 1.000 Journalzeilen pro Datei."
+
+msgid "Use 1 to 10,000 rows per file."
+msgstr "1 bis 10.000 Zeilen pro Datei."
+
+msgid "Use UTF-8 and semicolon separators."
+msgstr "UTF-8 und Semikolon als Trennzeichen erforderlich."
+
+msgid "Use independent order data from the authoritative ERP. The worker processes imports in the background."
+msgstr "Verwenden Sie ausschließlich unabhängige Bestelldaten aus dem führenden ERP. Importe werden durch den Worker bearbeitet."
+
+msgid "Use only an independently confirmed agreement."
+msgstr "Nur eine unabhängig bestätigte Vereinbarung verwenden."
+
+msgid "Use the Reviewer role for the second review."
+msgstr "Zur Gegenprüfung bitte die Rolle Zweitprüfung verwenden."
+
+msgid "User experience"
+msgstr "Bedienkonzept"
+
+msgid "Validation pending or failed · request a corrected document"
+msgstr "Formale Prüfung offen oder abgelehnt · korrigierten Beleg anfordern"
+
+msgid "Validity in days under operating policy"
+msgstr "Gültig für Tage gemäß Betriebsregel"
+
+msgid "Validity must be 1 to 365 days."
+msgstr "Gültigkeit von 1 bis 365 Tagen erforderlich."
+
+msgid "Value"
+msgstr "Wert"
+
+msgid "Verification report confirmed"
+msgstr "Prüfbericht bestätigt"
+
+msgid "Verify event chains and originals and export a signed checkpoint"
+msgstr "Ketten und Originale prüfen und einen signierten Prüfpunkt ausgeben"
+
+msgid "Version out of date or already assessed."
+msgstr "Dieser Prüfstand ist veraltet oder wurde bereits bewertet."
+
+msgid "Version out of date."
+msgstr "Prüfstand veraltet."
+
+msgid "Visual check"
+msgstr "Sichtprüfung"
+
+msgid "Visual check pending"
+msgstr "Sichtprüfung offen"
+
+msgid "Visual check recorded"
+msgstr "Sichtprüfung dokumentiert"
+
+msgid "Visual document check pending"
+msgstr "Sichtprüfung des Belegs steht aus"
+
+msgid "Waiting for bank response"
+msgstr "Bankantwort steht aus"
+
+msgid "Why this result? ·"
+msgstr "Warum dieses Ergebnis? ·"
+
+msgid "_FILE missing"
+msgstr "_FILE fehlt"
+
+msgid "accepted"
+msgstr "angenommen"
+
+msgid "ambiguous"
+msgstr "mehrdeutig"
+
+msgid "and"
+msgstr "und"
+
+msgid "cases · Page"
+msgstr "Vorgänge · Seite"
+
+msgid "checked"
+msgstr "verglichen"
+
+msgid "confirmed"
+msgstr "bestätigt"
+
+msgid "documented"
+msgstr "belegt"
+
+msgid "entries"
+msgstr "Einträge"
+
+msgid "expired"
+msgstr "abgelaufen"
+
+msgid "failed"
+msgstr "fehlgeschlagen"
+
+msgid "inconsistent"
+msgstr "widersprüchlich"
+
+msgid "is missing or invalid."
+msgstr "fehlt oder ist ungültig."
+
+msgid "journal entries reconciled."
+msgstr "Journaleinträge abgeglichen."
+
+msgid "of"
+msgstr "von"
+
+msgid "open"
+msgstr "offen"
+
+msgid "or reset search"
+msgstr "oder Suche zurücksetzen"
+
+msgid "orders"
+msgstr "Bestellungen"
+
+msgid "orders updated."
+msgstr "Bestellungen aktualisiert."
+
+msgid "orders · Up to 10 MB per document"
+msgstr "Bestellungen · Maximal 10 MB pro Beleg"
+
+msgid "pending imports · Heartbeats must be less than 90 seconds old"
+msgstr "wartende Importaufträge · Letztes Lebenszeichen maximal 90 Sekunden alt"
+
+msgid "recorded. This note does not replace a technical test."
+msgstr "dokumentiert. Der Vermerk ersetzt keinen technischen Test."
+
+msgid "rejected"
+msgstr "abgelehnt"
+
+msgid "sample data"
+msgstr "synthetische Beispiele"
+
+msgid "unchecked"
+msgstr "ungeprüft"
+
+msgid "will be sent to IBAN.com. Fees may apply."
+msgstr "werden an IBAN.com übermittelt. Abfrage kann Kosten verursachen."
+
+msgid "· Check failed. See the connections guide."
+msgstr "· Prüfung fehlgeschlagen. Anschlussanleitung prüfen."
+
+msgid "· Delivery"
+msgstr "· Leistung"
+
+msgid "· Next expiry"
+msgstr "· Nächster Ablauf"
+
+msgid "· Reference"
+msgstr "· Referenz"
+
+msgid "· Valid until"
+msgstr "· gültig bis"
+
+msgid "· Version"
+msgstr "· Prüfstand"
+
+msgid "€ &nbsp; · &nbsp; Due"
+msgstr "€ &nbsp; · &nbsp; Fällig am"
+
+msgid "✓ Checked"
+msgstr "✓ Geprüft"
+
+msgid "＋ &nbsp; Import"
+msgstr "＋ &nbsp; Importieren"
+
+msgid "Status"
+msgstr "Status"

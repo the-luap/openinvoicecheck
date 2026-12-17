@@ -10,13 +10,13 @@ jobs:
         image: postgres:17-alpine
         env:
           POSTGRES_USER: oic
-          POSTGRES_PASSWORD: local-ci-only
+          POSTGRES_PASSWORD: ${{ github.run_id }}-${{ github.run_attempt }}
           POSTGRES_DB: oic
         ports: ["5432:5432"]
         options: --health-cmd "pg_isready -U oic" --health-interval 5s --health-timeout 4s --health-retries 15
     env:
       PGHOST: 127.0.0.1
-      PGPASSWORD: local-ci-only
+      PGPASSWORD: ${{ github.run_id }}-${{ github.run_attempt }}
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-python@v5

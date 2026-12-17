@@ -1,4 +1,4 @@
-"""Reproduzierbare Beispiele aus dem technischen Review. Nur fiktive Befunde.
+"""Reproducible technical review cases with synthetic evidence.
 Python 3.10+ | python3 -B -m checks.review_cases
 """
 from dataclasses import replace
@@ -33,16 +33,13 @@ def run():
             raise AssertionError((label, actual))
         print(label, actual.route.value.ljust(13), reason)
 
-    # Gedankenexperiment zur Systemgrenze. Beide Aufträge haben dieselben
-    # abstrakten Flags. Nur für Entwurf A ist der Rückruf belegt.
-    for draft, account_ref in (("A", "KONTO-A"), ("B", "KONTO-B")):
+    # Both drafts have identical flags, but only draft A has a callback.
+    for draft, account_ref in (("A", "ACCOUNT-A"), ("B", "ACCOUNT-B")):
         unchecked = replace(BASE, account=Account.CHANGED, callback=True)
-        scoped = replace(unchecked, callback=(account_ref == "KONTO-A"))
-        print(draft, account_ref, "ungeprüft", evaluate(unchecked).route.value,
-              "bei korrekter Zuordnung", evaluate(scoped).route.value)
-    # Der Vergleich demonstriert nur den Bedarf für eine Bindung.
-    # In der Anwendung müssen alle Felder des Zahlungsentwurfs, Nachweise
-    # und Freigaben zusammenpassen. Hier gibt es keine Persistenz.
+        scoped = replace(unchecked, callback=(account_ref == "ACCOUNT-A"))
+        print(draft, account_ref, "unchecked", evaluate(unchecked).route.value,
+              "with scoped evidence", evaluate(scoped).route.value)
+    # The application must bind all fields, evidence and approvals together.
 
 
 if __name__ == "__main__":

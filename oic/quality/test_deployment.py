@@ -66,6 +66,22 @@ class Profiles(SimpleTestCase):
         for name in ("OIC_KEY", "OIC_SECRET"):
             self.assertEqual((self.root / name).stat().st_mode & 0o777, 0o600)
 
+    def test_existing_demo_buyer_and_password_file(self):
+        from oic.legacy import ORIGINAL
+
+        file = self.root / "database"
+        file.write_text("sample-value\n")
+        config = self.profile(
+            {
+                "OIC_DATA": str(self.root),
+                "OIC_LEGACY_DEMO": "1",
+                "PGHOST": "db",
+                "OIC_DB_PASSWORD_FILE": str(file),
+            }
+        )
+        self.assertEqual(config.BUYER, ORIGINAL["Example Procurement GmbH"])
+        self.assertEqual(config.DATABASES["default"]["PASSWORD"], "sample-value")
+
     def test_demo_never_enables_pilot_connections(self):
         config = self.root / "connections.json"
         config.write_text('{"bank":{"key":"dummy"}}')
@@ -138,7 +154,7 @@ class Profiles(SimpleTestCase):
             with patch.dict(obj, key="bad"):
                 file.write_text(json.dumps(config))
                 with self.assertRaisesMessage(
-                    ImproperlyConfigured, "Anschlusskonfiguration"
+                    ImproperlyConfigured, "connection configuration"
                 ):
                     self.profile(env)
 

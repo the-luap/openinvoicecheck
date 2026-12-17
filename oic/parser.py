@@ -106,7 +106,7 @@ def parse_xml(data, hybrid=False):
     def val(path, base=None):
         nodes = (base if base is not None else root).findall(path)
         if len(nodes) > 1:
-            raise ValueError("mehrdeutig")
+            raise ValueError("ambiguous")
         return (nodes[0].text or "").strip() if nodes else ""
 
     if root.tag == "{urn:oasis:names:specification:ubl:schema:xsd:Invoice-2}Invoice":
@@ -232,7 +232,7 @@ def parse(data, ext):
         result["formal"] = hybrid_check(data)
         if result["kind"] != "CII":
             raise ValueError()
-        result["kind"] = "Hybrid-PDF · CII"
+        result["kind"] = "Hybrid PDF · CII"
         text = " ".join(page.extract_text() or "" for page in reader.pages[:10])
         observed = re.findall(r"\bDE(?:\s*\d){20}\b", text)
         result["contradiction"] = any(

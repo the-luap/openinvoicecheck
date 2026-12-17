@@ -28,11 +28,11 @@ def fetch(method, url, limit, **options):
         with client.request(
             method, url, allow_redirects=False, stream=True, **options
         ) as response:
-            must(response.status_code == 200, "Dienst nicht verfügbar.")
+            must(response.status_code == 200, "Service unavailable.")
             content = bytearray()
             for chunk in response.iter_content(65536):
                 content.extend(chunk)
-                must(len(content) <= limit, "Antwort zu groß.")
+                must(len(content) <= limit, "Response too large.")
             return bytes(content)
 
 
@@ -49,7 +49,7 @@ def orders(config, state):
 
 def ok(reply):
     status, data = reply
-    must(status == "OK", "IMAP-Fehler.")
+    must(status == "OK", "IMAP error.")
     return data
 
 
@@ -66,11 +66,11 @@ def mailbox(config, state):
         for uid in sorted({int(x) for x in data.split() if int(x) > last})[:20]:
             info = ok(box.uid("fetch", str(uid), "(UID RFC822.SIZE)"))[0]
             size = int(re.search(rb"RFC822.SIZE (\d+)", info)[1])
-            must(0 < size <= 10_000_000, "Nachricht zu groß.")
+            must(0 < size <= 10_000_000, "Message too large.")
             header, raw = ok(box.uid("fetch", str(uid), "(UID BODY.PEEK[])"))[0]
             must(
                 len(raw) == size and int(re.search(rb"\bUID (\d+)", header)[1]) == uid,
-                "Nachricht geändert.",
+                "Message changed.",
             )
             with transaction.atomic():
                 enqueue(raw, f"INBOX-{uid}.eml", "IMAP")
@@ -87,7 +87,7 @@ def verify_account(key, iban, name):
     query, result, error = obj["query"], obj["result"], obj["error"]
     must(
         query["success"] is True and all(query[k] == v for k, v in body.items()),
-        "Antwort passt nicht.",
+        "Response does not match.",
     )
     match = result["name_match"]
     if match == "yes" and result["valid"] is True and error == "":
@@ -96,35 +96,35 @@ def verify_account(key, iban, name):
         return "no_match", sha(raw)
     if match == "partial" or error == "NAME_PARTIAL_MATCH":
         return "close", sha(raw)
-    raise Invalid("Kein eindeutiges Ergebnis.")
+    raise Invalid("No conclusive result.")
 
 
 @transaction.atomic
 def queue_bank(user, pk, version, consent):
-    require(user, "Buchhaltung")
+    require(user, "Accounts Payable")
     must(
         "bank" in settings.CONNECTIONS and consent == "yes",
-        "Übermittlung nicht bestätigt.",
+        "Transmission not confirmed.",
     )
     require_erp()
     case = Case.objects.select_for_update().get(pk=pk)
     refresh_locked(case)
     if str(case.version) != str(version):
-        raise Conflict("Prüfstand veraltet.")
+        raise Conflict("Version out of date.")
     d = case.data()
     must(
         not case.closed
-        and case.route != "SPERRE"
+        and case.route != "BLOCKED"
         and d.get("erp")
         and not d.get("journal")
         and not d.get("bank_job"),
-        "Bankprüfung hier nicht möglich.",
+        "Bank check unavailable for this case.",
     )
     job = BankJob.objects.create(case=case, actor=user.username, scope=case.scope)
     d["bank_job"] = str(job.token)
     d.pop("review", None)
     d.pop("bank", None)
-    record(case, d, user.username, "BAV · Abfrage angefordert")
+    record(case, d, user.username, "BAV · Check requested")
 
 
 def process_bank(config, state):
@@ -151,10 +151,10 @@ def process_bank(config, state):
             and erp_current()
             and data.get("bank_job") == str(job.token)
             and job.case.scope == job.scope
-            and job.case.route != "SPERRE"
+            and job.case.route != "BLOCKED"
             and not job.case.closed
             and User.objects.filter(
-                username=job.actor, is_active=True, groups__name="Buchhaltung"
+                username=job.actor, is_active=True, groups__name="Accounts Payable"
             ).exists()
         ):
             result, digest = verify_account(
@@ -185,10 +185,10 @@ def process_bank(config, state):
                 c,
                 d,
                 job.actor,
-                "BAV · Bankantwort" if digest else "BAV · Keine belastbare Antwort",
+                "BAV · Bank response" if digest else "BAV · No reliable response",
             )
         BankJob.objects.filter(token=job.token).delete()
-    must(bool(digest), "Dienst nicht verfügbar.")
+    must(bool(digest), "Service unavailable.")
 
 
 def sync(name):

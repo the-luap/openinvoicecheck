@@ -15,6 +15,7 @@ from django.db.models import Count, IntegerField, Q, Value, When
 from django.http import FileResponse, Http404, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
+from django.utils.translation import get_language, gettext
 from django.views.decorators.http import require_POST
 
 from .access import FINANCE, ROLES, require
@@ -22,14 +23,16 @@ from .catalog import ACTIONS, BANK, ROUTES, describe, fields
 from .domain import Conflict, Invalid, field, must, sha
 from .erp import apply_csv, journal, preview
 from .intake import attach, enqueue
+from .legacy import ORIGINAL
 from .models import Case, Control, Purchase, Source, System, read, seal
 from .services import ROLES as ALLOWED
 from .services import change, erp_current, refresh, refresh_locked
+from .templatetags.labels import ui
 
 
 def asset(request, file):
     paths = {
-        "mark.svg": "assets/brand/SVG/OpenInvoCheck-Quer-Negativ.svg",
+        "mark.svg": "assets/brand/SVG/OpenInvoCheck-Horizontal-Inverse.svg",
         "favicon.svg": "assets/brand/Favicon/favicon.svg",
         "style.css": "oic/style.css",
     }
@@ -40,7 +43,13 @@ def asset(request, file):
 
 def demo_login(request):
     if request.method == "POST" and request.POST.get("role") in ROLES:
-        user = get_object_or_404(User, username=request.POST["role"], is_active=True)
+        role = request.POST["role"]
+        username = (
+            ORIGINAL[role] if not User.objects.filter(username=role).exists() else role
+        )
+        user = get_object_or_404(
+            User, username=username, is_active=True, groups__name=role
+        )
         login(request, user)
         return redirect("/")
     return render(request, "login.html", {"options": ROLES})
@@ -56,7 +65,7 @@ def health(request):
 @login_required
 def home(request):
     if not request.user.groups.filter(name__in=FINANCE).exists():
-        return redirect("/betrieb/")
+        return redirect("/operations/")
     refresh()
     q = (
         request.POST.get("q", "").strip()[:100]
@@ -121,8 +130,13 @@ def action_data(request):
     }
 
 
+def documentation(name):
+    folder = "oic/locale/de/docs" if get_language() == "de" else "docs"
+    return (settings.BASE / folder / name).read_text()
+
+
 def article(id):
-    guide = (settings.BASE / "docs/planung/Externe-Pruefungen.md").read_text()
+    guide = documentation("planning/External-checks.md")
     if id in ("F04", "F05"):
         text = guide.split("## " + id + " · ")[1].split("\n## ")[0].split("\n<a id=")[0]
         return markdown.markdown("### " + text, extensions=["tables"])
@@ -130,11 +144,11 @@ def article(id):
         if row.startswith("| " + id + " · "):
             name, step, check = row.strip("|").split("|")
             return markdown.markdown(
-                f"### {name.strip()}\n\n{step.strip()}\n\n**Kontrolle**\n\n{check.strip()}".replace(
-                    "(#f04)", "(/hilfe/#f04)"
+                f"### {name.strip()}\n\n{step.strip()}\n\n**{gettext('Check')}**\n\n{check.strip()}".replace(
+                    "(#f04)", "(/help/#f04)"
                 )
-                .replace("(#f05)", "(/hilfe/#f05)")
-                .replace("(../Implementierungsplan.md)", "(/hilfe/?doc=plan)")
+                .replace("(#f05)", "(/help/#f05)")
+                .replace("(../Implementation.md)", "(/help/?doc=plan)")
             )
     return ""
 
@@ -157,7 +171,7 @@ def detail(request, pk, action=None):
                 action,
                 action_data(request),
             )
-            messages.success(request, "Prüfakte aktualisiert.")
+            messages.success(request, "Case updated.")
             return redirect("case", pk=pk)
         except Case.DoesNotExist:
             raise Http404
@@ -174,11 +188,11 @@ def detail(request, pk, action=None):
     allowed = {key for key, rs in ALLOWED.items() if roles.intersection(rs)}
     if case.closed:
         allowed.clear()
-    if case.route not in ("VIER_AUGEN", "REGELPROZESS") or data.get("review"):
+    if case.route not in ("SECOND_REVIEW", "STANDARD") or data.get("review"):
         allowed.discard("review")
     if not data.get("review"):
         allowed.discard("reconcile")
-    if case.route == "SPERRE":
+    if case.route == "BLOCKED":
         allowed.intersection_update(["report", "assign", "payment"])
     priority = {
         "F09": "report",
@@ -204,7 +218,7 @@ def detail(request, pk, action=None):
         and bool(data.get("erp"))
         and not data.get("journal")
         and not case.closed
-        and case.route != "SPERRE",
+        and case.route != "BLOCKED",
         back=request.GET.get("back", "")
         if request.GET.get("back", "").startswith("/?")
         else "/",
@@ -235,7 +249,7 @@ def detail(request, pk, action=None):
 
 @login_required
 def imports(request):
-    require(request.user, "Einkauf", "Buchhaltung")
+    require(request.user, "Procurement", "Accounts Payable")
     rows = None
     entries = None
     error = None
@@ -245,61 +259,61 @@ def imports(request):
             if mode == "journal":
                 request.session.pop("journal", None)
                 file = request.FILES.get("file")
-                must(file, "Datei fehlt.")
+                must(file, "File missing.")
                 raw = file.read(2_000_001)
                 entries = journal(raw, request.user)
                 request.session["journal"] = seal(raw.decode("utf-8-sig"))
             elif mode == "match":
                 saved = request.session.pop("journal", None)
-                must(saved, "Vorschau abgelaufen.")
+                must(saved, "Preview expired.")
                 must(
                     sha(saved.encode()) == request.POST.get("batch"),
-                    "Andere Vorschau geöffnet. Datei erneut prüfen.",
+                    "Another preview is open. Check the file again.",
                 )
                 count = len(journal(read(saved).encode(), request.user, apply=True))
-                messages.success(request, f"{count} Journaleinträge abgeglichen.")
+                messages.success(request, f"{count} journal entries reconciled.")
             elif mode == "apply":
-                require(request.user, "Einkauf")
+                require(request.user, "Procurement")
                 saved = request.session.pop("csv", None)
-                must(saved, "Vorschau abgelaufen.")
+                must(saved, "Preview expired.")
                 must(
                     sha(saved.encode()) == request.POST.get("batch"),
-                    "Andere Vorschau geöffnet. Datei erneut prüfen.",
+                    "Another preview is open. Check the file again.",
                 )
                 count = apply_csv(read(saved).encode(), request.user.username)
-                messages.success(request, f"{count} Bestellungen aktualisiert.")
+                messages.success(request, f"{count} orders updated.")
             elif mode == "csv":
-                require(request.user, "Einkauf")
+                require(request.user, "Procurement")
                 request.session.pop("csv", None)
                 file = request.FILES.get("file")
-                must(file, "Datei fehlt.")
+                must(file, "File missing.")
                 raw = file.read(2_000_001)
                 rows = preview(raw)
                 request.session["csv"] = seal(raw.decode("utf-8-sig"))
             else:
-                require(request.user, "Buchhaltung")
+                require(request.user, "Accounts Payable")
                 if mode == "retry":
                     Source.objects.filter(
-                        pk=request.POST.get("id"), status="Fehler", case=None
-                    ).update(status="wartet", error="", attempts=0)
+                        pk=request.POST.get("id"), status="Error", case=None
+                    ).update(status="Queued", error="", attempts=0)
                 else:
                     file = request.FILES.get("file")
-                    must(file, "Beleg fehlt.")
+                    must(file, "Document missing.")
                     source, new = enqueue(
                         file.read(10_000_001), file.name, request.user.username
                     )
                     messages.info(
                         request,
-                        "Für Verarbeitung vorgemerkt."
+                        "Queued for processing."
                         if new
-                        else "Diese Datei wurde bereits eingelesen.",
+                        else "This file was already imported.",
                     )
             if rows is None and entries is None:
                 return redirect("imports")
         except Invalid as exc:
             error = str(exc)
         except ValidationError:
-            error = "Ungültige Eingangs-ID."
+            error = "Invalid import ID."
     return render(
         request,
         "imports.html",
@@ -318,8 +332,8 @@ def imports(request):
 
 @login_required
 def manual(request, pk):
-    require(request.user, "Buchhaltung")
-    src = get_object_or_404(Source, id=pk, status="Sichtprüfung")
+    require(request.user, "Accounts Payable")
+    src = get_object_or_404(Source, id=pk, status="Visual check")
     error = None
     if request.method == "POST":
         try:
@@ -327,7 +341,7 @@ def manual(request, pk):
                 pk,
                 dict(
                     raw=action_data(request),
-                    kind="PDF · manuell",
+                    kind="PDF · Manual",
                     digest=src.document_digest or src.digest,
                 ),
             )
@@ -355,7 +369,7 @@ def original(request, pk):
         content_type="application/octet-stream",
     )
     response["Content-Disposition"] = (
-        f'attachment; filename="Beleg-{pk}.{src.label.rsplit(".", 1)[-1].lower()}"'
+        f'attachment; filename="Document-{pk}.{src.label.rsplit(".", 1)[-1].lower()}"'
     )
     return response
 
@@ -375,16 +389,16 @@ CONTROLS = {
     f"B{i:02}": title
     for i, title in enumerate(
         [
-            "Host und Paket",
-            "DNS und HTTPS",
-            "Anmeldung und Rechte",
-            "ERP-Export",
-            "Zugriff und Protokolle",
-            "Rücksicherung",
-            "Update und Ausfall",
-            "Optionale Adapter",
-            "ERP-Prüfpunkt",
-            "Regel- oder Schlüsselwechsel",
+            "Host and package",
+            "DNS and HTTPS",
+            "Sign-in and permissions",
+            "ERP export",
+            "Access and logging",
+            "Restore",
+            "Updates and outages",
+            "Optional connections",
+            "ERP checkpoint",
+            "Rule or key changes",
         ],
         1,
     )
@@ -393,12 +407,12 @@ CONTROLS = {
 
 @login_required
 def operations(request):
-    require(request.user, "Betrieb")
+    require(request.user, "Operations")
     state = System.objects.get(pk=1)
     cutoff = timezone.now() - timedelta(seconds=90)
     checks = [
         (
-            "Datenbank",
+            "Database",
             connection.vendor,
             connection.vendor == "postgresql" or settings.DEMO,
             "B01",
@@ -411,22 +425,22 @@ def operations(request):
         ),
         (
             "Parser",
-            state.parser if settings.ISOLATED else "Demo ohne Netzwerkisolation",
+            state.parser if settings.ISOLATED else "Demo without network isolation",
             settings.ISOLATED and state.parser and state.parser > cutoff,
             "B01",
         ),
-        ("Interner HTTPS-Zugang", request.get_host(), request.is_secure(), "B02"),
+        ("Internal HTTPS access", request.get_host(), request.is_secure(), "B02"),
         (
-            "Anmeldung",
-            "Demo" if settings.DEMO else "OIDC mit MFA",
+            "Sign-in",
+            "Demo" if settings.DEMO else "OIDC with MFA",
             not settings.DEMO,
             "B03",
         ),
-        ("ERP-Import", state.last_csv, bool(state.last_csv), "B04"),
+        ("ERP import", state.last_csv, bool(state.last_csv), "B04"),
         (
-            "Fehlerhafte Importe",
-            str(Source.objects.filter(status="Fehler").count()),
-            not Source.objects.filter(status="Fehler").exists(),
+            "Failed imports",
+            str(Source.objects.filter(status="Error").count()),
+            not Source.objects.filter(status="Error").exists(),
             "B04",
         ),
     ]
@@ -434,8 +448,8 @@ def operations(request):
 
     for name, label in (
         ("mail", "IMAP"),
-        ("bank", "BAV-Auftragsdienst"),
-        ("erp", "ERP über HTTPS"),
+        ("bank", "BAV job processor"),
+        ("erp", "ERP over HTTPS"),
     ):
         if name in settings.CONNECTIONS:
             last = ConnectionState.objects.filter(pk=name).first()
@@ -453,9 +467,9 @@ def operations(request):
     for code, title in CONTROLS.items():
         last = Control.objects.filter(code=code).first()
         result = (
-            ("abgelaufen" if last.expires <= timezone.now() else last.result)
+            ("expired" if last.expires <= timezone.now() else last.result)
             if last
-            else "offen"
+            else "open"
         )
         controls.append(
             dict(
@@ -473,7 +487,7 @@ def operations(request):
         dict(
             checks=checks,
             controls=controls,
-            pending=Source.objects.filter(status="wartet").count(),
+            pending=Source.objects.filter(status="Queued").count(),
         ),
     )
 
@@ -481,12 +495,12 @@ def operations(request):
 @login_required
 def help_page(request):
     name = {
-        "plan": "Implementierungsplan.md",
-        "ux": "planung/Bedienkonzept.md",
-        "ops": "Betrieb.md",
-        "connections": "Anschluesse.md",
-    }.get(request.GET.get("doc"), "planung/Externe-Pruefungen.md")
-    content = (settings.BASE / "docs" / name).read_text()
+        "plan": "Implementation.md",
+        "ux": "planning/UX.md",
+        "ops": "Operations.md",
+        "connections": "Connections.md",
+    }.get(request.GET.get("doc"), "planning/External-checks.md")
+    content = documentation(name)
     q = request.GET.get("q", "").strip()[:80]
     if q:
         ids = [
@@ -496,7 +510,9 @@ def help_page(request):
         ]
         html = (
             "".join(article(i) for i in ids)
-            or "<p>Kein Treffer. Suchen Sie nach Rückruf, ERP oder einer Aufgaben-ID.</p>"
+            or "<p>"
+            + gettext("No results. Search for callback, ERP or a task ID.")
+            + "</p>"
         )
     else:
         content = re.sub(r"\[([^\]]+)\]\((?!https?://|#)[^)]+\)", r"\1", content)
@@ -506,30 +522,30 @@ def help_page(request):
 
 @login_required
 def sample(request):
-    require(request.user, "Einkauf")
+    require(request.user, "Procurement")
     return FileResponse(
-        open(settings.BASE / "examples/bestellungen.csv", "rb"), as_attachment=True
+        open(settings.BASE / "examples/orders.csv", "rb"), as_attachment=True
     )
 
 
 @require_POST
 @login_required
 def record_control(request, code):
-    require(request.user, "Betrieb")
+    require(request.user, "Operations")
     if code not in CONTROLS:
         raise Http404
     try:
         result = field(request.POST, "result")
-        must(result in ("belegt", "fehlgeschlagen", "offen"), "Ergebnis fehlt.")
+        must(result in ("documented", "failed", "open"), "Result missing.")
         ref = field(request.POST, "source", 180)
         must(
             not ref.startswith(("http:", "https:")),
-            "Interne Referenz statt externer URL eintragen.",
+            "Enter an internal reference instead of an external URL.",
         )
         days = request.POST.get("days", "")
         must(
             days.isdecimal() and len(days) <= 3 and 1 <= int(days) <= 365,
-            "Gültigkeit von 1 bis 365 Tagen erforderlich.",
+            "Validity must be 1 to 365 days.",
         )
         Control.objects.create(
             code=code,
@@ -540,11 +556,11 @@ def record_control(request, code):
         )
         messages.success(
             request,
-            f"{code} dokumentiert. Der Vermerk ersetzt keinen technischen Test.",
+            f"{code} recorded. This note does not replace a technical test.",
         )
     except Invalid as exc:
         messages.error(request, str(exc))
-    return redirect("/betrieb/#" + code)
+    return redirect("/operations/#" + code)
 
 
 @login_required
@@ -581,18 +597,18 @@ def external(request, pk, task):
         if task == "bank":
             queue_bank(request.user, pk, version, request.POST.get("consent"))
             messages.success(
-                request, "Abfrage vorgemerkt. Akte in einigen Minuten aktualisieren."
+                request, "Request queued. Refresh the case in a few minutes."
             )
         elif task == "sample":
             assess(request.user, pk, version, request.POST)
-            messages.success(request, "Bewertung im Pilotbericht erfasst.")
+            messages.success(request, "Assessment recorded in the pilot report.")
         else:
             raise Http404
     except Case.DoesNotExist:
         raise Http404
     except Invalid as exc:
         return HttpResponse(
-            str(exc),
+            ui(exc),
             status=409 if isinstance(exc, Conflict) else 400,
             content_type="text/plain",
         )

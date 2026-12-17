@@ -15,10 +15,10 @@ from .services import register, system
 
 
 def enqueue(content, label, actor):
-    must(0 < len(content) <= 10_000_000, "Maximal 10 MB je Datei.")
+    must(0 < len(content) <= 10_000_000, "Maximum 10 MB per file.")
     must(
         Path(label).suffix.lower() in (".pdf", ".xml", ".eml", ".itp", ".json"),
-        "Dateityp nicht unterstützt.",
+        "Unsupported file type.",
     )
     digest = sha(content)
     return Source.objects.get_or_create(
@@ -33,7 +33,7 @@ def enqueue(content, label, actor):
 
 def parse(source):
     raw = settings.CIPHER.decrypt(bytes(source.original))
-    must(sha(raw) == source.digest, "Original wurde verändert.")
+    must(sha(raw) == source.digest, "Original has been modified.")
     ext = Path(source.label).suffix.lower()
     if ext in (".itp", ".json"):
         from .itp import inspect
@@ -55,7 +55,7 @@ def dispatch(raw, ext):
             if out.exists():
                 must(
                     not out.is_symlink() and out.stat().st_size <= 16000,
-                    "Parserausgabe ungültig.",
+                    "Invalid parser output.",
                 )
                 return json.loads(out.read_bytes())
             time.sleep(0.1)
@@ -71,26 +71,26 @@ def attach(source_id, result):
     source = Source.objects.select_for_update().get(pk=source_id)
     if source.case_id:
         return source.case
-    must(source.status in ("läuft", "Sichtprüfung"), "Eingang wurde aktualisiert.")
+    must(source.status in ("Processing", "Visual check"), "Import has been updated.")
     digest = result["digest"]
     must(
         isinstance(digest, str)
         and len(digest) == 64
         and all(c in "0123456789abcdef" for c in digest),
-        "Digest ungültig.",
+        "Invalid digest.",
     )
     must(
         source.label.lower().endswith(".eml")
         or (source.label.lower().endswith((".itp", ".json")) and result.get("itp"))
         or digest == source.digest,
-        "Hash stimmt nicht.",
+        "Hash mismatch.",
     )
     formal = result.get(
-        "formal", "manual" if source.status == "Sichtprüfung" else "unavailable"
+        "formal", "manual" if source.status == "Visual check" else "unavailable"
     )
     must(
         formal in ("accepted", "rejected", "unavailable", "manual"),
-        "Unbekannter Validierungsstand.",
+        "Unknown validation status.",
     )
     case = register(
         result["raw"],
@@ -102,39 +102,39 @@ def attach(source_id, result):
         contradiction=bool(result.get("contradiction")),
     )
     source.case = case
-    source.status = "übernommen"
+    source.status = "Imported"
     source.error = ""
     source.save()
     return case
 
 
 def work(source):
-    if not Source.objects.filter(pk=source.pk, status="wartet").update(
-        status="läuft", touched=timezone.now(), attempts=source.attempts + 1
+    if not Source.objects.filter(pk=source.pk, status="Queued").update(
+        status="Processing", touched=timezone.now(), attempts=source.attempts + 1
     ):
         return
     try:
         result = parse(source)
         if result.get("manual") and source.label.lower().endswith((".pdf", ".eml")):
             status, error = (
-                "Sichtprüfung",
-                "F06 · Angaben manuell erfassen und gegenprüfen.",
+                "Visual check",
+                "F06 · Enter and verify the details manually.",
             )
             Source.objects.filter(pk=source.id).update(document_digest=result["digest"])
         else:
             return attach(source.id, result)
     except (TimeoutError, subprocess.TimeoutExpired):
         status, error = (
-            "Fehler",
-            "Zeitlimit erreicht. Parser prüfen und erneut versuchen.",
+            "Error",
+            "Time limit exceeded. Check the parser and try again.",
         )
     except Invalid as exc:
-        status, error = "Fehler", str(exc)
+        status, error = "Error", str(exc)
     except (TypeError, KeyError, AttributeError, ValueError):
         status, error = (
-            "Fehler",
-            "Datei ungültig, mehrdeutig oder nicht unterstützt. F06 prüfen.",
+            "Error",
+            "Invalid, ambiguous or unsupported file. Check F06.",
         )
-    Source.objects.filter(pk=source.id, status="läuft").update(
+    Source.objects.filter(pk=source.id, status="Processing").update(
         status=status, error=error
     )

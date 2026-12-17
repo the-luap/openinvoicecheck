@@ -44,7 +44,7 @@ class Proofs(Setup):
             buyer="buyer",
             sellers={
                 "seller": dict(
-                    name="Musterwerk GmbH",
+                    name="Example Works GmbH",
                     key=self.seller.public_key().public_bytes_raw().hex(),
                 )
             },

@@ -10,19 +10,19 @@
   <c:BuyerReference>EK-53</c:BuyerReference>
   <a:OrderReference><c:ID>8053</c:ID></a:OrderReference>
   <a:AccountingSupplierParty><a:Party>
-    <c:EndpointID schemeID="EM">verkauf@example.invalid</c:EndpointID>
-    <a:PostalAddress><c:StreetName>Teststraße 1</c:StreetName><c:CityName>Berlin</c:CityName><c:PostalZone>10115</c:PostalZone><a:Country><c:IdentificationCode>DE</c:IdentificationCode></a:Country></a:PostalAddress>
+    <c:EndpointID schemeID="EM">sales@example.invalid</c:EndpointID>
+    <a:PostalAddress><c:StreetName>Test Street 1</c:StreetName><c:CityName>Berlin</c:CityName><c:PostalZone>10115</c:PostalZone><a:Country><c:IdentificationCode>DE</c:IdentificationCode></a:Country></a:PostalAddress>
     <a:PartyTaxScheme><c:CompanyID>DE123456789</c:CompanyID><a:TaxScheme><c:ID>VAT</c:ID></a:TaxScheme></a:PartyTaxScheme>
-    <a:PartyLegalEntity><c:RegistrationName>Musterwerk GmbH</c:RegistrationName></a:PartyLegalEntity>
-    <a:Contact><c:Name>Testvertrieb</c:Name><c:Telephone>+49 30 23125000</c:Telephone><c:ElectronicMail>verkauf@example.invalid</c:ElectronicMail></a:Contact>
+    <a:PartyLegalEntity><c:RegistrationName>Example Works GmbH</c:RegistrationName></a:PartyLegalEntity>
+    <a:Contact><c:Name>Test Sales</c:Name><c:Telephone>+49 30 23125000</c:Telephone><c:ElectronicMail>sales@example.invalid</c:ElectronicMail></a:Contact>
   </a:Party></a:AccountingSupplierParty>
   <a:AccountingCustomerParty><a:Party>
-    <c:EndpointID schemeID="EM">einkauf@example.invalid</c:EndpointID>
-    <a:PostalAddress><c:StreetName>Teststraße 2</c:StreetName><c:CityName>Berlin</c:CityName><c:PostalZone>10115</c:PostalZone><a:Country><c:IdentificationCode>DE</c:IdentificationCode></a:Country></a:PostalAddress>
-    <a:PartyLegalEntity><c:RegistrationName>Beispiel Einkauf GmbH</c:RegistrationName></a:PartyLegalEntity>
+    <c:EndpointID schemeID="EM">orders@example.invalid</c:EndpointID>
+    <a:PostalAddress><c:StreetName>Test Street 2</c:StreetName><c:CityName>Berlin</c:CityName><c:PostalZone>10115</c:PostalZone><a:Country><c:IdentificationCode>DE</c:IdentificationCode></a:Country></a:PostalAddress>
+    <a:PartyLegalEntity><c:RegistrationName>Example Procurement GmbH</c:RegistrationName></a:PartyLegalEntity>
   </a:Party></a:AccountingCustomerParty>
   <a:Delivery><c:ActualDeliveryDate>2026-12-15</c:ActualDeliveryDate></a:Delivery>
-  <a:PaymentMeans><c:PaymentMeansCode>58</c:PaymentMeansCode><c:PaymentID>TEST-8053-X</c:PaymentID><a:PayeeFinancialAccount><c:ID>DE89370400440532013000</c:ID><c:Name>Musterwerk GmbH</c:Name></a:PayeeFinancialAccount></a:PaymentMeans>
+  <a:PaymentMeans><c:PaymentMeansCode>58</c:PaymentMeansCode><c:PaymentID>TEST-8053-X</c:PaymentID><a:PayeeFinancialAccount><c:ID>DE89370400440532013000</c:ID><c:Name>Example Works GmbH</c:Name></a:PayeeFinancialAccount></a:PaymentMeans>
   <a:TaxTotal><c:TaxAmount currencyID="EUR">39.28</c:TaxAmount>
     <a:TaxSubtotal><c:TaxableAmount currencyID="EUR">206.72</c:TaxableAmount><c:TaxAmount currencyID="EUR">39.28</c:TaxAmount>
       <a:TaxCategory><c:ID>S</c:ID><c:Percent>19</c:Percent><a:TaxScheme><c:ID>VAT</c:ID></a:TaxScheme></a:TaxCategory></a:TaxSubtotal>
@@ -33,7 +33,7 @@
   </a:LegalMonetaryTotal>
   <a:InvoiceLine><c:ID>1</c:ID><c:InvoicedQuantity unitCode="C62">1</c:InvoicedQuantity>
     <c:LineExtensionAmount currencyID="EUR">206.72</c:LineExtensionAmount>
-    <a:Item><c:Name>Testartikel</c:Name><a:ClassifiedTaxCategory><c:ID>S</c:ID><c:Percent>19</c:Percent><a:TaxScheme><c:ID>VAT</c:ID></a:TaxScheme></a:ClassifiedTaxCategory></a:Item>
+    <a:Item><c:Name>Test item</c:Name><a:ClassifiedTaxCategory><c:ID>S</c:ID><c:Percent>19</c:Percent><a:TaxScheme><c:ID>VAT</c:ID></a:TaxScheme></a:ClassifiedTaxCategory></a:Item>
     <a:Price><c:PriceAmount currencyID="EUR">206.72</c:PriceAmount></a:Price>
   </a:InvoiceLine>
 </Invoice>

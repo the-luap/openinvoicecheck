@@ -35,15 +35,15 @@ from .models import (
 from .policy import Bank, Route
 
 ROLES = {
-    "callback": ("Buchhaltung",),
-    "bank": ("Buchhaltung",),
-    "payment": ("Buchhaltung",),
-    "sight": ("Buchhaltung",),
-    "channel": ("Einkauf",),
-    "review": ("Zweitprüfung",),
-    "reconcile": ("Buchhaltung",),
-    "report": ("Einkauf", "Buchhaltung", "Zweitprüfung"),
-    "assign": ("Einkauf", "Buchhaltung", "Zweitprüfung"),
+    "callback": ("Accounts Payable",),
+    "bank": ("Accounts Payable",),
+    "payment": ("Accounts Payable",),
+    "sight": ("Accounts Payable",),
+    "channel": ("Procurement",),
+    "review": ("Reviewer",),
+    "reconcile": ("Accounts Payable",),
+    "report": ("Procurement", "Accounts Payable", "Reviewer"),
+    "assign": ("Procurement", "Accounts Payable", "Reviewer"),
 }
 FIELDS = {
     "callback": {"iban", "amount", "number", "payee", "position", "source"},
@@ -87,7 +87,7 @@ def system():
     sys = System.objects.select_for_update().get(pk=1)
     must(
         sys.profile == settings.PROFILE and sys.buyer == settings.BUYER,
-        "Installation und Profil passen nicht zusammen.",
+        "Installation and profile do not match.",
     )
     return sys
 
@@ -106,7 +106,7 @@ def erp_current():
 
 def require_erp():
     if not erp_current():
-        raise Conflict("ERP-Abruf fehlt oder ist veraltet. B04 prüfen.")
+        raise Conflict("ERP data missing or out of date. Check B04.")
 
 
 def chain(previous, event):
@@ -193,7 +193,7 @@ def verify_scope(case, data):
     for key in ("callback", "bank", "channel", "review"):
         if key in data and data[key].get("scope") != case.scope:
             raise Conflict(
-                "Nachweise passen nicht zur Entwurfsversion. Akte prüfen lassen."
+                "Evidence does not match this draft version. Request a review."
             )
 
 
@@ -225,7 +225,7 @@ def register(
                 old = previous.data()
                 old["itp"] = {"status": "invalid"}
                 bump(previous, old)
-                record(previous, old, "System", "ITP-ID mit abweichendem Inhalt")
+                record(previous, old, "System", "ITP ID reused with different content")
             itp = {"status": "invalid"}
     if existing := Case.objects.select_for_update().filter(digest=digest).first():
         if itp and not existing.closed:
@@ -236,7 +236,7 @@ def register(
             ):
                 data["itp"] = itp
                 bump(existing, data)
-                record(existing, data, actor, "ITP-Nachweis aktualisiert")
+                record(existing, data, actor, "ITP evidence updated")
         return existing
     identity = tag(
         settings.SECRET_KEY,
@@ -250,7 +250,7 @@ def register(
             old = other.data()
             old["duplicate"] = True
             old.pop("review", None)
-            record(other, old, "System", "Weitere Version derselben Rechnung")
+            record(other, old, "System", "Another version of the same invoice")
     case = Case(
         digest=digest,
         identity=identity,
@@ -272,7 +272,7 @@ def register(
         contradiction=contradiction,
     )
     bind(case, data)
-    return record(case, data, actor, "Beleg eingegangen")
+    return record(case, data, actor, "Document received")
 
 
 def refresh_locked(case):
@@ -284,7 +284,7 @@ def refresh_locked(case):
     if data.get("bank_job") and "bank" not in settings.CONNECTIONS:
         BankJob.objects.filter(case=case).delete()
         data.pop("bank_job")
-        record(case, data, "System", "Bankanschluss deaktiviert · Abfrage abgebrochen")
+        record(case, data, "System", "Bank connection disabled · Request cancelled")
     itp = data.get("itp")
     if isinstance(itp, dict) and itp.get("anchor"):
         from .itp import rfc8785, sha
@@ -292,11 +292,11 @@ def refresh_locked(case):
         if itp["anchor"] != sha(rfc8785.dumps(settings.CONNECTIONS.get("itp"))):
             data["itp"] = {"status": "incomplete"}
             bump(case, data)
-            record(case, data, "System", "ITP-Vertrauensanker geändert")
+            record(case, data, "System", "ITP trust anchor changed")
             return
     if scope(settings.SECRET_KEY, data, case.digest, case.draft) != case.scope:
         bump(case, data)
-        record(case, data, "System", "Regeländerung · neu prüfen")
+        record(case, data, "System", "Rule change · Review again")
     elif case.expires and case.expires <= now:
         data.pop("review", None)
         for key in ("callback", "bank"):
@@ -307,12 +307,12 @@ def refresh_locked(case):
                 and proof["until"] <= now.timestamp()
             ):
                 data.pop(key)
-        record(case, data, "System", "Nachweis abgelaufen")
+        record(case, data, "System", "Evidence expired")
     else:
         current = decision(data, now.timestamp())
         if case.route != current.route.value or list(current.reasons) != case.reasons:
             data.pop("review", None)
-            record(case, data, "System", "Prüfstatus aktualisiert")
+            record(case, data, "System", "Review status updated")
 
 
 @transaction.atomic
@@ -339,16 +339,16 @@ def verify_fields(raw, d, keys):
 
 @transaction.atomic
 def change(user, pk, version, action, raw):
-    must(action in ROLES, "Unbekannte Aufgabe.")
+    must(action in ROLES, "Unknown task.")
     require(user, *ROLES[action])
-    must(not set(raw) - FIELDS[action], "Unzulässige Eingabefelder.")
+    must(not set(raw) - FIELDS[action], "Unexpected input fields.")
     if action == "reconcile":
         system()
     case = Case.objects.select_for_update().get(pk=pk)
     refresh_locked(case)
     if str(version) != str(case.version):
-        raise Conflict("Die Akte wurde geändert. Bitte aktuelle Version erneut prüfen.")
-    must(not case.closed, "Dieser Vorgang ist abgeschlossen.")
+        raise Conflict("Case changed. Review the current version.")
+    must(not case.closed, "Case closed.")
     d = case.data()
     actor = user.username
     now = timezone.now()
@@ -357,11 +357,11 @@ def change(user, pk, version, action, raw):
         evidence["source"] = field(raw, "source", 180)
     if action == "payment":
         payment = draft(raw)
-        must(payment != d["payment"], "Entwurf ist unverändert.")
+        must(payment != d["payment"], "Draft unchanged.")
         d["payment"] = payment
         d["draft_author"] = actor
         bump(case, d)
-        label = "Neuer Zahlungsentwurf · Nachweise entwertet"
+        label = "New payment draft · Evidence invalidated"
     elif action == "assign":
         case.owner = actor
         if raw.get("reminder"):
@@ -372,19 +372,19 @@ def change(user, pk, version, action, raw):
                     .isoformat()
                 )
             except ValueError:
-                raise Invalid("Ungültiges Datum.")
+                raise Invalid("Invalid date.")
         else:
             d.pop("reminder", None)
-        label = "Aufgabe übernommen"
+        label = "Ownership assigned"
     elif action == "report":
         d["incident"] = evidence
         d["contradiction"] = True
-        label = "Widerspruch gemeldet"
+        label = "Discrepancy reported"
     elif action in ("sight", "channel"):
         result = field(raw, "result")
-        must(result in ("same", "different"), "Vergleich fehlt.")
+        must(result in ("same", "different"), "Comparison missing.")
         if action == "channel":
-            must(d.get("erp"), "Bestellung fehlt.")
+            must(d.get("erp"), "Order missing.")
         ok = result == "same" and (
             action == "channel" or verify_fields(raw, d, ["iban", "amount", "payee"])
         )
@@ -392,14 +392,14 @@ def change(user, pk, version, action, raw):
             d["sighted" if action == "sight" else "channel"] = evidence
         else:
             d["contradiction"] = evidence
-        label = ("Beleg" if action == "sight" else "Versandweg") + (
-            " verglichen" if ok else " widersprüchlich"
+        label = ("Document" if action == "sight" else "Delivery channel") + (
+            " checked" if ok else " inconsistent"
         )
     elif action == "callback":
         erp = d.get("erp", {})
         must(
             erp.get("contact") and evidence["source"] == erp["contact"],
-            "Unabhängig bestätigte Kontaktreferenz aus dem Einkauf erforderlich.",
+            "Independently confirmed Procurement contact required.",
         )
         evidence["position"] = field(raw, "position")
         ok = (
@@ -411,30 +411,30 @@ def change(user, pk, version, action, raw):
             d["callback"] = evidence
         else:
             d["contradiction"] = evidence
-        label = "Rückruf bestätigt" if ok else "Widerspruch beim Rückruf"
+        label = "Callback confirmed" if ok else "Callback discrepancy"
     elif action == "bank":
-        must(not d.get("bank_job"), "Bankprüfung läuft noch.")
+        must(not d.get("bank_job"), "Bank check already in progress.")
         must(
             d.get("erp")
             and field(raw, "payee", 180) == d["erp"]["supplier"]
             and verify_fields(raw, d, ["iban"]),
-            "Empfänger aus Bestellung und vollständige Entwurfs-IBAN erforderlich.",
+            "Order payee and full draft IBAN required.",
         )
         result = field(raw, "result")
-        must(result in {b.value for b in Bank}, "Unbekannte Bankanzeige.")
+        must(result in {b.value for b in Bank}, "Unknown bank response.")
         must(
             d.get("bank", {}).get("result") != "no_match",
-            "Ein negativer Befund bleibt für diesen Entwurf gesperrt.",
+            "A negative result remains binding for this draft.",
         )
         evidence.update(result=result, until=(now + timedelta(hours=24)).timestamp())
         d["bank"] = evidence
-        label = "Bankportal · manueller Vermerk"
+        label = "Bank portal · Manual note"
     elif action == "review":
         require_erp()
         must(
             case.route in (Route.FIRST.value, Route.NORMAL.value)
             and not d.get("review"),
-            "Keine ausstehende Gegenprüfung möglich.",
+            "No second review pending.",
         )
         must(
             actor != d.get("draft_author")
@@ -442,22 +442,22 @@ def change(user, pk, version, action, raw):
                 actor != d.get(k, {}).get("actor")
                 for k in ("bank", "callback", "sighted", "channel")
             ),
-            "Eine andere Person muss prüfen.",
+            "A different person must review this draft.",
         )
-        must(field(raw, "result") in ("same", "different"), "Bankanzeige prüfen.")
+        must(field(raw, "result") in ("same", "different"), "Check the bank response.")
         if raw["result"] == "same" and verify_fields(
             raw, d, ["iban", "payee", "amount", "reference", "payment_id"]
         ):
             d["review"] = dict(evidence, until=d["bank"]["until"])
-            label = "Entwurf und Bankanzeige gegengeprüft"
+            label = "Draft and bank response reviewed"
         else:
             d["contradiction"] = evidence
-            label = "Gegenprüfung widerspricht"
+            label = "Second review discrepancy"
     elif action == "reconcile":
         status = field(raw, "status")
         must(
             status in ("pending", "rejected", "booked", "cancelled"),
-            "Journalstatus unbekannt.",
+            "Unknown journal status.",
         )
         must(
             verify_fields(
@@ -465,21 +465,21 @@ def change(user, pk, version, action, raw):
                 d,
                 ["iban", "payee", "amount", "payment_id", "reference", "currency"],
             ),
-            "Journal und Entwurf weichen ab. Keine Zuordnung.",
+            "Journal does not match the draft. No match recorded.",
         )
         if status == "booked":
             require_erp()
             must(
                 d.get("review", {}).get("scope") == case.scope
                 and case.route in (Route.FIRST.value, Route.NORMAL.value),
-                "Erst Gegenprüfung abschließen.",
+                "Complete the second review first.",
             )
             payment = tag(settings.SECRET_KEY, d["payment"]["payment_id"])
             must(
                 not Reservation.objects.filter(payment=payment, active=True)
                 .exclude(case=case)
                 .exists(),
-                "Zahlungs-ID anderweitig reserviert.",
+                "Payment ID reserved elsewhere.",
             )
             try:
                 _, created = Booking.objects.get_or_create(
@@ -489,13 +489,13 @@ def change(user, pk, version, action, raw):
                     ),
                 )
             except IntegrityError:
-                raise Conflict("Zahlungs-ID bereits gebucht.")
-            must(created, "Journalreferenz bereits verwendet.")
+                raise Conflict("Payment ID already booked.")
+            must(created, "Journal reference already used.")
             case.closed = True
         d["journal"] = dict(evidence, status=status)
         if status in ("cancelled", "rejected"):
             d.pop("review", None)
-        label = "Zahlungsjournal abgeglichen"
+        label = "Payment journal reconciled"
     if action not in ("assign", "review", "reconcile"):
         d.pop("review", None)
     return record(case, d, actor, label)
@@ -504,27 +504,27 @@ def change(user, pk, version, action, raw):
 @transaction.atomic
 def reserve(user, pk, version, submitted):
     """Checks the final ERP draft inside a lock. A retry can only reuse the same slot."""
-    require(user, "Buchhaltung")
+    require(user, "Accounts Payable")
     require_erp()
     system()
     c = Case.objects.select_for_update().get(pk=pk)
     refresh_locked(c)
     if str(version) != str(c.version):
-        raise Conflict("Veralteter Prüfstand.")
+        raise Conflict("Outdated version.")
     d = c.data()
     must(
         not c.closed and c.route in (Route.FIRST.value, Route.NORMAL.value),
-        "Übergabe nicht möglich.",
+        "Handoff unavailable.",
     )
-    must(not d.get("journal"), "Vorhandenen Journalstatus zuerst klären.")
-    must(d.get("review", {}).get("scope") == c.scope, "Gegenprüfung fehlt.")
+    must(not d.get("journal"), "Resolve the existing journal status first.")
+    must(d.get("review", {}).get("scope") == c.scope, "Second review required.")
     must(
         set(submitted) == set(d["payment"]) and draft(submitted) == d["payment"],
-        "ERP-Entwurf weicht ab.",
+        "ERP draft mismatch.",
     )
     h = tag(settings.SECRET_KEY, d["payment"]["payment_id"])
     if Booking.objects.filter(payment=h).exists():
-        raise Conflict("Zahlungs-ID bereits gebucht.")
+        raise Conflict("Payment ID already booked.")
     try:
         entry, created = Reservation.objects.get_or_create(
             identity=c.identity,
@@ -532,12 +532,12 @@ def reserve(user, pk, version, submitted):
             defaults=dict(case=c, scope=c.scope, payment=h),
         )
     except IntegrityError:
-        raise Conflict("Zahlungs-ID bereits reserviert.")
+        raise Conflict("Payment ID already reserved.")
     if entry.scope != c.scope or entry.case_id != c.pk:
-        raise Conflict("Andere Reservierung vorhanden.")
+        raise Conflict("Another reservation exists.")
     if created:
         d["reservation"] = dict(id=str(entry.id), scope=c.scope)
-        record(c, d, user.username, "ERP-Abgleich · Testreservierung")
+        record(c, d, user.username, "ERP check · Test reservation")
     return dict(
         reservation=str(entry.id),
         version=c.version,

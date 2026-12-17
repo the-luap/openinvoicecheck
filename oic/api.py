@@ -38,7 +38,7 @@ class API(APIView):
     @method_decorator(ensure_csrf_cookie)
     def get(self, request, kind, pk=None, action=None):
         if not pk or action:
-            return Response({"error": "Nur POST möglich."}, 405)
+            return Response({"error": "POST only."}, 405)
         require(request.user, *FINANCE)
         if kind == "imports":
             src = get_object_or_404(Source, pk=pk)
@@ -69,24 +69,24 @@ class API(APIView):
         require(request.user, *FINANCE)
         try:
             token = request.headers.get("Idempotency-Key", "")
-            must(1 <= len(token) <= 128, "Idempotency-Key fehlt.")
+            must(1 <= len(token) <= 128, "Idempotency-Key is required.")
             key = tag(settings.SECRET_KEY, request.user.pk, token)
             if kind == "imports" and not pk:
-                require(request.user, "Buchhaltung")
+                require(request.user, "Accounts Payable")
                 file = request.FILES.get("file")
-                must(file and set(request.data) == {"file"}, "Nur file ist zulässig.")
+                must(file and set(request.data) == {"file"}, "Only file is allowed.")
                 content = file.read(10_000_001)
                 body = [sha(content), file.name]
             else:
                 must(
                     (action in ACTIONS or action == "reserve")
                     and type(request.data) is dict,
-                    "JSON-Objekt mit Version erforderlich.",
+                    "A JSON object with a version is required.",
                 )
                 require(
                     request.user,
                     *(
-                        ("Buchhaltung",)
+                        ("Accounts Payable",)
                         if action == "reserve"
                         else ROLES[ACTIONS[action]]
                     ),
@@ -99,7 +99,7 @@ class API(APIView):
                 )
                 if not new:
                     if receipt.fingerprint != fingerprint:
-                        raise Conflict("Schlüssel wurde für andere Daten verwendet.")
+                        raise Conflict("This key was used with different data.")
                     if action == "reserve":
                         require_erp()
                         current = Case.objects.select_for_update().get(pk=pk)
@@ -110,7 +110,7 @@ class API(APIView):
                                 pk=receipt.response["reservation"], active=True
                             ).exists()
                         ):
-                            raise Conflict("Reservierung nicht mehr aktuell.")
+                            raise Conflict("Reservation is no longer current.")
                     return Response(receipt.response)
                 if kind == "imports":
                     src, _ = enqueue(content, file.name, request.user.username)
@@ -135,9 +135,9 @@ class API(APIView):
                 receipt.save()
                 return Response(output, status=202 if kind == "imports" else 200)
         except Case.DoesNotExist:
-            return Response({"error": "Akte fehlt."}, 404)
+            return Response({"error": "Case not found."}, 404)
         except Invalid as exc:
             return Response(
-                {"error": str(exc), "help": "/hilfe/"},
+                {"error": str(exc), "help": "/help/"},
                 409 if isinstance(exc, Conflict) else 400,
             )

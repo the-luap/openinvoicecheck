@@ -1,4 +1,4 @@
-# Lokale Python-Umgebung
+# Local Python environment
 .venv/
 venv/
 __pycache__/
@@ -8,7 +8,7 @@ __pycache__/
 htmlcov/
 .DS_Store
 
-# Lokale Daten, Belege und Zugangsdaten
+# Local data, invoices and credentials
 .env
 .env.*
 !.env.example
@@ -26,3 +26,5 @@ htmlcov/
 /backups/
 /data/
 *.bundle
+
+.ruff_cache/

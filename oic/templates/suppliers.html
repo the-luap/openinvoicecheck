@@ -1,7 +1,7 @@
-{% extends "base.html" %}{% block title %}Lieferanten{% endblock %}{% block main %}
-<div class="heading"><h1>Lieferanten</h1><p>Erwartete Angaben aus den ERP-Bestellungen · <a href="/hilfe/?q=F10">Stammdatenänderungen prüfen</a></p></div>
-<section class="card"><div class="scroll"><table><thead><tr><th>Lieferant</th><th>Bestellung</th><th>Kontaktkarte</th><th>Konto</th><th>Nachweis</th><th>Revision</th></tr></thead>
-{% for row in page %}<tr><td>{{ row.details.supplier }}</td><td>{{ row.number }}</td><td>{{ row.details.contact|default:"Fehlt" }}</td><td>{% if row.details.account %}•••• {{ row.details.account|slice:"-4:" }}{% else %}Erstkonto{% endif %}</td><td>{{ row.details.proof|default:"Offen" }}</td><td>{{ row.revision }}</td></tr>{% empty %}<tr><td colspan="6">Noch keine Bestellungen.</td></tr>{% endfor %}</table></div>
-{% if page.has_previous %}<a href="?page={{ page.previous_page_number }}">Zurück</a>{% endif %}
-{% if page.has_next %}<a href="?page={{ page.next_page_number }}">Weiter</a>{% endif %}</section>
+{% extends "base.html" %}{% load i18n labels %}{% block title %}{% translate "Suppliers" %}{% endblock %}{% block main %}
+<div class="heading"><h1>{% translate "Suppliers" %}</h1><p>{% translate "Expected details from ERP orders ·" %} <a href="/help/?q=F10">{% translate "Check master data changes" %}</a></p></div>
+<section class="card"><div class="scroll"><table><thead><tr><th>{% translate "Supplier" %}</th><th>{% translate "Order" %}</th><th>{% translate "Contact record" %}</th><th>{% translate "Account" %}</th><th>{% translate "Evidence" %}</th><th>Revision</th></tr></thead>
+{% for row in page %}<tr><td>{{ row.details.supplier }}</td><td>{{ row.number }}</td><td>{{ row.details.contact|default:_("Missing") }}</td><td>{% if row.details.account %}•••• {{ row.details.account|slice:"-4:" }}{% else %}{% translate "First account" %}{% endif %}</td><td>{{ row.details.proof|default:_("Open") }}</td><td>{{ row.revision }}</td></tr>{% empty %}<tr><td colspan="6">{% translate "No orders yet." %}</td></tr>{% endfor %}</table></div>
+{% if page.has_previous %}<a href="?page={{ page.previous_page_number }}">{% translate "Previous" %}</a>{% endif %}
+{% if page.has_next %}<a href="?page={{ page.next_page_number }}">{% translate "Next" %}</a>{% endif %}</section>
 {% endblock %}

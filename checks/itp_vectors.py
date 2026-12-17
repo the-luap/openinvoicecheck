@@ -1,7 +1,7 @@
-"""Reproduziert die EUR- und JPY-Beispiele aus ITP Core -00, Anhang C.
+"""Reproduce the EUR and JPY examples in ITP Core -00, Appendix C.
 
-Nur für diese zwei bekannten Testfälle mit öffentlichen Testschlüsseln.
-Quelle https://www.ietf.org/archive/id/draft-martinez-itp-core-00.html#appendix-C
+Limited to two test vectors with public test keys.
+Source https://www.ietf.org/archive/id/draft-martinez-itp-core-00.html#appendix-C
 """
 from base64 import urlsafe_b64decode, urlsafe_b64encode
 from hashlib import sha256
@@ -19,7 +19,7 @@ def b64(data: bytes) -> str:
 
 
 def compact(fields: dict) -> bytes:
-    # Nur die ASCII-Testdaten dieses Anhangs. Kein allgemeiner JCS-Encoder.
+    # ASCII fixtures only. Do not use this as a general JCS encoder.
     return json.dumps(fields, sort_keys=True, separators=(',', ':')).encode('ascii')
 
 

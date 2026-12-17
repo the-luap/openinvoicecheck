@@ -1,0 +1,14 @@
+flowchart TD
+    A["ERP or accounts"] --> B["Create invoice"]
+    B --> C["Check and sign"]
+    C --> D["PDF or XML by email"]
+    C --> E["Signed invoice evidence"]
+    D --> F["Invoice inbox"]
+    E --> G["Verifier"]
+    F --> H["Automated checks"]
+    G --> H
+    I["Supplier history"] --> H
+    J["DNS and corporate identity"] --> H
+    H --> K["No issue found"]
+    H --> L["Manual review"]
+    H --> M["Block case"]

@@ -15,7 +15,7 @@ from oic.catalog import ACTIONS as TITLES, LABELS, BANK, COMPARE, JOURNAL
 paths = {}
 api = {
     "openapi": "3.1.0",
-    "info": {"title": "OpenInvoCheck · Beobachtungsmodus", "version": "0.3.0"},
+    "info": {"title": "OpenInvoCheck · Observation mode", "version": "0.3.0"},
     "paths": paths,
     "components": {
         "securitySchemes": {
@@ -43,18 +43,18 @@ def add(path, method, title, body=None):
         "parameters": params,
         "responses": {
             response: {
-                "description": "Lokale Beobachtung, keine Zahlungsfreigabe",
+                "description": "Observation only. No payment authorization.",
                 "content": {"application/json": {"schema": {"type": "object"}}},
             },
-            "403": {"description": "Zugriff oder CSRF-Prüfung fehlgeschlagen"},
-            "404": {"description": "Eintrag fehlt"},
+            "403": {"description": "Access or CSRF check failed"},
+            "404": {"description": "Record missing"},
         },
     }
     fields = {
         "case_id": {"type": "string", "format": "uuid"},
         "version": {"type": "integer", "minimum": 1},
         "draft": {"type": "integer", "minimum": 1},
-        "route": {"enum": ["SPERRE", "KLAERUNG", "VIER_AUGEN", "REGELPROZESS"]},
+        "route": {"enum": ["BLOCKED", "CLARIFY", "SECOND_REVIEW", "STANDARD"]},
         "reasons": {"type": "array", "items": {"type": "string"}},
         "closed": {"type": "boolean"},
     }
@@ -83,7 +83,7 @@ def add(path, method, title, body=None):
             reviewed={"type": "boolean"},
             erp_current={
                 "type": "boolean",
-                "description": "Letzter Abruf erfolgreich und höchstens zehn Minuten alt oder kein automatischer Abruf konfiguriert.",
+                "description": "ERP sync succeeded within ten minutes or polling is disabled.",
             },
             payment_authorized={"const": False},
         )
@@ -93,7 +93,7 @@ def add(path, method, title, body=None):
     if path == "/v1/imports":
         data["responses"]["200"] = {
             **data["responses"][response],
-            "description": "Wiederholung des Eingangs",
+            "description": "Repeated import",
         }
     if body:
         params.extend(
@@ -101,8 +101,8 @@ def add(path, method, title, body=None):
         )
         data["responses"].update(
             {
-                "400": {"description": "Eingabe nicht zulässig"},
-                "409": {"description": "Version oder Wiederholungsschlüssel prüfen"},
+                "400": {"description": "Invalid input"},
+                "409": {"description": "Check version or idempotency key"},
             }
         )
         data["requestBody"] = {"required": True, "content": body}
@@ -112,7 +112,7 @@ def add(path, method, title, body=None):
 add(
     "/v1/imports",
     "post",
-    "Datei einreichen",
+    "Submit file",
     {
         "multipart/form-data": {
             "schema": {
@@ -123,8 +123,8 @@ add(
         }
     },
 )
-add("/v1/imports/{id}", "get", "Importstatus abrufen")
-add("/v1/cases/{id}", "get", "Akte und aktuelle Version abrufen")
+add("/v1/imports/{id}", "get", "Get import status")
+add("/v1/cases/{id}", "get", "Get case and current version")
 for slug, key in {**ACTIONS, "reserve": "payment"}.items():
     props = {"version": {"type": "integer", "minimum": 1}}
     for field in sorted(FIELDS[key]):
@@ -143,7 +143,7 @@ for slug, key in {**ACTIONS, "reserve": "payment"}.items():
     add(
         "/v1/cases/{id}/" + slug,
         "post",
-        "Testreservierung · keine Zahlungsfreigabe"
+        "Test reservation · no payment authorization"
         if slug == "reserve"
         else TITLES[key][0],
         {"application/json": {"schema": schema}},

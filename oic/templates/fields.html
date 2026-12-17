@@ -1,12 +1,12 @@
-<form method="post" class="edit" autocomplete="off">
+{% load i18n labels %}<form method="post" class="edit" autocomplete="off">
 {% csrf_token %}
 {% if c %}<input type="hidden" name="version" value="{{ c.version }}">{% endif %}
 {% for f in fields %}
-<label>{{ f.label }}
-{% if f.choices %}<select name="{{ f.key }}" required><option value="">Bitte auswählen</option>{% for k,v in f.choices %}<option value="{{ k }}" {% if f.value == k %}selected{% endif %}>{{ v }}</option>{% endfor %}</select>
+<label>{{ f.label|ui }}
+{% if f.choices %}<select name="{{ f.key }}" required><option value="">{% translate "Select an option" %}</option>{% for k,v in f.choices %}<option value="{{ k }}" {% if f.value == k %}selected{% endif %}>{{ v|ui }}</option>{% endfor %}</select>
 {% else %}<input type="{{ f.kind }}" maxlength="180" name="{{ f.key }}" value="{{ f.value }}" {% if f.key != 'reminder' %}required{% endif %}>{% endif %}</label>
 {% endfor %}
-<p>Prüfen Sie die Angaben vor dem Speichern. Der Vorgang wird protokolliert.</p>
-<div class="row"><button>{% if action == "callback" %}Angaben vergleichen{% elif action == "review" %}Gegenprüfung dokumentieren{% elif action == "payment" %}Neue Version anlegen{% else %}Speichern{% endif %}</button>
-<a href="{% if c %}{% url 'case' c.pk %}{% else %}/eingang/{% endif %}">Abbrechen</a></div>
+<p>{% translate "Check the details before saving. This action will be logged." %}</p>
+<div class="row"><button>{% if action == "callback" %}{% translate "Compare details" %}{% elif action == "review" %}{% translate "Record second review" %}{% elif action == "payment" %}{% translate "Create new version" %}{% else %}{% translate "Save" %}{% endif %}</button>
+<a href="{% if c %}{% url 'case' c.pk %}{% else %}/inbox/{% endif %}">{% translate "Cancel" %}</a></div>
 </form>
