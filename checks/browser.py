@@ -10,6 +10,8 @@ from playwright.sync_api import sync_playwright
 
 
 class Browser(LiveServerTestCase):
+    maxDiff = None
+
     def setUp(self):
         call_command("setup_oic")
         api = sync_playwright().start()
@@ -30,6 +32,21 @@ class Browser(LiveServerTestCase):
 
     def audit(self):
         page = self.page
+        page.wait_for_load_state("load")
+        self.assertTrue(
+            page.evaluate(
+                "Boolean(document.querySelector('link[rel=stylesheet]').sheet)"
+            )
+        )
+        for label, width, height in page.locator("header nav a").evaluate_all(
+            """links => links.map(link => {
+                const {width, height} = link.getBoundingClientRect();
+                return [link.textContent, width, height];
+            })"""
+        ):
+            self.assertGreaterEqual(
+                min(width, height), 44, f"{label}: {width} x {height}"
+            )
         self.assertEqual(page.locator("main h1").first.is_visible(), True)
         path = page.url.split(self.live_server_url)[1]
         issues = page.evaluate(

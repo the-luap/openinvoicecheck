@@ -8,6 +8,7 @@ header{background:var(--ink);color:white}
 .head{min-height:4.4rem;font-size:.94rem;gap:1.75rem}
 .logo img{display:block;width:12.5rem;max-width:100%}
 .head nav{margin-right:auto;gap:1.6rem}
+.head nav a{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px}
 .head a,.exit{color:#e2eef7;text-decoration:none}
 .head a:not(.logo){padding:1.4rem 0 1.2rem;border-bottom:3px solid transparent}
 .head a[aria-current],.head a:hover{color:white;border-color:#1bdbc0}
