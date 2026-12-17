@@ -1,4 +1,4 @@
-"""Erzeugt index.html und vier SVGs aus den vertrauenswürdigen Projekttexten.
+"""Erzeugt docs/index.html und vier SVGs aus den vertrauenswürdigen Projekttexten.
 Der Konverter unterstützt nur die vier hier verwendeten Mermaid-Diagramme.
 Pandoc wird für HTML benötigt, Graphviz nur für --diagramme.
 """
@@ -7,7 +7,7 @@ from pathlib import Path
 import re, json, subprocess, textwrap
 from xml.etree import ElementTree as ET
 def q(s):return json.dumps(s,ensure_ascii=False)
-if not Path('ITP-MVP-Konzept.md').is_file():
+if not Path('docs/ITP-MVP-Konzept.md').is_file():
     raise SystemExit('Bitte im Wurzelverzeichnis des Projekts aufrufen.')
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--diagramme', action='store_true', help='SVGs mit Graphviz aktualisieren')
@@ -75,13 +75,13 @@ for idx, desc in enumerate(captions, 1):
         draw(idx, file.with_suffix('.mmd').read_text(encoding='utf-8'), file)
     if not file.is_file():
         raise SystemExit(f'{file} fehlt. Bitte mit --diagramme neu erzeugen.')
-    src = f"docs/diagramme/{file.name}"
+    src = f"diagramme/{file.name}"
     figures.append(f'<figure><a href="{src}"><img src="{src}" alt="{desc}"></a>'
                    f'<figcaption>{desc} · Zum Vergrößern anklicken</figcaption></figure>')
 
 content = subprocess.check_output([
     'pandoc', '-f', 'gfm', '-t', 'html5', '--wrap=none', '--no-highlight',
-    'ITP-MVP-Konzept.md'
+    'docs/ITP-MVP-Konzept.md'
 ], text=True)
 content = content.replace(' id="', ' id="konzept-')
 links = [f'<a href="#{key}">{t}</a>' for key, t in re.findall(r'<h2 id="([^"]+)">(.*?)</h2>', content)]
@@ -93,7 +93,7 @@ result = [
     '<section id="diagramme"><h2>Architektur und Abläufe</h2>' + ''.join(figures)
     + '<p class="end"><a href="#start">Zum Anfang ↑</a></p></section>',
 ]
-Path('index.html').write_text('''<!doctype html>
+Path('docs/index.html').write_text('''<!doctype html>
 <html lang="de">
 <head>
 <meta charset="utf-8">
@@ -131,8 +131,8 @@ figure{margin:1.5rem 0;text-align:center}img{margin:auto;max-width:100%;height:a
 <small>ITP-MVP · Projektstand 0.1 · 14. Dezember 2026</small>
 <strong>Sichere Rechnungsprüfung</strong>
 <p>Das technische Konzept beschreibt, wie der Käufer Rechnungen mit bestätigten Bestell-, Lieferanten- und Kontodaten abgleicht.</p>
-<nav aria-label="Inhalt"><a href="#konzept">Technisches Konzept</a><a href="#diagramme">Architektur und Abläufe</a><a href="demo/rechnungen-pruefen.html">Stresstest öffnen →</a></nav>
-<p><small>Lokale Lesefassung. Das Git-Tag <code>referenz-0.1</code> enthält die drei Dateien der ersten ZIP. Ausführungsanleitungen stehen in der <a href="README.md">README</a>.</small></p>
+<nav aria-label="Inhalt"><a href="#konzept">Technisches Konzept</a><a href="#diagramme">Architektur und Abläufe</a><a href="../demo/rechnungen-pruefen.html">Stresstest öffnen →</a></nav>
+<p><small>Lokale Lesefassung. Das Git-Tag <code>referenz-0.1</code> enthält die drei Dateien der ersten ZIP. Ausführungsanleitungen stehen in der <a href="../README.md">README</a>.</small></p>
 </header>
 <main>'''+''.join(result)+'''</main>
 </body></html>''')

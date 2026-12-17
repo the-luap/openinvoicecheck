@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Eingang{% endblock %}
+{% block main %}
+<div class="heading row"><div><h1>Eingang</h1><p>{{ orders }} Bestellungen · Maximal 10 MB pro Beleg</p></div><a href="/eingang/">Status aktualisieren</a></div>
+{% if rows %}<section class="card"><h2>Vorschau · {{ rows|length }} Bestellungen</h2><p>Prüfen Sie Quelle, Betrag, Kontostatus und Revision. Änderungen entwerten bisherige Nachweise offener Akten.</p>
+<div class="scroll"><table><tr><th>Auftrag</th><th>Firma</th><th>EUR</th><th>Kontostatus</th><th>Revision</th></tr>{% for key,r in rows.items %}<tr><td>{{ key }}</td><td>{{ r.supplier }}</td><td>{{ r.amount }}</td><td>{{ r.status }}</td><td>{{ r.revision }}</td></tr>{% endfor %}</table></div>
+<form method="post">{% csrf_token %}<input type="hidden" name="batch" value="{{ batch }}"><button name="mode" value="apply">Charge übernehmen</button> <a href="/eingang/">Zurück</a></form></section>
+{% endif %}
+{% if entries %}<section class="card"><h2>Journalvorschau · {{ entries|length }} Einträge</h2>
+<div class="scroll"><table><tr><th>Rechnung</th><th>Empfänger</th><th>EUR</th><th>Journal-ID</th><th>Status</th></tr>
+{% for r in entries.values %}<tr><td>{{ r.case }}</td><td>{{ r.payee }}</td><td>{{ r.amount }}</td><td>{{ r.reference }}</td><td>{{ r.status }}</td></tr>{% endfor %}</table></div>
+<form method="post">{% csrf_token %}<input type="hidden" name="batch" value="{{ batch }}"><button name="mode" value="match">Journal verbindlich zuordnen</button> <a href="/eingang/">Abbrechen</a></form></section>{% endif %}
+<div class="columns">
+<section class="card">
+{% if book %}<h2>Rechnung einlesen</h2><p>UBL, CII, ZUGFeRD, PDF, ITP oder EML mit einem Anhang. Der Parser extrahiert Vorschläge. Originale nur in geschützter Umgebung öffnen.</p>
+<form method="post" enctype="multipart/form-data" class="edit">{% csrf_token %}<label>Rechnung<input type="file" name="file" required></label><button name="mode" value="invoice">Beleg einreichen</button></form>{% endif %}
+{% if shop %}<h2>ERP-Daten aktualisieren</h2><p>Semikolongetrennte CSV · UTF-8 · maximal 2 MB. <a href="/vorlage/">Vorlage mit Testdaten</a></p><form method="post" enctype="multipart/form-data" class="edit">{% csrf_token %}<label>Bestellungen<input type="file" name="file" accept=".csv" required></label><button name="mode" value="csv">Vorschau prüfen</button></form>{% endif %}
+{% if book %}<h2>Zahlungsjournal</h2><p>CSV mit Akten-ID und Prüfstand. <a href="/hilfe/?doc=ops#journal">Spalten und Anleitung</a></p>
+<form method="post" enctype="multipart/form-data" class="edit">{% csrf_token %}<label>Journaldatei<input type="file" name="file" accept=".csv" required></label><button name="mode" value="journal">Zuordnung prüfen</button></form>{% endif %}
+</section>
+<aside class="card"><h2>Externe Schritte</h2><p>Verwenden Sie ausschließlich unabhängige Bestelldaten aus dem führenden ERP. Importe werden durch den Worker bearbeitet.</p><a href="/hilfe/?q=B04">ERP-Export einrichten →</a><p><a href="/hilfe/?q=F06">Unklare Belege prüfen →</a></p></aside>
+</div>
+<section class="card"><h2>Letzte Eingänge</h2>
+{% for s in sources %}<div class="item row"><div><strong>{{ s.label }}</strong><small>{{ s.created|date:"d.m.Y H:i" }} · {{ s.status }} · {{ s.error }}</small></div>
+{% if s.case_id %}<a href="{% url 'case' s.case_id %}">Akte ansehen</a>{% elif book and s.status == "Sichtprüfung" %}<a href="{% url 'manual' s.pk %}">Manuell erfassen</a>{% elif book and s.status == "Fehler" %}<form method="post">{% csrf_token %}<input type="hidden" name="id" value="{{ s.id }}"><button name="mode" value="retry">Erneut prüfen</button></form>{% endif %}</div>
+{% empty %}<p>Noch keine Dateien eingegangen.</p>{% endfor %}</section>
+{% endblock %}

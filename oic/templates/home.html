@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Prüfakten{% endblock %}
+{% block main %}
+<div class="row heading"><div><h1>Prüfakten</h1><p>Nach Dringlichkeit und Fälligkeit sortiert</p></div>{% if book or shop %}<a href="/eingang/" class="button">＋ &nbsp; Importieren</a>{% endif %}</div>
+<nav aria-label="Statusfilter" class="stats">
+{% for id,title,n in stats %}<a class="{{ id }}" href="?route={{ id }}" {% if active == id %}aria-current="true"{% endif %}><span><i></i>{{ title }}</span><b>{{ n }}</b></a>{% endfor %}
+</nav>
+<div class="card listing">
+<div class="row tools"><nav class="tabs" aria-label="Zuständigkeit"><a {% if not active %}aria-current="page"{% endif %} href="/">Alle offenen</a><a {% if active == "mine" %}aria-current="page"{% endif %} href="?route=mine">Mir zugewiesen</a><a {% if active == "closed" %}aria-current="page"{% endif %} href="?route=closed">Abgeschlossen</a></nav>
+<form method="post" class="search">{% csrf_token %}<input type="search" name="q" value="{{ q }}" placeholder="Firma, Beleg oder Bestellung" aria-label="Firma, Beleg oder Bestellung"><button>Suchen</button>{% if q %}<button class="secondary" name="q" value="">Zurücksetzen</button>{% endif %}</form></div>
+<div class="scroll"><table class="cases">
+<thead><tr><th><a href="?route={{ active }}&sort=name">Lieferant ↓</a></th><th>Status und nächster Schritt</th><th>Betrag</th><th><a href="?route={{ active }}&sort=date">Fällig ↓</a></th><th>Zuständig</th></tr></thead>
+<tbody>{% for c in page %}
+<tr>
+<td data-label="Lieferant"><a href="{% url 'case' c.pk %}?back={{ request.get_full_path|urlencode:'' }}"><strong>{{ c.supplier }}</strong><small>{{ c.number }} · {{ c.order }}</small></a></td>
+<td data-label="Status"><span class="tag {{ c.route }}">{{ c.title }}</span><small>{% if c.closed %}Journal abgeglichen{% elif c.details.review %}Gegengeprüft · Journal offen{% else %}{{ c.reason }}{% endif %}</small></td>
+<td data-label="Betrag" class="money">{{ c.details.invoice.amount|floatformat:"2g" }} €</td>
+<td data-label="Fällig">{{ c.due|date:"d.m.Y" }}</td><td data-label="Zuständig">{{ c.owner|default:"Offen"|truncatechars:24 }}{% if c.details.reminder %}<small>Wiedervorlage {{ c.details.reminder }}</small>{% endif %}</td>
+</tr>
+{% empty %}<tr><td colspan="5"><p>Keine passenden Akten. <a href="/">Statusfilter entfernen</a>{% if q %} oder Suche zurücksetzen{% endif %}.</p></td></tr>{% endfor %}</tbody>
+</table></div>
+<div class="row tools"><small>{{ page.paginator.count }} Vorgänge · Seite {{ page.number }} von {{ page.paginator.num_pages }}</small>
+{% if page.has_previous %}<a href="?route={{ active }}&sort={{ sort }}&page={{ page.previous_page_number }}">Zurück</a>{% endif %}
+{% if page.has_next %}<a href="?route={{ active }}&sort={{ sort }}&page={{ page.next_page_number }}">Weiter</a>{% endif %}</div>
+</div>
+{% endblock %}

@@ -1,6 +1,6 @@
 from dataclasses import replace
 from unittest import TestCase
-from policy import Account, Bank, Check, Facts, ITP, Route, evaluate
+from oic.policy import Account, Bank, Check, Facts, ITP, Route, evaluate
 
 BASE = Facts(supplier=Check.PASS, business=Check.PASS, consistency=Check.PASS,
              unique=Check.PASS, direct=Check.PASS, channel=Check.PASS,

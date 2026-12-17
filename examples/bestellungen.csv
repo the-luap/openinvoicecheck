@@ -1,0 +1,5 @@
+order;supplier;amount;received;status;account;proof;contact;itp;revision
+8050;Küstenform GmbH;8425.00;yes;first;;;EK-50;no;1
+8051;Nordwerk Papier KG;3280.00;yes;first;;;EK-51;no;1
+8052;Elbwinkel Technik GmbH;1790.00;yes;paid;DE89370400440532013000;Journal-22;EK-52;no;1
+8053;Musterwerk GmbH;246.00;yes;first;;;EK-53;no;1

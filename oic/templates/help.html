@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% block title %}Hilfe{% endblock %}{% block main %}
+<div class="heading"><h1>Hilfe und Anleitungen</h1><p>Lokale Dokumentation · Die Planungsdokumente beschreiben auch künftige Funktionen.</p></div>
+<section class="card doc">
+<nav class="row" aria-label="Dokumentation"><a href="/hilfe/?doc=connections">Anschlüsse</a><a href="/hilfe/">Externe Aufgaben</a><a href="/hilfe/?doc=ops">Betrieb und Anleitung</a><a href="/hilfe/?doc=plan">Implementierungsplan</a><a href="/hilfe/?doc=ux">Bedienkonzept</a></nav>
+<form method="get" class="search" action="/hilfe/"><input type="search" name="q" value="{{ q }}" aria-label="Aufgaben durchsuchen" placeholder="Rückruf, ERP oder F04"><button>Suchen</button></form>
+<div class="scroll" tabindex="0" role="region" aria-label="Dokumentinhalt">{{ content|safe }}</div></section>
+{% endblock %}

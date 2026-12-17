@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Rolle wählen{% endblock %}
+{% block main %}
+<section class="welcome">
+<div><span class="overline">OpenInvoCheck / Demo</span>
+<h1>Rechnungen prüfen</h1>
+<p>Was stimmt mit der Bestellung überein? Welcher Nachweis fehlt? Öffnen Sie eine Testakte und folgen Sie den Prüfschritten.</p>
+<div class="example"><strong>Beispiel · RE-1042</strong><p>Beginnen Sie als Buchhaltung mit dem Rückruf. Wechseln Sie danach zur Zweitprüfung.</p></div></div>
+<form method="post" class="card choices">{% csrf_token %}
+<h2>Demo-Rolle wählen</h2>
+<p>Jeder Zugang ist frei wählbar. Keine echten Belege verwenden.</p>
+{% for role in options %}<button name="role" value="{{ role }}"><span>{{ role }}</span><span aria-hidden="true">→</span></button>{% endfor %}
+</form></section>
+{% endblock %}

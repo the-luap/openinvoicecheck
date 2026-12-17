@@ -1,0 +1,10 @@
+FROM eclipse-temurin:25-jre AS jre
+FROM oic-local:dev
+USER root
+COPY --from=jre /opt/java/openjdk /opt/java/openjdk
+ADD --checksum=sha256:799e64befca97d4080e03608c80b85dd5a5ecc5f4ae4f35d1116ec2855b9a7c9 https://github.com/itplr-kosit/validator/releases/download/v1.6.3/validator-1.6.3-standalone.jar /opt/kosit/validator.jar
+ADD --checksum=sha256:2530cd107c414511c5d0462ec10f886910395abfca820db82e83d70bf01221a8 https://github.com/itplr-kosit/validator-configuration-xrechnung/releases/download/v2026-08-31/xrechnung-3.0.2-validator-configuration-2026-08-31.zip /opt/config.zip
+RUN python -m zipfile -e /opt/config.zip /opt/kosit && chmod -R a+rX /opt/kosit
+ADD --chmod=0444 --checksum=sha256:731ec37f62048202ca28b0d05c4e66ec96363acd547ae0c39fec1d979a83bb70 https://github.com/ZUGFeRD/mustangproject/releases/download/core-2.27.0/Mustang-CLI-2.27.0.jar /opt/mustang.jar
+USER 10001:10001
+CMD ["python","-I","oic/sandbox.py"]

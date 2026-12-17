@@ -1,0 +1,1444 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "OpenInvoCheck · Beobachtungsmodus",
+    "version": "0.3.0"
+  },
+  "paths": {
+    "/v1/imports": {
+      "post": {
+        "summary": "Datei einreichen",
+        "parameters": [
+          {
+            "name": "X-CSRFToken",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Lokale Beobachtung, keine Zahlungsfreigabe",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "case_id": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "format": "uuid"
+                    },
+                    "status": {
+                      "type": "string"
+                    },
+                    "import_id": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  },
+                  "required": [
+                    "case_id",
+                    "status",
+                    "import_id"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Zugriff oder CSRF-Prüfung fehlgeschlagen"
+          },
+          "404": {
+            "description": "Eintrag fehlt"
+          },
+          "200": {
+            "description": "Wiederholung des Eingangs",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "case_id": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "format": "uuid"
+                    },
+                    "status": {
+                      "type": "string"
+                    },
+                    "import_id": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  },
+                  "required": [
+                    "case_id",
+                    "status",
+                    "import_id"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Eingabe nicht zulässig"
+          },
+          "409": {
+            "description": "Version oder Wiederholungsschlüssel prüfen"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                },
+                "required": [
+                  "file"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/imports/{id}": {
+      "get": {
+        "summary": "Importstatus abrufen",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Lokale Beobachtung, keine Zahlungsfreigabe",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "case_id": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "format": "uuid"
+                    },
+                    "status": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "case_id",
+                    "status",
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Zugriff oder CSRF-Prüfung fehlgeschlagen"
+          },
+          "404": {
+            "description": "Eintrag fehlt"
+          }
+        }
+      }
+    },
+    "/v1/cases/{id}": {
+      "get": {
+        "summary": "Akte und aktuelle Version abrufen",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Lokale Beobachtung, keine Zahlungsfreigabe",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "case_id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "version": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "draft": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "route": {
+                      "enum": [
+                        "SPERRE",
+                        "KLAERUNG",
+                        "VIER_AUGEN",
+                        "REGELPROZESS"
+                      ]
+                    },
+                    "reasons": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "closed": {
+                      "type": "boolean"
+                    },
+                    "invoice": {
+                      "type": "object"
+                    },
+                    "payment": {
+                      "type": "object"
+                    },
+                    "expected": {
+                      "type": [
+                        "object",
+                        "null"
+                      ]
+                    },
+                    "reviewed": {
+                      "type": "boolean"
+                    },
+                    "erp_current": {
+                      "type": "boolean",
+                      "description": "Letzter Abruf erfolgreich und höchstens zehn Minuten alt oder kein automatischer Abruf konfiguriert."
+                    },
+                    "payment_authorized": {
+                      "const": false
+                    }
+                  },
+                  "required": [
+                    "case_id",
+                    "version",
+                    "draft",
+                    "route",
+                    "reasons",
+                    "closed",
+                    "invoice",
+                    "payment",
+                    "expected",
+                    "reviewed",
+                    "erp_current",
+                    "payment_authorized"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Zugriff oder CSRF-Prüfung fehlgeschlagen"
+          },
+          "404": {
+            "description": "Eintrag fehlt"
+          }
+        }
+      }
+    },
+    "/v1/cases/{id}/callbacks": {
+      "post": {
+        "summary": "Rückruf erfassen",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-CSRFToken",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Lokale Beobachtung, keine Zahlungsfreigabe",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "case_id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "version": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "draft": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "route": {
+                      "enum": [
+                        "SPERRE",
+                        "KLAERUNG",
+                        "VIER_AUGEN",
+                        "REGELPROZESS"
+                      ]
+                    },
+                    "reasons": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "closed": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "case_id",
+                    "version",
+                    "draft",
+                    "route",
+                    "reasons",
+                    "closed"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Zugriff oder CSRF-Prüfung fehlgeschlagen"
+          },
+          "404": {
+            "description": "Eintrag fehlt"
+          },
+          "400": {
+            "description": "Eingabe nicht zulässig"
+          },
+          "409": {
+            "description": "Version oder Wiederholungsschlüssel prüfen"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "version": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "amount": {
+                    "type": "string",
+                    "description": "Fälliger Betrag in EUR"
+                  },
+                  "iban": {
+                    "type": "string",
+                    "description": "Vollständige IBAN"
+                  },
+                  "number": {
+                    "type": "string",
+                    "description": "Rechnungsnummer"
+                  },
+                  "payee": {
+                    "type": "string",
+                    "description": "Kontoinhaber"
+                  },
+                  "position": {
+                    "type": "string",
+                    "description": "Funktion der Auskunftsperson"
+                  },
+                  "source": {
+                    "type": "string",
+                    "description": "Quellenreferenz"
+                  }
+                },
+                "required": [
+                  "version",
+                  "amount",
+                  "iban",
+                  "number",
+                  "payee",
+                  "position",
+                  "source"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{id}/reviews": {
+      "post": {
+        "summary": "Zweitprüfung durchführen",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-CSRFToken",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Lokale Beobachtung, keine Zahlungsfreigabe",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "case_id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "version": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "draft": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "route": {
+                      "enum": [
+                        "SPERRE",
+                        "KLAERUNG",
+                        "VIER_AUGEN",
+                        "REGELPROZESS"
+                      ]
+                    },
+                    "reasons": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "closed": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "case_id",
+                    "version",
+                    "draft",
+                    "route",
+                    "reasons",
+                    "closed"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Zugriff oder CSRF-Prüfung fehlgeschlagen"
+          },
+          "404": {
+            "description": "Eintrag fehlt"
+          },
+          "400": {
+            "description": "Eingabe nicht zulässig"
+          },
+          "409": {
+            "description": "Version oder Wiederholungsschlüssel prüfen"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "version": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "amount": {
+                    "type": "string",
+                    "description": "Fälliger Betrag in EUR"
+                  },
+                  "iban": {
+                    "type": "string",
+                    "description": "Vollständige IBAN"
+                  },
+                  "payee": {
+                    "type": "string",
+                    "description": "Kontoinhaber"
+                  },
+                  "payment_id": {
+                    "type": "string",
+                    "description": "Zahlungs-ID"
+                  },
+                  "reference": {
+                    "type": "string",
+                    "description": "Verwendungszweck"
+                  },
+                  "result": {
+                    "type": "string",
+                    "description": "Ergebnis",
+                    "enum": [
+                      "same",
+                      "different"
+                    ]
+                  },
+                  "source": {
+                    "type": "string",
+                    "description": "Quellenreferenz"
+                  }
+                },
+                "required": [
+                  "version",
+                  "amount",
+                  "iban",
+                  "payee",
+                  "payment_id",
+                  "reference",
+                  "result",
+                  "source"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{id}/check-payment": {
+      "post": {
+        "summary": "Entwurf ändern",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-CSRFToken",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Lokale Beobachtung, keine Zahlungsfreigabe",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "case_id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "version": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "draft": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "route": {
+                      "enum": [
+                        "SPERRE",
+                        "KLAERUNG",
+                        "VIER_AUGEN",
+                        "REGELPROZESS"
+                      ]
+                    },
+                    "reasons": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "closed": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "case_id",
+                    "version",
+                    "draft",
+                    "route",
+                    "reasons",
+                    "closed"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Zugriff oder CSRF-Prüfung fehlgeschlagen"
+          },
+          "404": {
+            "description": "Eintrag fehlt"
+          },
+          "400": {
+            "description": "Eingabe nicht zulässig"
+          },
+          "409": {
+            "description": "Version oder Wiederholungsschlüssel prüfen"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "version": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "amount": {
+                    "type": "string",
+                    "description": "Fälliger Betrag in EUR"
+                  },
+                  "currency": {
+                    "type": "string",
+                    "description": "Währung"
+                  },
+                  "due": {
+                    "type": "string",
+                    "description": "Fälligkeit"
+                  },
+                  "iban": {
+                    "type": "string",
+                    "description": "Vollständige IBAN"
+                  },
+                  "payee": {
+                    "type": "string",
+                    "description": "Kontoinhaber"
+                  },
+                  "payment_id": {
+                    "type": "string",
+                    "description": "Zahlungs-ID"
+                  },
+                  "reference": {
+                    "type": "string",
+                    "description": "Verwendungszweck"
+                  }
+                },
+                "required": [
+                  "version",
+                  "amount",
+                  "currency",
+                  "due",
+                  "iban",
+                  "payee",
+                  "payment_id",
+                  "reference"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{id}/reconcile": {
+      "post": {
+        "summary": "Journal abgleichen",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-CSRFToken",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Lokale Beobachtung, keine Zahlungsfreigabe",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "case_id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "version": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "draft": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "route": {
+                      "enum": [
+                        "SPERRE",
+                        "KLAERUNG",
+                        "VIER_AUGEN",
+                        "REGELPROZESS"
+                      ]
+                    },
+                    "reasons": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "closed": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "case_id",
+                    "version",
+                    "draft",
+                    "route",
+                    "reasons",
+                    "closed"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Zugriff oder CSRF-Prüfung fehlgeschlagen"
+          },
+          "404": {
+            "description": "Eintrag fehlt"
+          },
+          "400": {
+            "description": "Eingabe nicht zulässig"
+          },
+          "409": {
+            "description": "Version oder Wiederholungsschlüssel prüfen"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "version": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "amount": {
+                    "type": "string",
+                    "description": "Fälliger Betrag in EUR"
+                  },
+                  "currency": {
+                    "type": "string",
+                    "description": "Währung"
+                  },
+                  "iban": {
+                    "type": "string",
+                    "description": "Vollständige IBAN"
+                  },
+                  "payee": {
+                    "type": "string",
+                    "description": "Kontoinhaber"
+                  },
+                  "payment_id": {
+                    "type": "string",
+                    "description": "Zahlungs-ID"
+                  },
+                  "reference": {
+                    "type": "string",
+                    "description": "Verwendungszweck"
+                  },
+                  "source": {
+                    "type": "string",
+                    "description": "Quellenreferenz"
+                  },
+                  "status": {
+                    "type": "string",
+                    "description": "Journalstatus",
+                    "enum": [
+                      "pending",
+                      "rejected",
+                      "booked",
+                      "cancelled"
+                    ]
+                  }
+                },
+                "required": [
+                  "version",
+                  "amount",
+                  "currency",
+                  "iban",
+                  "payee",
+                  "payment_id",
+                  "reference",
+                  "source",
+                  "status"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{id}/bank-observations": {
+      "post": {
+        "summary": "Bankantwort erfassen",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-CSRFToken",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Lokale Beobachtung, keine Zahlungsfreigabe",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "case_id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "version": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "draft": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "route": {
+                      "enum": [
+                        "SPERRE",
+                        "KLAERUNG",
+                        "VIER_AUGEN",
+                        "REGELPROZESS"
+                      ]
+                    },
+                    "reasons": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "closed": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "case_id",
+                    "version",
+                    "draft",
+                    "route",
+                    "reasons",
+                    "closed"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Zugriff oder CSRF-Prüfung fehlgeschlagen"
+          },
+          "404": {
+            "description": "Eintrag fehlt"
+          },
+          "400": {
+            "description": "Eingabe nicht zulässig"
+          },
+          "409": {
+            "description": "Version oder Wiederholungsschlüssel prüfen"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "version": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "iban": {
+                    "type": "string",
+                    "description": "Vollständige IBAN"
+                  },
+                  "payee": {
+                    "type": "string",
+                    "description": "Kontoinhaber"
+                  },
+                  "result": {
+                    "type": "string",
+                    "description": "Ergebnis",
+                    "enum": [
+                      "pending",
+                      "match",
+                      "close",
+                      "no_match",
+                      "unavailable"
+                    ]
+                  },
+                  "source": {
+                    "type": "string",
+                    "description": "Quellenreferenz"
+                  }
+                },
+                "required": [
+                  "version",
+                  "iban",
+                  "payee",
+                  "result",
+                  "source"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{id}/sight": {
+      "post": {
+        "summary": "Beleg abgleichen",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-CSRFToken",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Lokale Beobachtung, keine Zahlungsfreigabe",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "case_id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "version": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "draft": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "route": {
+                      "enum": [
+                        "SPERRE",
+                        "KLAERUNG",
+                        "VIER_AUGEN",
+                        "REGELPROZESS"
+                      ]
+                    },
+                    "reasons": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "closed": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "case_id",
+                    "version",
+                    "draft",
+                    "route",
+                    "reasons",
+                    "closed"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Zugriff oder CSRF-Prüfung fehlgeschlagen"
+          },
+          "404": {
+            "description": "Eintrag fehlt"
+          },
+          "400": {
+            "description": "Eingabe nicht zulässig"
+          },
+          "409": {
+            "description": "Version oder Wiederholungsschlüssel prüfen"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "version": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "amount": {
+                    "type": "string",
+                    "description": "Fälliger Betrag in EUR"
+                  },
+                  "iban": {
+                    "type": "string",
+                    "description": "Vollständige IBAN"
+                  },
+                  "payee": {
+                    "type": "string",
+                    "description": "Kontoinhaber"
+                  },
+                  "result": {
+                    "type": "string",
+                    "description": "Ergebnis",
+                    "enum": [
+                      "same",
+                      "different"
+                    ]
+                  },
+                  "source": {
+                    "type": "string",
+                    "description": "Quellenreferenz"
+                  }
+                },
+                "required": [
+                  "version",
+                  "amount",
+                  "iban",
+                  "payee",
+                  "result",
+                  "source"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{id}/channel": {
+      "post": {
+        "summary": "Versandweg prüfen",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-CSRFToken",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Lokale Beobachtung, keine Zahlungsfreigabe",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "case_id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "version": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "draft": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "route": {
+                      "enum": [
+                        "SPERRE",
+                        "KLAERUNG",
+                        "VIER_AUGEN",
+                        "REGELPROZESS"
+                      ]
+                    },
+                    "reasons": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "closed": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "case_id",
+                    "version",
+                    "draft",
+                    "route",
+                    "reasons",
+                    "closed"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Zugriff oder CSRF-Prüfung fehlgeschlagen"
+          },
+          "404": {
+            "description": "Eintrag fehlt"
+          },
+          "400": {
+            "description": "Eingabe nicht zulässig"
+          },
+          "409": {
+            "description": "Version oder Wiederholungsschlüssel prüfen"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "version": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "result": {
+                    "type": "string",
+                    "description": "Ergebnis",
+                    "enum": [
+                      "same",
+                      "different"
+                    ]
+                  },
+                  "source": {
+                    "type": "string",
+                    "description": "Quellenreferenz"
+                  }
+                },
+                "required": [
+                  "version",
+                  "result",
+                  "source"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{id}/reserve": {
+      "post": {
+        "summary": "Testreservierung · keine Zahlungsfreigabe",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-CSRFToken",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Lokale Beobachtung, keine Zahlungsfreigabe",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "reservation": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "version": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "mode": {
+                      "const": "observation"
+                    },
+                    "payment_authorized": {
+                      "const": false
+                    }
+                  },
+                  "required": [
+                    "reservation",
+                    "version",
+                    "mode",
+                    "payment_authorized"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Zugriff oder CSRF-Prüfung fehlgeschlagen"
+          },
+          "404": {
+            "description": "Eintrag fehlt"
+          },
+          "400": {
+            "description": "Eingabe nicht zulässig"
+          },
+          "409": {
+            "description": "Version oder Wiederholungsschlüssel prüfen"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "version": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "amount": {
+                    "type": "string",
+                    "description": "Fälliger Betrag in EUR"
+                  },
+                  "currency": {
+                    "type": "string",
+                    "description": "Währung"
+                  },
+                  "due": {
+                    "type": "string",
+                    "description": "Fälligkeit"
+                  },
+                  "iban": {
+                    "type": "string",
+                    "description": "Vollständige IBAN"
+                  },
+                  "payee": {
+                    "type": "string",
+                    "description": "Kontoinhaber"
+                  },
+                  "payment_id": {
+                    "type": "string",
+                    "description": "Zahlungs-ID"
+                  },
+                  "reference": {
+                    "type": "string",
+                    "description": "Verwendungszweck"
+                  }
+                },
+                "required": [
+                  "version",
+                  "amount",
+                  "currency",
+                  "due",
+                  "iban",
+                  "payee",
+                  "payment_id",
+                  "reference"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "session": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "sessionid"
+      }
+    }
+  },
+  "security": [
+    {
+      "session": []
+    }
+  ]
+}

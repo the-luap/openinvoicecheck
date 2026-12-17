@@ -1,0 +1,84 @@
+#!/usr/bin/env bash
+# No destructive in-place restore. The rehearsal only creates disposable containers.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+umask 077
+profile=${OIC_MODE:-demo}
+config=(-f compose.yaml)
+case "$profile" in
+  demo) ;;
+  pilot) config+=(-f compose.pilot.yaml) ;;
+  *) echo "OIC_MODE muss demo oder pilot sein." >&2; exit 2 ;;
+esac
+project="oic-$profile"
+compose() {
+  docker compose -p "$project" --env-file "private/$profile.env" "${config[@]}" "$@"
+}
+case "${1:-}" in
+  prepare)
+    test "$profile" = pilot
+    mkdir -p private/pilot
+    if [ ! -e private/pilot.env ]; then
+      printf 'OIC_DB_PASSWORD=%s\nOIC_PORT=8846\nOIC_BUYER=\nOIC_HOST=\nOIDC_ISSUER=\nOIDC_ID=\n' "$(openssl rand -hex 32)" > private/pilot.env
+    fi
+    if [ ! -e private/pilot/key ]; then
+      openssl rand -base64 32 | tr '+/' '-_' > private/pilot/key
+    fi
+    if [ ! -e private/pilot/connections.json ]; then echo '{}' > private/pilot/connections.json; fi
+    for secret in web audit; do
+      if [ ! -e private/pilot/$secret ]; then openssl rand -hex 32 > "private/pilot/$secret"; fi
+    done
+    echo "private/pilot.env ergänzen und Client-Geheimnis in private/pilot/oidc hinterlegen. B01–B06 prüfen."
+    ;;
+  check)
+    compose config --quiet
+    docker info >/dev/null
+    if [ "$profile" = pilot ]; then
+      for secret in web audit key oidc connections.json; do test -s "private/pilot/$secret" || { echo "B03/B05 · $secret fehlt"; exit 1; }; done
+      compose run --rm --no-deps web python manage.py check --deploy --fail-level ERROR
+    fi
+    echo "Konfiguration lesbar. Externe Erreichbarkeit und Rechte getrennt prüfen."
+    ;;
+  up)
+    ./ops/oic check
+    compose up -d --wait --wait-timeout 120
+    ;;
+  status) compose ps ;;
+  stop) compose stop ;;
+  audit) compose exec -T web python manage.py audit_oic ;;
+  backup)
+    : "${OIC_PASSPHRASE_FILE:?Getrennt verwahrte Passwortdatei angeben}"
+    test -s "$OIC_PASSPHRASE_FILE"
+    mkdir -p backups
+    base="backups/$project-$(date -u +%Y%m%dT%H%M%SZ)"
+    gpgdir=$(mktemp -d)
+    trap 'rm -r "$gpgdir"' EXIT
+    compose exec -T web python manage.py audit_oic > "$base.json"
+    compose exec -T db pg_dump -Fc -U oic oic | gpg --homedir "$gpgdir" --batch --pinentry-mode loopback --passphrase-file "$OIC_PASSPHRASE_FILE" --symmetric --cipher-algo AES256 -o "$base.dump.gpg"
+    echo "$base.dump.gpg"
+    ;;
+  rehearse)
+    : "${OIC_PASSPHRASE_FILE:?Passwortdatei angeben}"
+    test -f "$2"
+    gpgdir=$(mktemp -d)
+    tmpdb="oic-recovery-$(openssl rand -hex 8)"
+    trap 'docker stop "$tmpdb" >/dev/null 2>&1 || true; rm -r "$gpgdir"' EXIT
+    docker run --rm -d --name "$tmpdb" --network none --tmpfs /var/lib/postgresql/data:size=1g -e POSTGRES_HOST_AUTH_METHOD=trust -e POSTGRES_USER=oic -e POSTGRES_DB=oic postgres:17-alpine >/dev/null
+    for i in {1..40}; do
+      if docker exec "$tmpdb" pg_isready -h 127.0.0.1 -U oic >/dev/null; then break; fi
+      sleep 1
+    done
+    gpg --homedir "$gpgdir" --batch --pinentry-mode loopback --passphrase-file "$OIC_PASSPHRASE_FILE" --decrypt "$2" | docker exec -i "$tmpdb" pg_restore --no-owner --exit-on-error -U oic -d oic
+    checkpoint="${2%.dump.gpg}.json"
+    test -s "$checkpoint" || { echo "Signierter Prüfpunkt fehlt."; exit 1; }
+    keys=(--read-only --tmpfs /tmp -v "$(cd "$(dirname "$checkpoint")" && pwd)/$(basename "$checkpoint"):/run/checkpoint.json:ro")
+    if [ "$profile" = pilot ]; then
+      for spec in web:OIC_SECRET key:OIC_KEY audit:OIC_AUDIT oidc:OIDC_SECRET; do
+        keys+=(-v "$PWD/private/pilot/${spec%:*}:/run/${spec%:*}:ro" -e "${spec#*:}_FILE=/run/${spec%:*}")
+      done
+    fi
+    docker run --rm --network "container:$tmpdb" --env-file "private/$profile.env" -v "${project}_state:/app/data:ro" -e PGHOST=127.0.0.1 -e OIC_PROFILE="$profile" -e OIC_ISOLATED=1 "${keys[@]}" oic-local:dev python manage.py audit_oic --compare /run/checkpoint.json
+    echo "Rücksicherung und Integritätsprüfung erfolgreich"
+    ;;
+  *) echo "Benutzung: ops/oic prepare|check|up|status|stop|audit|backup|rehearse DATEI" >&2; exit 2 ;;
+esac

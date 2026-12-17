@@ -1,0 +1,113 @@
+"""Run against an ephemeral Django test database, with a locally installed axe-core."""
+
+import os
+from pathlib import Path
+
+from django.conf import settings
+from django.core.management import call_command
+from django.test import LiveServerTestCase
+from playwright.sync_api import sync_playwright
+
+
+class Browser(LiveServerTestCase):
+    def setUp(self):
+        call_command("setup_oic")
+        api = sync_playwright().start()
+        self.addCleanup(api.stop)
+        chrome = Path("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome")
+        browser = api.chromium.launch(
+            executable_path=str(chrome) if chrome.exists() else None
+        )
+        self.addCleanup(browser.close)
+        self.page = browser.new_page(locale="de-DE", base_url=self.live_server_url)
+        self.page.set_default_timeout(6000)
+        self.page.add_init_script(
+            path=os.getenv(
+                "OIC_AXE", settings.BASE / "data/qa/node_modules/axe-core/axe.min.js"
+            )
+        )
+        self.issues = []
+
+    def audit(self):
+        page = self.page
+        self.assertEqual(page.locator("main h1").first.is_visible(), True)
+        path = page.url.split(self.live_server_url)[1]
+        issues = page.evaluate(
+            """async () => (await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']}})).violations.map(v=>[v.id,v.nodes.slice(0,3).map(n=>n.target)])"""
+        )
+        if issues:
+            self.issues.append((path, issues))
+        if page.evaluate("document.documentElement.scrollWidth>window.innerWidth"):
+            self.issues.append((path, "overflow"))
+
+    def role(self, role):
+        p = self.page
+        if p.locator(".exit").count():
+            p.locator(".exit").click()
+        p.get_by_role("button", name=role).click()
+        self.audit()
+
+    def test_workflow_and_keyboard(self):
+        p = self.page
+        p.goto("/")
+        self.audit()
+        p.keyboard.press("Tab")
+        self.assertTrue(p.locator(".skip").evaluate("el=>el===document.activeElement"))
+        p.keyboard.press("Enter")
+        self.assertTrue(p.url.endswith("#main"))
+        self.role("Buchhaltung")
+        p.locator("a", has_text="RE-1042").click()
+        self.audit()
+        url = p.url.split("?")[0]
+        p.goto(url + "callback/")
+        self.audit()
+        for key, v in dict(
+            source="EK-51",
+            position="Buchhaltung",
+            iban="DE89370400440532013000",
+            amount="3280,00",
+            number="RE-1042",
+            payee="Nordwerk Papier KG",
+        ).items():
+            p.locator(f'input[name="{key}"]').fill(v)
+        p.get_by_role("button", name="Angaben vergleichen").click()
+        self.assertIn("Vier-Augen-Prüfung", p.locator("main").inner_text())
+        self.role("Zweitprüfung")
+        p.goto(url + "review/")
+        self.audit()
+        payment_id = "OIC-" + url.split("/")[-2]
+        for key, v in dict(
+            source="Test-Portal",
+            iban="DE89370400440532013000",
+            amount="3280,00",
+            reference="RE-1042",
+            payment_id=payment_id,
+            payee="Nordwerk Papier KG",
+        ).items():
+            p.locator(f'input[name="{key}"]').fill(v)
+        p.locator("select").select_option("same")
+        p.get_by_role("button", name="Gegenprüfung dokumentieren").click()
+        self.assertIn("Gegenprüfung dokumentiert", p.locator("main").inner_text())
+        self.audit()
+        self.assertEqual(self.issues, [])
+
+    def test_mobile(self):
+        p = self.page
+        p.set_viewport_size(dict(width=360, height=800))
+        p.goto("/")
+        self.audit()
+        self.role("Buchhaltung")
+        p.locator("a", has_text="RE-1042").click()
+        self.audit()
+        for path in (
+            "/eingang/",
+            "/hilfe/",
+            "/hilfe/?doc=connections",
+            "/lieferanten/",
+            "/pilot/",
+        ):
+            response = p.goto(path)
+            self.assertTrue(response.ok, path)
+            self.audit()
+        self.role("Betrieb")
+        self.assertEqual(self.issues, [])

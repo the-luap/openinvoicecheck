@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block title %}Rechnungsprüfung{% endblock %} · OpenInvoCheck</title>
+<link rel="stylesheet" href="/assets/style.css">
+<link rel="icon" href="/assets/favicon.svg">
+</head>
+<body>
+<a class="skip" href="#main">Zum Inhalt</a>
+<header><div class="shell head">
+<a class="logo" href="/"><img src="/assets/mark.svg" alt="OpenInvoCheck"></a>
+{% if user.is_authenticated %}
+<nav aria-label="Hauptnavigation">
+{% if finance %}<a {% if request.path == "/" or c %}aria-current="page"{% endif %} href="/">Prüfakten</a>
+{% if book or shop %}<a {% if request.path == "/eingang/" %}aria-current="page"{% endif %} href="/eingang/">Eingang</a>{% endif %}
+<a {% if request.path == "/lieferanten/" %}aria-current="page"{% endif %} href="/lieferanten/">Lieferanten</a>{% endif %}
+{% if ops %}<a href="/betrieb/" {% if request.path == "/betrieb/" %}aria-current="page"{% endif %}>Betrieb</a>{% endif %}
+<a href="/pilot/" {% if request.path == "/pilot/" %}aria-current="page"{% endif %}>Pilotbericht</a>
+<a href="/hilfe/" {% if request.path == "/hilfe/" %}aria-current="page"{% endif %}>Hilfe</a>
+</nav>
+<form method="post" action="/logout/">{% csrf_token %}<button class="exit">{{ roles|join:", " }} · {% if demo %}Wechseln{% else %}Abmelden{% endif %}</button></form>
+{% endif %}
+</div></header>
+<div class="env"><div class="shell row"><span>{{ buyer }}</span><span>{% if demo %}Demo · Nur Testdaten &nbsp; / &nbsp; {% endif %}Beobachtungsmodus · ERP bleibt bedienbar</span></div></div>
+<main id="main" class="shell">
+{% for message in messages %}<p role="status" class="notice">{{ message }}</p>{% endfor %}
+{% if error %}<p role="alert" class="notice error" tabindex="-1" autofocus>{{ error }}</p>{% endif %}
+{% block main %}{% endblock %}
+</main>
+<footer class="shell">OpenInvoCheck · Keine Zahlungsanweisung · {% if user.is_authenticated %}<a href="/hilfe/">Lokale Dokumentation</a>{% else %}Interne Rechnungsprüfung{% endif %}</footer>
+</body></html>

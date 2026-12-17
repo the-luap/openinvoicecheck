@@ -4,7 +4,7 @@ from dataclasses import replace
 from itertools import product
 import unittest
 
-from policy import Account, Bank, Check, Facts, ITP, Route, evaluate
+from oic.policy import Account, Bank, Check, Facts, ITP, Route, evaluate
 
 
 class Matrix(unittest.TestCase):

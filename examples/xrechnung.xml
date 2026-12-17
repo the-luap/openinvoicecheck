@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Invoice xmlns="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2" xmlns:c="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2" xmlns:a="urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2">
+  <c:CustomizationID>urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0</c:CustomizationID>
+  <c:ProfileID>urn:fdc:peppol.eu:2017:poacc:billing:01:1.0</c:ProfileID>
+  <c:ID>TEST-8053-X</c:ID>
+  <c:IssueDate>2026-12-17</c:IssueDate>
+  <c:DueDate>2027-01-20</c:DueDate>
+  <c:InvoiceTypeCode>380</c:InvoiceTypeCode>
+  <c:DocumentCurrencyCode>EUR</c:DocumentCurrencyCode>
+  <c:BuyerReference>EK-53</c:BuyerReference>
+  <a:OrderReference><c:ID>8053</c:ID></a:OrderReference>
+  <a:AccountingSupplierParty><a:Party>
+    <c:EndpointID schemeID="EM">verkauf@example.invalid</c:EndpointID>
+    <a:PostalAddress><c:StreetName>Teststraße 1</c:StreetName><c:CityName>Berlin</c:CityName><c:PostalZone>10115</c:PostalZone><a:Country><c:IdentificationCode>DE</c:IdentificationCode></a:Country></a:PostalAddress>
+    <a:PartyTaxScheme><c:CompanyID>DE123456789</c:CompanyID><a:TaxScheme><c:ID>VAT</c:ID></a:TaxScheme></a:PartyTaxScheme>
+    <a:PartyLegalEntity><c:RegistrationName>Musterwerk GmbH</c:RegistrationName></a:PartyLegalEntity>
+    <a:Contact><c:Name>Testvertrieb</c:Name><c:Telephone>+49 30 23125000</c:Telephone><c:ElectronicMail>verkauf@example.invalid</c:ElectronicMail></a:Contact>
+  </a:Party></a:AccountingSupplierParty>
+  <a:AccountingCustomerParty><a:Party>
+    <c:EndpointID schemeID="EM">einkauf@example.invalid</c:EndpointID>
+    <a:PostalAddress><c:StreetName>Teststraße 2</c:StreetName><c:CityName>Berlin</c:CityName><c:PostalZone>10115</c:PostalZone><a:Country><c:IdentificationCode>DE</c:IdentificationCode></a:Country></a:PostalAddress>
+    <a:PartyLegalEntity><c:RegistrationName>Beispiel Einkauf GmbH</c:RegistrationName></a:PartyLegalEntity>
+  </a:Party></a:AccountingCustomerParty>
+  <a:Delivery><c:ActualDeliveryDate>2026-12-15</c:ActualDeliveryDate></a:Delivery>
+  <a:PaymentMeans><c:PaymentMeansCode>58</c:PaymentMeansCode><c:PaymentID>TEST-8053-X</c:PaymentID><a:PayeeFinancialAccount><c:ID>DE89370400440532013000</c:ID><c:Name>Musterwerk GmbH</c:Name></a:PayeeFinancialAccount></a:PaymentMeans>
+  <a:TaxTotal><c:TaxAmount currencyID="EUR">39.28</c:TaxAmount>
+    <a:TaxSubtotal><c:TaxableAmount currencyID="EUR">206.72</c:TaxableAmount><c:TaxAmount currencyID="EUR">39.28</c:TaxAmount>
+      <a:TaxCategory><c:ID>S</c:ID><c:Percent>19</c:Percent><a:TaxScheme><c:ID>VAT</c:ID></a:TaxScheme></a:TaxCategory></a:TaxSubtotal>
+  </a:TaxTotal>
+  <a:LegalMonetaryTotal>
+    <c:LineExtensionAmount currencyID="EUR">206.72</c:LineExtensionAmount><c:TaxExclusiveAmount currencyID="EUR">206.72</c:TaxExclusiveAmount>
+    <c:TaxInclusiveAmount currencyID="EUR">246.00</c:TaxInclusiveAmount><c:PayableAmount currencyID="EUR">246.00</c:PayableAmount>
+  </a:LegalMonetaryTotal>
+  <a:InvoiceLine><c:ID>1</c:ID><c:InvoicedQuantity unitCode="C62">1</c:InvoicedQuantity>
+    <c:LineExtensionAmount currencyID="EUR">206.72</c:LineExtensionAmount>
+    <a:Item><c:Name>Testartikel</c:Name><a:ClassifiedTaxCategory><c:ID>S</c:ID><c:Percent>19</c:Percent><a:TaxScheme><c:ID>VAT</c:ID></a:TaxScheme></a:ClassifiedTaxCategory></a:Item>
+    <a:Price><c:PriceAmount currencyID="EUR">206.72</c:PriceAmount></a:Price>
+  </a:InvoiceLine>
+</Invoice>

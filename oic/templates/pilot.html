@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Pilotbericht{% endblock %}
+{% block main %}
+<div class="heading"><h1>Pilotbericht</h1><p>Letzte 28 Tage seit {{ since|date:"d.m.Y H:i" }} · {% if demo %}synthetische Beispiele{% else %}Beobachtungsbetrieb{% endif %}</p></div>
+{% if missed %}<div class="notice error" role="alert">Kritische Abweichung übersehen. Pilot anhalten und Fälle mit dem Fachteam untersuchen.</div>{% endif %}
+<section class="card"><h2>Neu eingegangene Rechnungen</h2>
+<div class="scroll" tabindex="0" role="region" aria-label="Kennzahlen nach Konto"><table>
+<thead><tr><th>Bei Eingang</th><th>Fälle</th><th>Rückrufe je 100 Fälle</th><th>Bank offen</th><th>Geändert</th><th>Bewertet</th><th>Bis Gegenprüfung (Min.)</th></tr></thead>
+<tbody>{% for g in groups %}<tr><th scope="row">{{ g.name }}</th><td>{{ g.n }}</td><td>{{ g.calls }}</td><td>{{ g.missing }}</td><td>{{ g.changed }}</td><td>{{ g.sampled }}</td><td>{{ g.minutes }}</td></tr>{% empty %}<tr><td colspan="7">Keine Eingänge in diesem Zeitraum.</td></tr>{% endfor %}</tbody></table></div>
+<p>Jede Rechnung zählt einmal je Spalte. Geändert umfasst neue Entwürfe und ERP-Revisionen. Die Zeit ist der Median vom Eingang bis zur ersten dokumentierten Gegenprüfung. Offene Fälle fehlen in diesem Zeitwert. Bewertet zählt nur den aktuellen Prüfstand.</p></section>
+<section class="card"><h2>Stichproben des Fachbereichs</h2>
+<dl>{% for label,n in results %}<div><dt>{{ label }}</dt><dd>{{ n }}</dd></div>{% endfor %}</dl>
+<p>Alle im Zeitraum erfassten Bewertungen, auch für ältere Rechnungen und frühere Prüfstände. Die Zweitprüfung vergleicht in der Akte das Ergebnis mit dem bisherigen Prozess. Jede kritische Abweichung muss separat geklärt werden. Stichproben erlauben keine Aussage zur Erkennungsquote.</p>
+{% if finance %}<a href="/">Prüfakten öffnen</a>{% endif %}</section>
+{% if findings %}<section class="card"><h2>Abweichungen nachverfolgen</h2>
+{% for f in findings %}<div class="row item"><div><strong>{{ f.description }}</strong><small>{{ f.created|date:"d.m.Y H:i" }} · Prüfstand {{ f.version }} · {{ f.ticket }}</small></div><a href="{% url 'case' f.case.pk %}">Zur Akte {{ f.case.number }} →</a></div>{% endfor %}
+{% if findings.has_other_pages %}<nav class="row" aria-label="Abweichungen">{% if findings.has_previous %}<a href="?page={{ findings.previous_page_number }}">Zurück</a>{% endif %}Seite {{ findings.number }} von {{ findings.paginator.num_pages }}{% if findings.has_next %}<a href="?page={{ findings.next_page_number }}">Weiter</a>{% endif %}</nav>{% endif %}
+</section>{% endif %}
+{% endblock %}

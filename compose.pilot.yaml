@@ -1,0 +1,51 @@
+# Use only with a separate project, private reverse proxy and dedicated keys.
+x-config: &config
+  OIC_PROFILE: pilot
+  OIC_CONNECTIONS_FILE: /run/secrets/connections
+  OIC_BUYER: ${OIC_BUYER:?Käufer fehlt}
+  OIC_HOST: ${OIC_HOST:?Interner Hostname fehlt}
+  OIDC_ISSUER: ${OIDC_ISSUER:?Issuer fehlt}
+  OIDC_ID: ${OIDC_ID:?Client-ID fehlt}
+  OIC_SECRET_FILE: /run/secrets/web
+  OIC_KEY_FILE: /run/secrets/key
+  OIC_AUDIT_FILE: /run/secrets/audit
+  OIDC_SECRET_FILE: /run/secrets/oidc
+x-secrets: &keys [web, key, audit, oidc, connections]
+services:
+  connectors:
+    image: oic-local:dev
+    command: python manage.py connectors
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    tmpfs: [/tmp]
+    depends_on:
+      init:
+        condition: service_completed_successfully
+    environment:
+      <<: *config
+      PGHOST: db
+      PGPASSWORD: ${OIC_DB_PASSWORD:?Datenbankpasswort fehlt}
+      OIC_ISOLATED: "1"
+    secrets: *keys
+  web:
+    environment: *config
+    secrets: *keys
+  worker:
+    environment: *config
+    secrets: *keys
+  init:
+    environment: *config
+    secrets: *keys
+secrets:
+  connections:
+    file: ./private/pilot/connections.json
+  web:
+    file: ./private/pilot/web
+  key:
+    file: ./private/pilot/key
+  audit:
+    file: ./private/pilot/audit
+  oidc:
+    file: ./private/pilot/oidc

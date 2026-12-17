@@ -1,0 +1,82 @@
+name: oic
+x-app: &app
+  image: oic-local:dev
+  build: .
+  environment: &env
+    OIC_PROFILE: demo
+    OIC_ISOLATED: "1"
+    OIC_SPOOL: /spool
+    OIC_INBOX: /inbox
+    PGHOST: db
+    PGPASSWORD: ${OIC_DB_PASSWORD:?Bitte ./start.sh verwenden}
+  volumes:
+    - state:/app/data
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  read_only: true
+  tmpfs: [/tmp]
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: oic
+      POSTGRES_USER: oic
+      POSTGRES_PASSWORD: ${OIC_DB_PASSWORD:?Bitte ./start.sh verwenden}
+    volumes: [database:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U oic -d oic"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+  init:
+    <<: *app
+    command: sh -ec "python manage.py migrate --noinput && python manage.py setup_oic"
+    depends_on:
+      db:
+        condition: service_healthy
+  web:
+    <<: *app
+    depends_on:
+      init:
+        condition: service_completed_successfully
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${OIC_PORT:-8845}:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health/')"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+  worker:
+    <<: *app
+    command: python manage.py worker
+    volumes:
+      - state:/app/data
+      - spool:/spool
+      - inbox:/inbox
+    depends_on:
+      init:
+        condition: service_completed_successfully
+      parser:
+        condition: service_started
+    restart: unless-stopped
+  parser:
+    image: oic-parser:dev
+    command: python -I oic/sandbox.py
+    network_mode: none
+    user: "10001:10001"
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    read_only: true
+    tmpfs: ["/tmp:size=64m"]
+    volumes: [spool:/spool]
+    mem_limit: 640m
+    cpus: 1
+    pids_limit: 24
+    restart: unless-stopped
+volumes:
+  state:
+  database:
+  spool:
+  inbox:

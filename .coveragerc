@@ -1,0 +1,11 @@
+[run]
+source = oic
+omit =
+    oic/migrations/*
+    oic/quality/*
+    oic/acceptance.py
+    oic/wsgi.py
+
+[report]
+fail_under = 95.01
+precision = 2

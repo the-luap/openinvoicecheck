@@ -1,0 +1,1 @@
+"""OpenInvoCheck (OIC) – lokale Rechnungsprüfung."""

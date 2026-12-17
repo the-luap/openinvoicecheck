@@ -1,0 +1,3 @@
+{% extends "base.html" %}{% block main %}
+<div class="columns"><section class="card"><h1>PDF erfassen</h1><p>{{ source.label }} · <a href="{% url 'original' source.pk %}">Original herunterladen</a></p>{% include "fields.html" %}</section><aside class="card doc">{{ helptext|safe }}</aside></div>
+{% endblock %}

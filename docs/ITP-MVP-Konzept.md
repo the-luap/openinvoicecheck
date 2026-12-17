@@ -272,10 +272,10 @@ Mehrere Betreiber dürfen dieselben signierten Metadaten ausliefern. Ein Betreib
 
 ### Stand des beiliegenden Referenzmodells
 
-`policy.py` ist eine eigenständige Python-Funktion für den Entscheidungsweg. `test_policy.py` prüft 31 Fälle. Die Funktion verarbeitet bereits festgestellte interne Befunde und entscheidet ausschließlich über die nächste Aufgabe. Sie enthält keine Benutzerverwaltung, Parser, Persistenz, Prüfung von Signaturketten oder Zahlungsanbindung.
+`oic/policy.py` ist eine eigenständige Python-Funktion für den Entscheidungsweg. `tests/test_policy.py` prüft 31 Fälle. Die Funktion verarbeitet bereits festgestellte interne Befunde und entscheidet ausschließlich über die nächste Aufgabe. Sie enthält keine Benutzerverwaltung, Parser, Persistenz, Prüfung von Signaturketten oder Zahlungsanbindung.
 
 ```bash
-python3 -B policy.py
+python3 -B -m oic.policy
 python3 -B -m unittest -v
 ```
 

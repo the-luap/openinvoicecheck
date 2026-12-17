@@ -1,37 +1,74 @@
-# Sichere Rechnungsprüfung mit ITP
+# OpenInvoCheck (OIC)
 
-**Stand 0.1 · 14. Dezember 2026** · Technisches Konzept und ausführbares Entscheidungsmodell für den dezentralen Rechnungseingang.
+**Rechnungsprüfung im Eigenbetrieb** · Entwicklungsstand 0.3 mit ausführbarer Webanwendung und lokaler Dokumentation.
 
 Die Prüfsoftware soll beim Käufer laufen. Auch wenn der Lieferant lediglich ein PDF oder XML per Mail schickt, kann der Käufer die Rechnung mit bestätigten Bestell-, Lieferanten- und Kontodaten vergleichen. Die vier Ausgänge der Referenzlogik sind Sperre, Klärung, Vier-Augen-Prüfung und Regelprozess. Keiner löst eine Zahlung aus.
 
 ## Einstieg
 
-Nach dem Entpacken oder Klonen **[index.html](index.html)** im Browser öffnen. Die Lesefassung mit allen vier Diagrammen und der [interaktive Stresstest](demo/rechnungen-pruefen.html) funktionieren lokal, ohne Webserver. Nur die externen Quellenlinks benötigen Internet.
+Mit Docker, Compose v2 und OpenSSL im Projektordner starten.
+
+```sh
+./start.sh
+```
+
+Die [lokale Demo](http://127.0.0.1:8845/) öffnen, „Buchhaltung“ wählen und mit **RE-1042** beginnen. Die [Betriebsanleitung](docs/Betrieb.md) führt durch Rückruf, Rollenwechsel, Bankabgleich, Dateieingang, Sicherung und Wiederherstellung. Zum Anhalten `./ops/oic stop` verwenden.
+
+**Nur Testdaten verwenden.** Die Demo hat frei wählbare Rollen. Alle Entscheidungen und Reservierungen bleiben im Beobachtungsmodus. Die Anwendung kann keine Zahlungen auslösen oder im ERP verhindern.
+
+Der [Implementierungsplan](docs/Implementierungsplan.md) beschreibt den Weg vom Referenzmodell zum Pilotbetrieb. Zum Plan gehören das [Bedienkonzept](docs/planung/Bedienkonzept.md), ein [klickbarer Entwurf der Prüfakte](docs/planung/pruefakte.html) mit drei Beispielen und die [Anleitungen für externe Prüfungen](docs/planung/Externe-Pruefungen.md).
+
+**[docs/index.html](docs/index.html)** im Browser öffnen. Die Lesefassung mit allen vier Diagrammen und der [interaktive Stresstest](demo/rechnungen-pruefen.html) funktionieren lokal, ohne Webserver. Nur die externen Quellenlinks benötigen Internet.
 
 | Inhalt | Wo zu finden |
 |---|---|
-| Prüfprozess, Rückruf, ITP, Datenmodell, API, Betrieb und Abnahme | [Technisches Konzept](ITP-MVP-Konzept.md) |
+| Prüfprozess, Rückruf, ITP, Datenmodell, API, Betrieb und Abnahme | [Technisches Konzept](docs/ITP-MVP-Konzept.md) |
 | Architektur und Abläufe als skalierbare Grafiken | [Versand](docs/diagramme/01.svg) · [Prüfungen](docs/diagramme/02.svg) · [Erste Rechnung](docs/diagramme/03.svg) · [Eigenbetrieb](docs/diagramme/04.svg) |
 | Acht Betrugs- und Vergleichsfälle mit zwei Arten von Referenzdaten | [Simulation](demo/rechnungen-pruefen.html) |
-| Python-Modell und 31 Tests | [policy.py](policy.py) · [test_policy.py](test_policy.py) |
+| Python-Modell und 31 Tests | [oic/policy.py](oic/policy.py) · [tests/test_policy.py](tests/test_policy.py) |
+| Technischer Review mit zehn Beispielfällen | [Anleitung](docs/review/README.md) · [PDF](docs/review/ITP-Technikreview.pdf) · [Beispiele](checks/review_cases.py) |
+| Logos, Favicons und Gestaltungshinweise | [Markenhandbuch](assets/brand/README.md) · [Vorschau](assets/brand/OpenInvoCheck-Vorschau.png) |
 | Weitere reproduzierbare Prüfungen | [6.000 Zustandskombinationen](checks/matrix.py) · [ITP-Beispiele](checks/itp_vectors.py) · [Demo-Test](checks/demo.cjs) |
 
-Für die Umsetzung gilt die [MVP-Spezifikation](ITP-MVP-Konzept.md). Für ITP gilt `_itp`. Ein QR-Code ist nicht Teil des Piloten.
+Für die Umsetzung gilt die [MVP-Spezifikation](docs/ITP-MVP-Konzept.md). Für ITP gilt `_itp`. Ein QR-Code ist nicht Teil des Piloten.
 
 ## Was heute läuft
 
 Das Python-Modell wertet bereits erhobene Befunde aus. Ein Banktreffer allein bestätigt kein neues Zahlungskonto. Fehlt für das erste Konto ein unabhängig bestätigter Vertrag oder ein vollständiger ITP-Nachweis inklusive Kontoattest, fordert die Regel einen Rückruf. Ein geändertes Konto erfordert im Pilot immer eine unabhängige Bestätigung. Auch nach erfolgreicher Prüfung bleibt beim Erstkonto die menschliche Vier-Augen-Prüfung erforderlich.
 
-Die Demo zeigt die Aussagekraft einzelner Kontrollen und nutzt fiktive Daten. Die Bankanbindung, Dokumentenverarbeitung, der vollständige ITP-Verifizierer, das Web-Frontend und eine technische Sperre im ERP sind weitere Entwicklungsschritte. Die Häkchen in der Roadmap bezeichnen den geplanten Umfang.
+Die Webanwendung verbindet Rollen und Prüfakten mit versionierten Entwürfen, verschlüsselten Nachweisen, einem isolierten Dateiparser, KoSIT-Validierung und lesenden CSV-Importen für Bestellungen und Zahlungsjournal. Die [lokale API](docs/openapi.json) verwendet Sitzungsanmeldung, CSRF-Schutz und Wiederholungsschlüssel. Die [statische Simulation](demo/rechnungen-pruefen.html) bleibt als unabhängiges Lehrbeispiel erhalten.
+
+Der [Anschlussleitfaden](docs/Anschluesse.md) beschreibt den optionalen IMAP-Eingang, Bestellabruf per HTTPS, BAV-v4-Abfragen und das begrenzte ITP-Austauschprofil. Mustang prüft PDF/A-3 und EN 16931. Der Pilotbericht zeigt Stichproben und Kennzahlen für 28 Tage. Die Demo nutzt keine Livezugänge.
+
+Ausstehend bleiben die Abnahme mit konkreten Anbietern, eine vollständige eigenständige ITP-Verifikation einschließlich Kontoattesten, die versionsgenaue ZUGFeRD-Abnahme und der Praxistest. Eine verbindliche ERP-Sperre wird laut Plan erst nach dem Beobachtungspilot entschieden.
+
+### Entwicklung und Tests
+
+Für die Anwendung ist Python 3.13 vorgesehen. Die folgenden Tests nutzen lokal SQLite. Der Test für parallele Reservierungen läuft nur auf PostgreSQL, beispielsweise im Compose-Projekt.
+
+```sh
+uv venv --python 3.13
+uv pip install -r requirements-qa.txt
+.venv/bin/coverage run manage.py test oic.acceptance oic.quality tests --noinput
+.venv/bin/coverage report
+docker exec oic-demo-web-1 python manage.py test oic.acceptance oic.quality --noinput
+npm install --prefix data/qa --ignore-scripts axe-core@4.14.1
+.venv/bin/python -m playwright install chromium
+.venv/bin/python manage.py test checks.browser --noinput
+./checks/validators.sh
+```
+
+Die CI verlangt mindestens 95,01 % Zeilenabdeckung im Anwendungscode. Die Browserläufe verwenden eine eigene Testdatenbank und prüfen den Rollenwechsel, Tastaturbedienung, mobile Breite und automatisierbare WCAG-Regeln. Die Validatorprüfung benötigt das lokal gebaute Parser-Image und lädt zwei per SHA-256 fixierte Referenzdateien. Ein manueller Test mit assistiven Technologien bleibt erforderlich.
 
 ### Referenzmodell starten
 
-Im Projektordner mit Python ab Version 3.10 ausführen. Für diese drei Befehle genügt die Standardbibliothek.
+Im Projektordner mit Python ab Version 3.10 ausführen. Für diese Befehle genügt die Standardbibliothek.
 
 ```bash
-python3 -B policy.py
-python3 -B -m unittest -v
+python3 -B -m oic.policy
+python3 -B -m unittest discover -s tests -v
 python3 -B -m checks.matrix
+python3 -B -m checks.review_cases
 ```
 
 Die Matrix variiert Versandweg, Kontostatus, Bankbefund, ITP-Status und vier Wahrheitswerte. Die 6.000 Kombinationen prüfen die Regeln für diese Auswahl. Sie lassen keine Rückschlüsse auf reale Betrugsquoten zu.
