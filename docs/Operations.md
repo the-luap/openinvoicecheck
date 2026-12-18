@@ -8,7 +8,7 @@ Install Docker with Compose v2, OpenSSL and a POSIX shell. Run `./start.sh` in t
 
 ## Walk through the demo
 
-1. As **Accounts Payable**, open RE-1042. The simulated bank match leaves the first account unresolved. Expand the explanation and callback exercise.
+1. As **Accounts Payable**, open RE-1042. The simulated bank match leaves the first account unresolved. Expand **Review instructions** and **Callback exercise**.
 2. Choose **Record callback**. Enter `DE89370400440532013000`, North Mill Paper KG, 3280.00 EUR, RE-1042, contact role Accounts Payable and reference EK-51. On an upgraded demo, use the original supplier shown in the exercise. Existing installations retain their original buyer and suppliers, so new sample imports may flag differing identities. These values are for simulation only. In an independent review use the answers given by the contact.
 3. Switch to **Reviewer**. Compare the bank display, full account and current draft independently. Enter the payment ID displayed in the case, RE-1042 as the reference and a fictitious test portal reference.
 4. Switch back to **Accounts Payable** and reconcile a journal entry. Only a matching booked entry with a unique journal reference closes the case. Check the Closed filter.

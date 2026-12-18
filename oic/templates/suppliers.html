@@ -1,7 +1,45 @@
-{% extends "base.html" %}{% load i18n labels %}{% block title %}{% translate "Suppliers" %}{% endblock %}{% block main %}
-<div class="heading"><h1>{% translate "Suppliers" %}</h1><p>{% translate "Expected details from ERP orders ·" %} <a href="/help/?q=F10">{% translate "Check master data changes" %}</a></p></div>
-<section class="card"><div class="scroll"><table><thead><tr><th>{% translate "Supplier" %}</th><th>{% translate "Order" %}</th><th>{% translate "Contact record" %}</th><th>{% translate "Account" %}</th><th>{% translate "Evidence" %}</th><th>Revision</th></tr></thead>
-{% for row in page %}<tr><td>{{ row.details.supplier }}</td><td>{{ row.number }}</td><td>{{ row.details.contact|default:_("Missing") }}</td><td>{% if row.details.account %}•••• {{ row.details.account|slice:"-4:" }}{% else %}{% translate "First account" %}{% endif %}</td><td>{{ row.details.proof|default:_("Open") }}</td><td>{{ row.revision }}</td></tr>{% empty %}<tr><td colspan="6">{% translate "No orders yet." %}</td></tr>{% endfor %}</table></div>
-{% if page.has_previous %}<a href="?page={{ page.previous_page_number }}">{% translate "Previous" %}</a>{% endif %}
-{% if page.has_next %}<a href="?page={{ page.next_page_number }}">{% translate "Next" %}</a>{% endif %}</section>
+{% extends "base.html" %}
+{% load i18n labels %}
+{% block title %}{% translate "Suppliers" %}{% endblock %}
+{% block main %}
+<div class="row heading">
+  <div>
+    <h1>{% translate "Suppliers" %}</h1>
+    <p>{% translate "Each row shows the supplier details on one ERP order." %}</p>
+  </div>
+  <a href="/help/?q=F10">{% translate "Check master data changes" %}</a>
+</div>
+<div class="scroll" tabindex="0" role="region" aria-label="{% translate 'Suppliers' %}">
+  <table class="register">
+    <thead><tr>
+      <th>{% translate "Supplier" %}</th>
+      <th>{% translate "Order" %}</th>
+      <th>{% translate "Contact record" %}</th>
+      <th>{% translate "Account" %}</th>
+      <th>{% translate "Evidence" %}</th>
+      <th>Revision</th>
+    </tr></thead>
+    <tbody>
+      {% for row in page %}
+        <tr>
+          <td><strong>{{ row.details.supplier }}</strong></td>
+          <td>{{ row.number }}</td>
+          <td>{{ row.details.contact|default:_("Missing") }}</td>
+          <td>{% if row.details.account %}•••• {{ row.details.account|slice:"-4:" }}{% else %}{% translate "First account" %}{% endif %}</td>
+          <td>{{ row.details.proof|default:_("Open") }}</td>
+          <td>{{ row.revision }}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="6">{% translate "No orders yet." %}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% if page.has_other_pages %}
+  <nav class="row pagination" aria-label="{% translate 'Suppliers' %}">
+    {% if page.has_previous %}<a href="?page={{ page.previous_page_number }}">{% translate "Previous" %}</a>{% endif %}
+    <span>{% translate "Page" %} {{ page.number }} {% translate "of" %} {{ page.paginator.num_pages }}</span>
+    {% if page.has_next %}<a href="?page={{ page.next_page_number }}">{% translate "Next" %}</a>{% endif %}
+  </nav>
+{% endif %}
 {% endblock %}

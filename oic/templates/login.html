@@ -1,14 +1,24 @@
-{% extends "base.html" %}{% load i18n labels %}
+{% extends "base.html" %}
+{% load i18n labels %}
 {% block title %}{% translate "Choose role" %}{% endblock %}
 {% block main %}
-<section class="welcome">
-<div><span class="overline">OpenInvoCheck / Demo</span>
-<h1>{% translate "Review invoices" %}</h1>
-<p>{% translate "Does the invoice match the order? What evidence is missing? Open a sample case and follow the review steps." %}</p>
-<div class="example"><strong>{% translate "Example · RE-1042" %}</strong><p>{% translate "Start in Accounts Payable and record the callback. Then switch to Reviewer." %}</p></div></div>
-<form method="post" class="card choices">{% csrf_token %}
-<h2>{% translate "Choose a demo role" %}</h2>
-<p>{% translate "All roles are available. Use sample documents only." %}</p>
-{% for role in options %}<button name="role" value="{{ role }}"><span>{{ role|ui }}</span><span aria-hidden="true">→</span></button>{% endfor %}
-</form></section>
+<h1>{% translate "Choose a demo role" %}</h1>
+<p>{% translate "For a first look, open invoice RE-1042 in Accounts Payable. You can switch roles at any time." %}</p>
+<form method="post" class="choices">
+  {% csrf_token %}
+  {% for role in options %}
+    <button name="role" value="{{ role }}">
+      <span>
+        <strong>{{ role|ui }}</strong>
+        <small>
+          {% if role == "Accounts Payable" %}{% translate "Check invoices, record callbacks and reconcile payments." %}
+          {% elif role == "Procurement" %}{% translate "Import orders and check how suppliers send invoices." %}
+          {% elif role == "Reviewer" %}{% translate "Compare the payment draft with the bank response." %}
+          {% else %}{% translate "Check services, connections and backups." %}{% endif %}
+        </small>
+      </span>
+      {% include "icon.html" with name="next" %}
+    </button>
+  {% endfor %}
+</form>
 {% endblock %}

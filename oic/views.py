@@ -20,7 +20,7 @@ from django.views.decorators.http import require_POST
 
 from .access import FINANCE, ROLES, require
 from .catalog import ACTIONS, BANK, ROUTES, describe, fields
-from .domain import Conflict, Invalid, field, must, sha
+from .domain import RULE, Conflict, Invalid, field, must, sha
 from .erp import apply_csv, journal, preview
 from .intake import attach, enqueue
 from .legacy import ORIGINAL
@@ -52,7 +52,8 @@ def demo_login(request):
         )
         login(request, user)
         return redirect("/")
-    return render(request, "login.html", {"options": ROLES})
+    options = sorted(ROLES, key=lambda role: role != "Accounts Payable")
+    return render(request, "login.html", {"options": options})
 
 
 def health(request):
@@ -73,38 +74,44 @@ def home(request):
         else request.session.get("q", "")
     )
     request.session["q"] = q
-    active = request.GET.get("route", "")
-    if active not in (*ROUTES, "mine", "closed"):
-        active = ""
-    qs = Case.objects.filter(closed=active == "closed")
+    # Older bookmarks stored the queue selection in the route parameter.
+    route = request.GET.get("route", "")
+    queue = request.GET.get("queue", route)
+    if queue not in ("mine", "closed"):
+        queue = ""
+    if route not in ROUTES:
+        route = ""
+    qs = Case.objects.filter(closed=queue == "closed")
     if q:
         qs = qs.filter(
             Q(number__icontains=q) | Q(supplier__icontains=q) | Q(order__icontains=q)
         )
-    if active == "mine":
+    if queue == "mine":
         qs = qs.filter(owner=request.user.username)
     counts = {
         row["route"]: row["n"] for row in qs.values("route").annotate(n=Count("id"))
     }
-    if active in ROUTES:
-        qs = qs.filter(route=active)
+    if route:
+        qs = qs.filter(route=route)
     rank = Switch(
         *(When(route=r, then=Value(i)) for i, r in enumerate(ROUTES)),
         default=4,
         output_field=IntegerField(),
     )
-    sort = request.GET.get("sort", "")
-    page = Paginator(
-        qs.order_by(
-            *(
-                {"date": ["due"], "name": ["supplier"], "recent": ["-updated"]}.get(
-                    sort, [rank, "due"]
-                )
-            ),
-            "id",
-        ),
-        25,
-    ).get_page(request.GET.get("page"))
+    ordering = {
+        "date": "due",
+        "-date": "-due",
+        "name": "supplier",
+        "-name": "-supplier",
+        "recent": "-updated",
+    }
+    sort = request.GET.get("sort")
+    if sort not in ordering:
+        sort = ""
+    criteria = [ordering[sort]] if sort else [rank, "due"]
+    page = Paginator(qs.order_by(*criteria, "id"), 25).get_page(
+        1 if request.method == "POST" else request.GET.get("page")
+    )
     for c in page:
         describe(c)
         c.details = c.data()
@@ -114,7 +121,8 @@ def home(request):
         dict(
             page=page,
             q=q,
-            active=active,
+            active=route,
+            queue=queue,
             sort=sort,
             total=sum(counts.values()),
             stats=[(k, v, counts.get(k, 0)) for k, v in ROUTES.items()],
@@ -135,8 +143,8 @@ def documentation(name):
     return (settings.BASE / folder / name).read_text()
 
 
-def article(id):
-    guide = documentation("planning/External-checks.md")
+def article(id, guide=None):
+    guide = guide or documentation("planning/External-checks.md")
     if id in ("F04", "F05"):
         text = guide.split("## " + id + " · ")[1].split("\n## ")[0].split("\n<a id=")[0]
         return markdown.markdown("### " + text, extensions=["tables"])
@@ -145,9 +153,9 @@ def article(id):
             name, step, check = row.strip("|").split("|")
             return markdown.markdown(
                 f"### {name.strip()}\n\n{step.strip()}\n\n**{gettext('Check')}**\n\n{check.strip()}".replace(
-                    "(#f04)", "(/help/#f04)"
+                    "(#f04)", "(/help/?q=F04)"
                 )
-                .replace("(#f05)", "(/help/#f05)")
+                .replace("(#f05)", "(/help/?q=F05)")
                 .replace("(../Implementation.md)", "(/help/?doc=plan)")
             )
     return ""
@@ -205,7 +213,6 @@ def detail(request, pk, action=None):
     if data.get("review"):
         priority = "reconcile"
     actions = [(key, ACTIONS[key][0]) for key in ACTIONS if key in allowed]
-    actions.sort(key=lambda t: t[0] != priority)
     from .observation import RESULTS
 
     if data.get("bank_job"):
@@ -225,7 +232,9 @@ def detail(request, pk, action=None):
         c=case,
         d=data,
         bank=BANK.get(data.get("bank", {}).get("result", "pending")),
+        primary=dict(actions).get(priority),
         actions=actions,
+        rule=RULE,
         priority=priority,
         error=error,
         action=action,
@@ -464,6 +473,7 @@ def operations(request):
                 )
             )
     controls = []
+    guide = documentation("planning/External-checks.md")
     for code, title in CONTROLS.items():
         last = Control.objects.filter(code=code).first()
         result = (
@@ -475,7 +485,7 @@ def operations(request):
             dict(
                 code=code,
                 title=title,
-                guide=article(code),
+                guide=article(code, guide),
                 last=last,
                 result=result,
                 ref=read(last.evidence)["reference"] if last else "",
@@ -494,30 +504,49 @@ def operations(request):
 
 @login_required
 def help_page(request):
-    name = {
+    guides = {
         "plan": "Implementation.md",
         "ux": "planning/UX.md",
         "ops": "Operations.md",
         "connections": "Connections.md",
-    }.get(request.GET.get("doc"), "planning/External-checks.md")
-    content = documentation(name)
+    }
     q = request.GET.get("q", "").strip()[:80]
+    doc = request.GET.get("doc") if not q else None
+    if doc in guides:
+        content = documentation(guides[doc])
+        content = re.sub(r"\[([^\]]+)\]\((?!https?://|#)[^)]+\)", r"\1", content)
+        html = markdown.markdown(content, extensions=["tables", "toc", "fenced_code"])
+        return render(request, "help.html", {"content": html, "doc": doc})
+
+    guide = documentation("planning/External-checks.md")
+    tasks = {"F": [], "B": []}
+    results = []
+    for line in guide.splitlines():
+        if not re.match(r"^\| [BF]\d\d · ", line):
+            continue
+        code, name = line.split("|")[1].strip().split(" · ", 1)
+        if q:
+            if re.fullmatch(r"[BF]\d\d", q.upper()) and q.upper() != code:
+                continue
+            text = article(code, guide)
+            if q.casefold() in (line + re.sub("<[^>]+>", "", text)).casefold():
+                results.append(text)
+        else:
+            tasks[code[0]].append((code, name))
     if q:
-        ids = [
-            line.split(" · ")[0][2:]
-            for line in content.splitlines()
-            if re.match(r"^\| [BF]\d\d · ", line) and q.casefold() in line.casefold()
-        ]
         html = (
-            "".join(article(i) for i in ids)
+            "".join(results)
             or "<p>"
             + gettext("No results. Search for callback, ERP or a task ID.")
             + "</p>"
         )
-    else:
-        content = re.sub(r"\[([^\]]+)\]\((?!https?://|#)[^)]+\)", r"\1", content)
-        html = markdown.markdown(content, extensions=["tables", "toc", "fenced_code"])
-    return render(request, "help.html", dict(content=html, q=q))
+        return render(request, "help.html", {"q": q, "content": html})
+
+    groups = [
+        (gettext("Invoice review"), tasks["F"]),
+        (gettext("Operations"), tasks["B"]),
+    ]
+    return render(request, "help.html", {"tasks": groups})
 
 
 @login_required

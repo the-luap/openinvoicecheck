@@ -1,38 +1,71 @@
 {% load i18n labels %}<!doctype html>
 {% get_current_language as LANGUAGE_CODE %}<html lang="{{ LANGUAGE_CODE }}">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{% block title %}{% translate "Invoice review" %}{% endblock %} · OpenInvoCheck</title>
-<link rel="stylesheet" href="/assets/style.css">
-<link rel="icon" href="/assets/favicon.svg">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>{% block title %}{% translate "Invoice review" %}{% endblock %} · OpenInvoCheck</title>
+  <link rel="stylesheet" href="/assets/style.css">
+  <link rel="icon" href="/assets/favicon.svg">
 </head>
-<body>
+<body{% if not user.is_authenticated %} class="login"{% endif %}>
 <a class="skip" href="#main">{% translate "Skip to content" %}</a>
-<header><div class="shell head">
-<a class="logo" href="/"><img src="/assets/mark.svg" alt="OpenInvoCheck"></a>
-{% if user.is_authenticated %}
-<nav aria-label="{% translate 'Main navigation' %}">
-{% if finance %}<a {% if request.path == "/" or c %}aria-current="page"{% endif %} href="/">{% translate "Cases" %}</a>
-{% if book or shop %}<a {% if request.path == "/inbox/" %}aria-current="page"{% endif %} href="/inbox/">{% translate "Inbox" %}</a>{% endif %}
-<a {% if request.path == "/suppliers/" %}aria-current="page"{% endif %} href="/suppliers/">{% translate "Suppliers" %}</a>{% endif %}
-{% if ops %}<a href="/operations/" {% if request.path == "/operations/" %}aria-current="page"{% endif %}>{% translate "Operations" %}</a>{% endif %}
-<a href="/pilot/" {% if request.path == "/pilot/" %}aria-current="page"{% endif %}>{% translate "Pilot report" %}</a>
-<a href="/help/" {% if request.path == "/help/" %}aria-current="page"{% endif %}>{% translate "Help" %}</a>
-</nav>
-<form method="post" action="/logout/">{% csrf_token %}<button class="exit">{% for role in roles %}{{ role|ui }}{% if not forloop.last %}, {% endif %}{% endfor %} · {% if demo %}{% translate "Switch role" %}{% else %}{% translate "Sign out" %}{% endif %}</button></form>
-{% endif %}
-<form method="post" action="{% url 'set_language' %}">{% csrf_token %}
-<input type="hidden" name="next" value="{{ request.get_full_path }}">
-{% if LANGUAGE_CODE == "de" %}<button class="locale" name="language" value="en" lang="en">English</button>
-{% else %}{% get_language_info for "de" as german %}<button class="locale" name="language" value="de" lang="de">{{ german.name_local }}</button>{% endif %}
-</form>
-</div></header>
-<div class="env"><div class="shell row"><span>{{ buyer }}</span><span>{% if demo %}{% translate "Demo · Sample data only &nbsp; / &nbsp;" %} {% endif %}{% translate "Observation mode · ERP remains available" %}</span></div></div>
-<main id="main" class="shell">
-{% for message in messages %}<p role="status" class="notice">{{ message|ui }}</p>{% endfor %}
-{% if error %}<p role="alert" class="notice error" tabindex="-1" autofocus>{{ error|ui }}</p>{% endif %}
-{% block main %}{% endblock %}
+<header>
+  <div class="rail">
+    <a class="logo" href="/"><img src="/assets/mark.svg" alt="OpenInvoCheck"></a>
+    {% if user.is_authenticated %}
+    <nav aria-label="{% translate 'Main navigation' %}">
+      {% if finance %}
+        <a {% if request.path == "/" or c %}aria-current="page"{% endif %} href="/">
+          {% include "icon.html" with name="cases" %}{% translate "Cases" %}
+        </a>
+        {% if book or shop %}
+        <a {% if request.path|slice:":7" == "/inbox/" %}aria-current="page"{% endif %} href="/inbox/">
+          {% include "icon.html" with name="inbox" %}{% translate "Inbox" %}
+        </a>
+        {% endif %}
+        <a {% if request.path == "/suppliers/" %}aria-current="page"{% endif %} href="/suppliers/">
+          {% include "icon.html" with name="suppliers" %}{% translate "Suppliers" %}
+        </a>
+      {% endif %}
+      {% if ops %}
+        <a href="/operations/" {% if request.path == "/operations/" %}aria-current="page"{% endif %}>
+          {% include "icon.html" with name="operations" %}{% translate "Operations" %}
+        </a>
+      {% endif %}
+      <a href="/pilot/" {% if request.path == "/pilot/" %}aria-current="page"{% endif %}>
+        {% include "icon.html" with name="report" %}{% translate "Pilot report" %}
+      </a>
+      <a href="/help/" {% if request.path == "/help/" %}aria-current="page"{% endif %}>
+        {% include "icon.html" with name="help" %}{% translate "Help" %}
+      </a>
+    </nav>
+    <form method="post" action="/logout/" class="identity">
+      {% csrf_token %}
+      <div>{% include "icon.html" with name="role" %}<strong>{% for role in roles %}{{ role|ui }}{% if not forloop.last %}, {% endif %}{% endfor %}</strong></div>
+      <button class="exit">{% if demo %}{% translate "Switch role" %}{% else %}{% translate "Sign out" %}{% endif %}</button>
+    </form>
+    {% endif %}
+  </div>
+  <div class="context">
+    <strong>{{ buyer }}</strong>
+    <span>{% if demo %}{% translate "Demo. Use sample data only." %}{% else %}{% translate "Observation mode" %}{% endif %}</span>
+    <form method="post" action="{% url 'set_language' %}">
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ request.get_full_path }}">
+      {% if LANGUAGE_CODE == "de" %}
+        <button class="locale" name="language" value="en" lang="en">{% include "icon.html" with name="language" %}English</button>
+      {% else %}
+        {% get_language_info for "de" as german %}
+        <button class="locale" name="language" value="de" lang="de">{% include "icon.html" with name="language" %}{{ german.name_local }}</button>
+      {% endif %}
+    </form>
+  </div>
+</header>
+<main id="main">
+  {% for message in messages %}<p role="status" class="notice">{{ message|ui }}</p>{% endfor %}
+  {% if error %}<p role="alert" class="notice error" tabindex="-1" autofocus>{{ error|ui }}</p>{% endif %}
+  {% block main %}{% endblock %}
 </main>
-<footer class="shell">{% translate "OpenInvoCheck · No payment instructions ·" %} {% if user.is_authenticated %}<a href="/help/">{% translate "Local documentation" %}</a>{% else %}{% translate "Internal invoice review" %}{% endif %}</footer>
-</body></html>
+<footer>{% translate "OpenInvoCheck cannot send or stop payments in your ERP or bank portal." %}</footer>
+</body>
+</html>

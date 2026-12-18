@@ -1,12 +1,34 @@
-{% load i18n labels %}<form method="post" class="edit" autocomplete="off">
-{% csrf_token %}
-{% if c %}<input type="hidden" name="version" value="{{ c.version }}">{% endif %}
-{% for f in fields %}
-<label>{{ f.label|ui }}
-{% if f.choices %}<select name="{{ f.key }}" required><option value="">{% translate "Select an option" %}</option>{% for k,v in f.choices %}<option value="{{ k }}" {% if f.value == k %}selected{% endif %}>{{ v|ui }}</option>{% endfor %}</select>
-{% else %}<input type="{{ f.kind }}" maxlength="180" name="{{ f.key }}" value="{{ f.value }}" {% if f.key != 'reminder' %}required{% endif %}>{% endif %}</label>
-{% endfor %}
-<p>{% translate "Check the details before saving. This action will be logged." %}</p>
-<div class="row"><button>{% if action == "callback" %}{% translate "Compare details" %}{% elif action == "review" %}{% translate "Record second review" %}{% elif action == "payment" %}{% translate "Create new version" %}{% else %}{% translate "Save" %}{% endif %}</button>
-<a href="{% if c %}{% url 'case' c.pk %}{% else %}/inbox/{% endif %}">{% translate "Cancel" %}</a></div>
+{% load i18n labels %}
+<form method="post" class="edit fields" autocomplete="off">
+  {% csrf_token %}
+  {% if c %}<input type="hidden" name="version" value="{{ c.version }}">{% endif %}
+  {% for f in fields %}
+    <label class="field-{{ f.key }}">{{ f.label|ui }}
+      {% if f.choices %}
+        <select name="{{ f.key }}" required>
+          <option value="">{% translate "Select an option" %}</option>
+          {% for k,v in f.choices %}
+            <option value="{{ k }}" {% if f.value == k %}selected{% endif %}>{{ v|ui }}</option>
+          {% endfor %}
+        </select>
+      {% else %}
+        <input type="{{ f.kind }}" maxlength="180" name="{{ f.key }}" value="{{ f.value }}"
+               {% if f.key == "amount" %}inputmode="decimal" aria-describedby="amount-help"{% endif %}
+               {% if f.key != 'reminder' %}required{% endif %}>
+        {% if f.key == "amount" %}<small id="amount-help">{% translate "Omit thousands separators." %}</small>{% endif %}
+      {% endif %}
+    </label>
+  {% endfor %}
+  <div class="buttons">
+    <button>
+      {% if action == "callback" %}{% translate "Compare details" %}
+      {% elif action == "review" %}{% translate "Record second review" %}
+      {% elif action == "payment" %}{% translate "Create new version" %}
+      {% elif action == "assign" %}{% translate "Take ownership" %}
+      {% elif action == "report" %}{% translate "Report discrepancy" %}
+      {% else %}{% translate "Save" %}{% endif %}
+    </button>
+    <a href="{% if c %}{% url 'case' c.pk %}{% else %}/inbox/{% endif %}">{% translate "Cancel" %}</a>
+  </div>
+  <small>{% translate "The case history records who submitted this form and when." %}</small>
 </form>

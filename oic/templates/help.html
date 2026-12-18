@@ -1,7 +1,39 @@
-{% extends "base.html" %}{% load i18n labels %}{% block title %}{% translate "Help" %}{% endblock %}{% block main %}
-<div class="heading"><h1>{% translate "Help and guides" %}</h1><p>{% translate "Local documentation · Planning documents also cover future features." %}</p></div>
-<section class="card doc">
-<nav class="row" aria-label="{% translate 'Documentation' %}"><a href="/help/?doc=connections">{% translate "Connections" %}</a><a href="/help/">{% translate "External tasks" %}</a><a href="/help/?doc=ops">{% translate "Operations guide" %}</a><a href="/help/?doc=plan">{% translate "Implementation plan" %}</a><a href="/help/?doc=ux">{% translate "User experience" %}</a></nav>
-<form method="get" class="search" action="/help/"><input type="search" name="q" value="{{ q }}" aria-label="{% translate 'Search tasks' %}" placeholder="{% translate 'Callback, ERP or F04' %}"><button>{% translate "Search" %}</button></form>
-<div class="scroll" tabindex="0" role="region" aria-label="{% translate 'Document contents' %}">{{ content|safe }}</div></section>
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% translate "Help" %}{% endblock %}
+{% block main %}
+<div class="row heading">
+  <h1>{% translate "Help" %}</h1>
+  <form method="get" class="search" role="search" action="/help/">
+    <input type="search" name="q" value="{{ q }}" aria-label="{% translate 'Search tasks' %}" placeholder="{% translate 'Callback, ERP or F04' %}">
+    <button aria-label="{% translate 'Search' %}">{% include "icon.html" with name="search" %}</button>
+  </form>
+</div>
+<div class="library">
+  <nav aria-label="{% translate 'Documentation' %}">
+    <a {% if not doc %}aria-current="page"{% endif %} href="/help/">{% translate "External tasks" %}</a>
+    <a {% if doc == 'ops' %}aria-current="page"{% endif %} href="/help/?doc=ops">{% translate "Operations guide" %}</a>
+    <a {% if doc == 'connections' %}aria-current="page"{% endif %} href="/help/?doc=connections">{% translate "Connections" %}</a>
+    <details {% if doc == 'plan' or doc == 'ux' %}open{% endif %}>
+      <summary>{% translate "Project notes" %}</summary>
+      <a {% if doc == 'plan' %}aria-current="page"{% endif %} href="/help/?doc=plan">{% translate "Implementation plan" %}</a>
+      <a {% if doc == 'ux' %}aria-current="page"{% endif %} href="/help/?doc=ux">{% translate "User experience" %}</a>
+    </details>
+  </nav>
+  <div class="doc">
+    {% if tasks %}
+      {% for group, items in tasks %}
+        <section>
+          <h2>{{ group }}</h2>
+          {% for code, name in items %}
+            <a class="topic" href="/help/?q={{ code }}"><span>{{ code }}</span>{{ name }}{% include "icon.html" with name="next" %}</a>
+          {% endfor %}
+        </section>
+      {% endfor %}
+    {% else %}
+      {% if q %}<h2>{% translate "Search results" %}</h2>{% endif %}
+      <div class="scroll" tabindex="0" role="region" aria-label="{% translate 'Document contents' %}">{{ content|safe }}</div>
+    {% endif %}
+  </div>
+</div>
 {% endblock %}

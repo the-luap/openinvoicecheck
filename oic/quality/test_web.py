@@ -60,6 +60,40 @@ class Navigation(Setup):
         self.assertContains(self.client.get("/?route=BLOCKED"), "RE-1041")
         self.assertEqual(self.client.get("/?route=unknown").context["total"], 3)
 
+    def test_queue_and_route_are_independent(self):
+        self.client.force_login(self.clerk)
+        Case.objects.filter(pk=self.c.pk).update(owner=self.clerk.username)
+        response = self.client.get("/?queue=mine&route=SECOND_REVIEW&sort=-date")
+        self.assertContains(response, self.c.number)
+        self.assertContains(response, 'aria-sort="descending"')
+        self.assertEqual(response.context["total"], 1)
+        empty = self.client.get("/?queue=mine&route=BLOCKED")
+        self.assertNotContains(empty, self.c.number)
+        self.assertEqual(empty.context["total"], 1)
+        self.assertEqual(empty.context["page"].paginator.count, 0)
+        self.assertContains(self.client.get("/?route=mine"), self.c.number)
+
+    def test_sort_by_due_date_and_default_priority(self):
+        self.client.force_login(self.clerk)
+        for sort, first in (
+            ("date", "RE-1041"),
+            ("-date", "RE-1043"),
+            ("unknown", "RE-1041"),
+        ):
+            response = self.client.get("/", {"sort": sort})
+            self.assertEqual(response.context["page"][0].number, first)
+
+    def test_help_index_and_article_text(self):
+        self.client.force_login(self.clerk)
+        index = self.client.get("/help/")
+        self.assertContains(index, 'class="topic"', count=20)
+        self.assertContains(index, "/help/?q=F04")
+        self.assertContains(self.client.get("/help/?q=switchboard"), "Callback")
+        self.assertContains(self.client.get("/help/?q=f04"), "Callback")
+        self.assertNotContains(
+            self.client.get("/help/?q=F09"), "Callback to confirm an account"
+        )
+
     def test_help_article_and_empty_search(self):
         self.client.force_login(self.shop)
         self.assertContains(self.client.get("/help/?q=F04"), "Callback")

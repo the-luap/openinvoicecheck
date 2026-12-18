@@ -138,6 +138,50 @@ class Browser(LiveServerTestCase):
         self.audit()
         self.assertEqual(self.issues, [])
 
+    def test_case_filters_and_return(self):
+        p = self.page
+        p.goto("/")
+        self.role("Accounts Payable")
+        p.locator('.cases a[href*="sort=name"]').click()
+        p.locator('.cases a[href*="sort=-name"]').click()
+        self.assertIn("RE-1043", p.locator(".cases tbody tr").first.inner_text())
+        p.locator(".filters .CLARIFY").click()
+        self.assertEqual(p.locator(".cases tbody tr").count(), 1)
+        self.assertEqual(
+            p.locator("th[aria-sort]").get_attribute("aria-sort"), "descending"
+        )
+        original = p.url
+        p.locator(".cases tbody a").click()
+        self.assertEqual(p.locator('a[href$="/callback/"]').count(), 1)
+        p.locator(".back").click()
+        self.assertEqual(p.url, original)
+        p.locator(".search input[type=search]").fill("no-such-order")
+        p.locator(".search button").first.click()
+        p.locator(".empty button").click()
+        self.assertEqual(p.locator(".cases tbody tr").count(), 3)
+        self.assertEqual(p.locator(".search input[type=search]").input_value(), "")
+
+    def test_german_compact_layout(self):
+        p = self.page
+        p.set_viewport_size(dict(width=320, height=760))
+        p.goto("/login/")
+        p.locator("[name=language][value=de]").click()
+        self.audit()
+        p.locator('[name=role][value="Accounts Payable"]').click()
+        self.audit()
+        p.locator("a", has_text="RE-1042").click()
+        self.audit()
+        p.locator('a[href$="/callback/"]').click()
+        self.assertNotIn("DE89370400440532013000", p.content())
+        self.audit()
+        for path in ("/help/", "/help/?q=F04", "/inbox/", "/pilot/", "/suppliers/"):
+            p.goto(path)
+            self.audit()
+        p.locator(".exit").click()
+        p.locator('[name=role][value="Operations"]').click()
+        self.audit()
+        self.assertEqual(self.issues, [])
+
     def test_mobile(self):
         p = self.page
         p.set_viewport_size(dict(width=360, height=800))

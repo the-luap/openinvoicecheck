@@ -1,19 +1,72 @@
-{% extends "base.html" %}{% load i18n labels %}
+{% extends "base.html" %}
+{% load i18n labels %}
 {% block title %}{% translate "Pilot report" %}{% endblock %}
 {% block main %}
-<div class="heading"><h1>{% translate "Pilot report" %}</h1><p>{% translate "Last 28 days since" %} {{ since|date:"SHORT_DATETIME_FORMAT" }} · {% if demo %}{% translate "sample data" %}{% else %}{% translate "Observation mode" %}{% endif %}</p></div>
-{% if missed %}<div class="notice error" role="alert">{% translate "Critical discrepancy missed. Pause the pilot and investigate with the business team." %}</div>{% endif %}
-<section class="card"><h2>{% translate "New invoices" %}</h2>
-<div class="scroll" tabindex="0" role="region" aria-label="{% translate 'Metrics by account' %}"><table>
-<thead><tr><th>{% translate "At intake" %}</th><th>{% translate "Cases" %}</th><th>{% translate "Callbacks per 100 cases" %}</th><th>{% translate "Bank pending" %}</th><th>{% translate "Changed" %}</th><th>{% translate "Assessed" %}</th><th>{% translate "Time to review (min)" %}</th></tr></thead>
-<tbody>{% for g in groups %}<tr><th scope="row">{{ g.name|ui }}</th><td>{{ g.n }}</td><td>{{ g.calls }}</td><td>{{ g.missing }}</td><td>{{ g.changed }}</td><td>{{ g.sampled }}</td><td>{{ g.minutes }}</td></tr>{% empty %}<tr><td colspan="7">{% translate "No invoices received in this period." %}</td></tr>{% endfor %}</tbody></table></div>
-<p>{% translate "Each invoice counts once per column. Changes include new drafts and ERP revisions. Time is the median from intake to first recorded second review, excluding cases still awaiting review. Assessments count only for the current version." %}</p></section>
-<section class="card"><h2>{% translate "Business team samples" %}</h2>
-<dl>{% for label,n in results %}<div><dt>{{ label|ui }}</dt><dd>{{ n }}</dd></div>{% endfor %}</dl>
-<p>{% translate "All assessments recorded during this period, including older invoices and earlier versions. Reviewers compare the result with the established process. Investigate each critical discrepancy separately. Samples cannot establish a detection rate." %}</p>
-{% if finance %}<a href="/">{% translate "Open cases" %}</a>{% endif %}</section>
-{% if findings %}<section class="card"><h2>{% translate "Investigate discrepancies" %}</h2>
-{% for f in findings %}<div class="row item"><div><strong>{{ f.description|ui }}</strong><small>{{ f.created|date:"SHORT_DATETIME_FORMAT" }} {% translate "· Version" %} {{ f.version }} · {{ f.ticket }}</small></div><a href="{% url 'case' f.case.pk %}">{% translate "Back to case" %} {{ f.case.number }} →</a></div>{% endfor %}
-{% if findings.has_other_pages %}<nav class="row" aria-label="{% translate 'Discrepancies' %}">{% if findings.has_previous %}<a href="?page={{ findings.previous_page_number }}">{% translate "Previous" %}</a>{% endif %}{% translate "Page" %} {{ findings.number }} {% translate "of" %} {{ findings.paginator.num_pages }}{% if findings.has_next %}<a href="?page={{ findings.next_page_number }}">{% translate "Next" %}</a>{% endif %}</nav>{% endif %}
-</section>{% endif %}
+<div class="heading">
+  <h1>{% translate "Pilot report" %}</h1>
+  <p>{% translate "Last 28 days" %} / {{ since|date:"j M Y" }} – {% now "j M Y" %}</p>
+</div>
+{% if missed %}
+  <div class="notice error" role="alert">{% translate "Critical discrepancy missed. Pause the pilot and investigate with the business team." %}</div>
+{% endif %}
+<section>
+  <h2>{% translate "New invoices" %}</h2>
+  <div class="scroll" tabindex="0" role="region" aria-label="{% translate 'Metrics by account' %}">
+    <table class="register metrics">
+      <thead><tr>
+        <th>{% translate "At intake" %}</th>
+        <th>{% translate "Cases" %}</th>
+        <th>{% translate "Callback rate" %}</th>
+        <th>{% translate "Bank pending" %}</th>
+        <th>{% translate "Changed" %}</th>
+        <th>{% translate "Assessed" %}</th>
+        <th>{% translate "Time to review (min)" %}</th>
+      </tr></thead>
+      <tbody>
+        {% for g in groups %}
+          <tr>
+            <th scope="row">{{ g.name|ui }}</th>
+            <td>{{ g.n }}</td><td>{{ g.calls }}%</td><td>{{ g.missing }}</td>
+            <td>{{ g.changed }}</td><td>{{ g.sampled }}</td><td>{{ g.minutes }}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="7">{% translate "No invoices received in this period." %}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <details>
+    <summary>{% translate "How we count cases" %}</summary>
+    <p>{% translate "Each invoice counts once. The callback rate includes calls that revealed a discrepancy. Changes include new drafts and ERP revisions. Assessments count only for the current version." %}</p>
+    <p>{% translate "Review time is the median number of minutes from intake to the first completed second review. Cases awaiting review are excluded." %}</p>
+  </details>
+</section>
+<section>
+  <h2>{% translate "Review samples" %}</h2>
+  <p>{% translate "These counts include all assessments made in the last 28 days, even for older invoices. They cannot tell you what share of fraud was detected." %}</p>
+  <dl class="samples">
+    {% for label,n in results %}<div><dt>{{ label|ui }}</dt><dd>{{ n }}</dd></div>{% endfor %}
+  </dl>
+</section>
+{% if findings %}
+  <section>
+    <h2>{% translate "Investigate discrepancies" %}</h2>
+    {% for f in findings %}
+      <div class="row item">
+        <div>
+          <strong>{{ f.description|ui }}</strong>
+          <small>{{ f.created|date:"SHORT_DATETIME_FORMAT" }} / {% translate "Version" %} {{ f.version }} / {{ f.ticket }}</small>
+        </div>
+        <a href="{% url 'case' f.case.pk %}">{{ f.case.number }}</a>
+      </div>
+    {% endfor %}
+    {% if findings.has_other_pages %}
+      <nav class="row pagination" aria-label="{% translate 'Discrepancies' %}">
+        {% if findings.has_previous %}<a href="?page={{ findings.previous_page_number }}">{% translate "Previous" %}</a>{% endif %}
+        {% translate "Page" %} {{ findings.number }} {% translate "of" %} {{ findings.paginator.num_pages }}
+        {% if findings.has_next %}<a href="?page={{ findings.next_page_number }}">{% translate "Next" %}</a>{% endif %}
+      </nav>
+    {% endif %}
+  </section>
+{% endif %}
 {% endblock %}

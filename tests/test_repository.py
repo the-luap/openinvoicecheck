@@ -16,7 +16,9 @@ class Documentation(TestCase):
         readme = (root / "README.md").read_text()
         self.assertNotRegex(readme, r"localhost|127[.]0[.]0[.]1|:8845")
         self.assertIn("```mermaid", readme)
-        self.assertIn("docs/screenshots/", readme)
+        self.assertIn("built with AI assistance", readme)
+        for screenshot in ("cases", "review", "callback"):
+            self.assertIn(f"docs/screenshots/{screenshot}.png", readme)
         for folder in ("docs", "oic/locale/de/docs", "assets/brand"):
             for path in (root / folder).rglob("*.md"):
                 self.check_links(path)

@@ -1,22 +1,66 @@
-{% extends "base.html" %}{% load i18n labels %}{% block title %}{% translate "Operations" %}{% endblock %}{% block main %}
-<div class="heading row"><div><h1>{% translate "Operational checks" %}</h1><p>{{ pending }} {% translate "pending imports · Heartbeats must be less than 90 seconds old" %}</p></div><a class="button" href="/operations/">{% translate "Retry" %}</a></div>
-<div class="columns"><section class="card"><h2>{% translate "System status" %}</h2>{% for label,value,ok,id in checks %}
-<div class="item row"><div><strong>{{ label|ui }}</strong><small>{{ value|default:_("No evidence")|ui }}</small></div><a class="tag {% if ok %}STANDARD{% else %}CLARIFY{% endif %}" href="/help/?q={{ id }}">{% if ok %}{% translate "✓ Checked" %}{% else %}{% translate "Check" %}{% endif %} · {{ id }}</a></div>{% endfor %}</section>
-<aside class="card"><h2>{% translate "Before the pilot" %}</h2><p>{% translate "Operations and business teams must both verify readiness. A working connection alone does not establish approval." %}</p>
-<p><a href="/help/?doc=connections">{% translate "Set up and test connections" %}</a></p><p><a href="/help/?q=B05">{% translate "Access and logging" %}</a></p><p><a href="/help/?q=B06">{% translate "Restore" %}</a></p><p><a href="/help/?q=B07">{% translate "Updates and outages" %}</a></p><p><a href="/help/?q=B09">{% translate "ERP checkpoint" %}</a></p></aside></div>
-<section class="card">
-<h2>{% translate "External controls" %}</h2>
-<p>{% translate "Manual evidence includes a check time and expiry. Resolve open tasks and failed tests before use." %}</p>
-{% for x in controls %}
-<details class="item doc" id="{{ x.code }}">
-<summary>{{ x.code }} · {{ x.title|ui }} &nbsp; / &nbsp; {{ x.result|ui }}</summary>
-{{ x.guide|safe }}
-{% if x.last %}<p>{% translate "Last checked" %} {{ x.last.created|date:"SHORT_DATETIME_FORMAT" }} · {{ x.last.actor|ui }} {% translate "· Reference" %} {{ x.ref }} {% translate "· Valid until" %} {{ x.last.expires|date:"SHORT_DATETIME_FORMAT" }}</p>{% endif %}
-<form class="edit" method="post" action="/operations/{{ x.code }}/">{% csrf_token %}
-<label>{% translate "Check result" %}<select name="result" required><option value="">{% translate "Select an option" %}</option><option value="open">{% translate "open" %}</option><option value="failed">{% translate "failed" %}</option><option value="documented">{% translate "documented" %}</option></select></label>
-<label>{% translate "Internal review or ticket reference without credentials" %}<input name="source" required maxlength="180"></label>
-<label>{% translate "Validity in days under operating policy" %}<input type="number" name="days" min="1" max="365" required></label>
-<button>{% translate "Save check" %}</button>
-</form></details>
-{% endfor %}</section>
+{% extends "base.html" %}
+{% load i18n labels %}
+{% block title %}{% translate "Operations" %}{% endblock %}
+{% block main %}
+<div class="heading row">
+  <h1>{% translate "Operational checks" %}</h1>
+  <a class="button secondary" href="/operations/">{% include "icon.html" with name="refresh" %}{% translate "Refresh status" %}</a>
+</div>
+<div class="columns">
+  <section>
+    <h2>{% translate "System status" %}</h2>
+    <p>{% translate "Queued imports" %} {{ pending }}</p>
+    {% for label,value,ok,id in checks %}
+      <div class="item row">
+        <div>
+          <strong>{{ label|ui }}</strong>
+          <small>{% if value.isoformat %}{{ value|date:"SHORT_DATETIME_FORMAT" }}{% else %}{{ value|default:_("No evidence")|ui }}{% endif %}</small>
+        </div>
+        <a class="tag {% if ok %}STANDARD{% else %}CLARIFY{% endif %}" href="/help/?q={{ id }}">
+          {% if ok %}{% include "icon.html" with name="STANDARD" %}{% translate "Checked" %}
+          {% else %}{% include "icon.html" with name="CLARIFY" %}{% translate "Check" %}{% endif %} {{ id }}
+        </a>
+      </div>
+    {% endfor %}
+  </section>
+  <aside class="guide doc">
+    <h2>{% translate "Before the pilot" %}</h2>
+    <p>{% translate "The worker and parser must report in every 90 seconds. Test access and recovery separately." %}</p>
+    <ul>
+      <li><a href="/help/?doc=connections">{% translate "Set up and test connections" %}</a></li>
+      <li><a href="/help/?q=B05">{% translate "Access and logging" %}</a></li>
+      <li><a href="/help/?q=B06">{% translate "Restore" %}</a></li>
+      <li><a href="/help/?q=B07">{% translate "Updates and outages" %}</a></li>
+      <li><a href="/help/?q=B09">{% translate "ERP checkpoint" %}</a></li>
+    </ul>
+  </aside>
+</div>
+<section>
+  <h2>{% translate "External controls" %}</h2>
+  <p>{% translate "Run each test outside OpenInvoCheck, then record the result and ticket reference here." %}</p>
+  {% for x in controls %}
+    <details class="item doc" id="{{ x.code }}">
+      <summary>{{ x.code }} &nbsp; {{ x.title|ui }} <span class="divider"></span> {{ x.result|ui }}</summary>
+      {{ x.guide|safe }}
+      {% if x.last %}
+        <p>{% translate "Last checked" %} {{ x.last.created|date:"SHORT_DATETIME_FORMAT" }} / {{ x.last.actor|ui }} / {{ x.ref }}<br>
+          {% translate "Valid until" %} {{ x.last.expires|date:"SHORT_DATETIME_FORMAT" }}</p>
+      {% endif %}
+      <form class="edit" method="post" action="/operations/{{ x.code }}/">
+        {% csrf_token %}
+        <label>{% translate "Check result" %}
+          <select name="result" required>
+            <option value="">{% translate "Select an option" %}</option>
+            <option value="open">{% translate "open" %}</option>
+            <option value="failed">{% translate "failed" %}</option>
+            <option value="documented">{% translate "documented" %}</option>
+          </select>
+        </label>
+        <label>{% translate "Internal review or ticket reference without credentials" %}<input name="source" required maxlength="180"></label>
+        <label>{% translate "Validity in days under operating policy" %}<input type="number" name="days" min="1" max="365" required></label>
+        <button>{% translate "Save check" %}</button>
+      </form>
+    </details>
+  {% endfor %}
+</section>
 {% endblock %}

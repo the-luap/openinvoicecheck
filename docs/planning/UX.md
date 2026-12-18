@@ -1,14 +1,16 @@
-# User experience requirements
+# How to test invoice review
 
-## From queue to decision
+## Queue and case navigation
 
-Accounts Payable starts with exceptions sorted by urgency and due date. Each row shows supplier, invoice, amount, due date, owner, status and the main reason. Preserve the active filter when users return from a case. Support search, ownership and closed-case lookup.
+Open Cases as Accounts Payable. Blocked invoices should come first, with the earliest due date first within each group. Select Supplier or Due twice to reverse the sort order. Select Priority to restore the initial order.
 
-A case brings the order, supplier, document, account and current draft together. Lead with the blocking reason and next permitted action. Show expected and observed data with sources and timestamps. Keep the history visible and group secondary actions separately. The [interactive prototype](review-case.html) demonstrates three states with synthetic data.
+Search for a supplier, invoice or order. Combine a status filter with Assigned to me, then open a case and use the Cases link to return. Check that the search, filters and sort order are intact.
+
+On RE-1042, check that the invoice shows the last four digits of the IBAN and that the order has no account on file. The reason and the callback action should appear together. The [original prototype](review-case.html) illustrates the three sample cases.
 
 ## Language and feedback
 
-Use a verb and an object for actions. Describe what changed and how to recover. Distinguish an unavailable check, an unknown answer and a contradiction. Keep the effect on the external ERP explicit. Clear prior evidence on a material change and keep the old version in history.
+Compare a bank outage with a payee mismatch. A reviewer should be able to tell which case needs another check and which one requires a hold in the ERP. Change the draft and verify that the history retains the earlier review without applying it to the new account.
 
 Use English source messages and the German catalog. Keep identifiers, legal names, amounts, external references and submitted values independent of language. Translate form labels, status descriptions, validation feedback and in-product help. Switching languages should preserve the current page. Save work before switching because open form fields are not submitted by the language button.
 
@@ -20,7 +22,7 @@ Test the queue, case, callback, second review, help and operations pages with ke
 
 ## Built-in help
 
-Show a short explanation at the point of action. Give each external task an identifier, owner, independent source, sequence, acceptance check and failure path. Keep guides usable without a network connection. Ask the contact to state the details during callbacks and leave expected account fields blank. Never present an external payment as completed on the strength of a local review.
+Search for F04, then for a phrase in the callback guide. Both searches should return the same instructions without an internet connection. Verify that the expected IBAN is absent from both the rendered callback form and its HTML. The contact must supply the account details independently.
 
 ## Usability acceptance
 

@@ -15,9 +15,9 @@ Die im Terminal ausgegebene Adresse öffnen. Bei belegtem Port mit `OIC_PORT=884
 
 ### Den ersten Fall durchspielen
 
-1. **Buchhaltung** wählen. Akte RE-1042 öffnen. Der Banktreffer stammt aus Testdaten. „Warum dieses Ergebnis?“ erklärt den fehlenden Nachweis. Die Übungsdaten stehen in der Akte.
+1. **Buchhaltung** wählen. Akte RE-1042 öffnen. Der Banktreffer stammt aus Testdaten. „Prüfanleitung“ erklärt den fehlenden Nachweis. Die Übungsdaten stehen in der Akte.
 2. **Rückruf erfassen** wählen. Bei älteren Installationen den Lieferanten aus den Übungsdaten der Akte übernehmen. Für die Simulation die vollständige Test-IBAN `DE89370400440532013000`, North Mill Paper KG, 3280,00 EUR, RE-1042, Funktion „Buchhaltung“ und Kontaktreferenz EK-51 eintragen. Im echten Prozess dürfen die Angaben ausschließlich aus dem unabhängigen Gespräch stammen.
-3. **Wechseln** und „Zweitprüfung“ wählen. Akte erneut öffnen. Die Person prüft die Bankanzeige selbst. In der Demo die sichtbaren Testwerte einschließlich Zahlungs-ID und Referenz RE-1042 vergleichen. Das Ergebnis samt fiktiver Referenz dokumentieren.
+3. **Rolle wechseln** und „Zweitprüfung“ wählen. Akte erneut öffnen. Die Person prüft die Bankanzeige selbst. In der Demo die sichtbaren Testwerte einschließlich Zahlungs-ID und Referenz RE-1042 vergleichen. Das Ergebnis samt fiktiver Referenz dokumentieren.
 4. Zur **Buchhaltung** zurückkehren. „Journal abgleichen“ erfasst einen beobachteten Ausgang. Erst „Gebucht“ mit übereinstimmenden Daten und eindeutiger Journalreferenz schließt die Akte. Eine abgeschlossene Akte erscheint im Filter „Abgeschlossen“. Der führende ERP-Stamm bleibt unverändert.
 5. Als Gegenprobe kann vor dem Journalabschluss die Test-IBAN in „Entwurf ändern“ auf `DE12500105170648489890` gesetzt werden. Der Widerspruch zum Beleg sperrt den Entwurf. Die alten Vermerke bleiben im Verlauf und sind für diesen Entwurf unwirksam.
 
@@ -58,7 +58,7 @@ Im Eingang als Buchhaltung die CSV aus dem ERP auswählen. Semikolon und UTF-8 v
 case_id;version;payment_id;reference;payee;iban;amount;currency;source;status
 ```
 
-Akten-ID und aktuellen Prüfstand unter „Soll und Ist“ ablesen. Zahlungs-ID, Verwendungszweck, Empfänger, vollständige IBAN, Betrag und EUR müssen mit dem gegengeprüften Entwurf übereinstimmen. Als source die eindeutige Journalreferenz eintragen. Zulässige Statuswerte sind pending, booked, rejected und cancelled. Die Vorschau kontrollieren und „Journal verbindlich zuordnen“ wählen. Fehlerhafte Chargen werden vollständig zurückgewiesen. Vor einem erneuten Versuch den tatsächlichen Journalstand prüfen. Keine doppelte Zahlung auslösen.
+Akten-ID und aktuellen Prüfstand im Verlauf ablesen. Zahlungs-ID, Verwendungszweck, Empfänger, vollständige IBAN, Betrag und EUR müssen mit dem gegengeprüften Entwurf übereinstimmen. Als source die eindeutige Journalreferenz eintragen. Zulässige Statuswerte sind pending, booked, rejected und cancelled. Die Vorschau kontrollieren und „Journal verbindlich zuordnen“ wählen. Fehlerhafte Chargen werden vollständig zurückgewiesen. Vor einem erneuten Versuch den tatsächlichen Journalstand prüfen. Keine doppelte Zahlung auslösen.
 
 ## 3. Abgeschottetes Pilotprofil vorbereiten
 

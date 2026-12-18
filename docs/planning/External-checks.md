@@ -18,14 +18,14 @@ Open the task ID on a case for the procedure. Record a reference to the independ
 | F10 · Master data change | Procurement records the reason, independently verified source and effective date in the ERP. Have another authorized person review the change. | Import a higher revision. Verify the new account and invalidation of old evidence. A single invoice cannot update the supplier record. |
 
 <a id="f04"></a>
-## F04 · Callback for an account
+## F04 · Callback to confirm an account
 
-1. Open the **Procurement contact** in the approved directory. Use a number established before this invoice. Ignore contact details in the message, its signature and its attachments.
-2. Hide the account details. Call the supplier and ask for someone authorized to confirm billing information.
-3. Ask them to state the **full IBAN, account holder, amount and invoice number**. Enter their answers without suggesting values.
+1. Look up the **Procurement contact** in the directory. Use a number you had before the invoice arrived. If none is on file, ask Procurement.
+2. Keep the IBAN out of sight. Call the supplier’s switchboard and ask for the billing team.
+3. Ask for the **full IBAN, account holder, amount and invoice number**. For a change, ask when it takes effect.
 4. Record the contact role and the reference displayed above the form. Select **Compare details**.
 
-If the contact is unavailable, leave the case open. If the answers differ, stop and follow F09. A match applies to this draft. A changed IBAN needs a fresh callback.
+If nobody answers, leave the case open. If the details differ, stop and follow F09. Repeat the call if the account changes again.
 
 <a id="f05"></a>
 ## F05 · Check the bank response
@@ -57,4 +57,4 @@ If the contact is unavailable, leave the case open. If the answers differ, stop 
 | B09 · External enforcement | ERP owners inventory every payment channel including exports, manual files and emergency paths. | Test bypasses and parallel retries in isolation. Keep observation mode until separate controls cover every channel. |
 | B10 · Rule or key changes | Operations records the approved change, version, impact and rollback procedure. | Run regression cases, re-evaluate open items and prove that obsolete evidence cannot be reused. |
 
-For a failed check, record the owner, impact, reference and next review date. Recheck after remediation. New external tasks need a named owner, an independent source, a negative test and a recovery path.
+If a check fails, record who will fix it, the impact, the ticket number and when to test it again.

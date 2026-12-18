@@ -1,27 +1,117 @@
-{% extends "base.html" %}{% load i18n labels %}
+{% extends "base.html" %}
+{% load i18n labels %}
 {% block title %}{% translate "Inbox" %}{% endblock %}
 {% block main %}
-<div class="heading row"><div><h1>{% translate "Inbox" %}</h1><p>{{ orders }} {% translate "orders · Up to 10 MB per document" %}</p></div><a href="/inbox/">{% translate "Refresh status" %}</a></div>
-{% if rows %}<section class="card"><h2>{% translate "Preview ·" %} {{ rows|length }} {% translate "orders" %}</h2><p>{% translate "Check the source, amount, account status and revision. Changes invalidate evidence for open cases." %}</p>
-<div class="scroll"><table><tr><th>{% translate "Purchase order" %}</th><th>{% translate "Company" %}</th><th>EUR</th><th>{% translate "Account status" %}</th><th>Revision</th></tr>{% for key,r in rows.items %}<tr><td>{{ key }}</td><td>{{ r.supplier }}</td><td>{{ r.amount }}</td><td>{{ r.status|ui }}</td><td>{{ r.revision }}</td></tr>{% endfor %}</table></div>
-<form method="post">{% csrf_token %}<input type="hidden" name="batch" value="{{ batch }}"><button name="mode" value="apply">{% translate "Apply batch" %}</button> <a href="/inbox/">{% translate "Previous" %}</a></form></section>
-{% endif %}
-{% if entries %}<section class="card"><h2>{% translate "Journal preview ·" %} {{ entries|length }} {% translate "entries" %}</h2>
-<div class="scroll"><table><tr><th>{% translate "Invoice" %}</th><th>{% translate "Payee" %}</th><th>EUR</th><th>{% translate "Journal ID" %}</th><th>Status</th></tr>
-{% for r in entries.values %}<tr><td>{{ r.case }}</td><td>{{ r.payee }}</td><td>{{ r.amount }}</td><td>{{ r.reference }}</td><td>{{ r.status|ui }}</td></tr>{% endfor %}</table></div>
-<form method="post">{% csrf_token %}<input type="hidden" name="batch" value="{{ batch }}"><button name="mode" value="match">{% translate "Confirm journal matches" %}</button> <a href="/inbox/">{% translate "Cancel" %}</a></form></section>{% endif %}
-<div class="columns">
-<section class="card">
-{% if book %}<h2>{% translate "Import invoice" %}</h2><p>{% translate "UBL, CII, ZUGFeRD, PDF, ITP or EML with one attachment. Check the extracted values. Open originals only in a protected environment." %}</p>
-<form method="post" enctype="multipart/form-data" class="edit">{% csrf_token %}<label>{% translate "Invoice" %}<input type="file" name="file" required></label><button name="mode" value="invoice">{% translate "Submit document" %}</button></form>{% endif %}
-{% if shop %}<h2>{% translate "Update ERP data" %}</h2><p>{% translate "Semicolon-separated CSV · UTF-8 · up to 2 MB." %} <a href="/sample/">{% translate "Download sample CSV" %}</a></p><form method="post" enctype="multipart/form-data" class="edit">{% csrf_token %}<label>{% translate "orders" %}<input type="file" name="file" accept=".csv" required></label><button name="mode" value="csv">{% translate "Preview orders" %}</button></form>{% endif %}
-{% if book %}<h2>{% translate "Payment journal" %}</h2><p>{% translate "CSV with case ID and version." %} <a href="/help/?doc=ops#journal">{% translate "Columns and instructions" %}</a></p>
-<form method="post" enctype="multipart/form-data" class="edit">{% csrf_token %}<label>{% translate "Journal file" %}<input type="file" name="file" accept=".csv" required></label><button name="mode" value="journal">{% translate "Preview matches" %}</button></form>{% endif %}
-</section>
-<aside class="card"><h2>{% translate "External steps" %}</h2><p>{% translate "Use independent order data from the authoritative ERP. The worker processes imports in the background." %}</p><a href="/help/?q=B04">{% translate "Set up ERP export →" %}</a><p><a href="/help/?q=F06">{% translate "Review unclear documents →" %}</a></p></aside>
+<div class="heading row">
+  <h1>{% translate "Inbox" %}</h1>
+  <a class="button secondary" href="/inbox/">{% include "icon.html" with name="refresh" %}{% translate "Refresh status" %}</a>
 </div>
-<section class="card"><h2>{% translate "Recent imports" %}</h2>
-{% for s in sources %}<div class="item row"><div><strong>{{ s.label }}</strong><small>{{ s.created|date:"SHORT_DATETIME_FORMAT" }} · {{ s.status|ui }} · {{ s.error|ui }}</small></div>
-{% if s.case_id %}<a href="{% url 'case' s.case_id %}">{% translate "Open case" %}</a>{% elif book and s.status == "Visual check" %}<a href="{% url 'manual' s.pk %}">{% translate "Enter manually" %}</a>{% elif book and s.status == "Error" %}<form method="post">{% csrf_token %}<input type="hidden" name="id" value="{{ s.id }}"><button name="mode" value="retry">{% translate "Retry" %}</button></form>{% endif %}</div>
-{% empty %}<p>{% translate "No files received yet." %}</p>{% endfor %}</section>
+{% if rows or entries %}
+<section class="batch">
+  {% if rows %}
+    <h2>{% translate "Preview" %} ({{ rows|length }})</h2>
+    <p>{% translate "Check the source, amount, account status and revision. Changes invalidate evidence for open cases." %}</p>
+  {% else %}
+    <h2>{% translate "Journal preview" %} ({{ entries|length }})</h2>
+  {% endif %}
+  <div class="scroll" tabindex="0" role="region" aria-label="{% translate 'Preview' %}">
+    <table class="register">
+      {% if rows %}
+        <thead><tr>
+          <th>{% translate "Purchase order" %}</th><th>{% translate "Company" %}</th>
+          <th>EUR</th><th>{% translate "Account status" %}</th><th>Revision</th>
+        </tr></thead>
+        <tbody>
+          {% for key,r in rows.items %}
+            <tr><td>{{ key }}</td><td>{{ r.supplier }}</td><td>{{ r.amount }}</td><td>{{ r.status|ui }}</td><td>{{ r.revision }}</td></tr>
+          {% endfor %}
+        </tbody>
+      {% else %}
+        <thead><tr>
+          <th>{% translate "Invoice" %}</th><th>{% translate "Payee" %}</th>
+          <th>EUR</th><th>{% translate "Journal ID" %}</th><th>Status</th>
+        </tr></thead>
+        <tbody>
+          {% for r in entries.values %}
+            <tr><td>{{ r.case }}</td><td>{{ r.payee }}</td><td>{{ r.amount }}</td><td>{{ r.reference }}</td><td>{{ r.status|ui }}</td></tr>
+          {% endfor %}
+        </tbody>
+      {% endif %}
+    </table>
+  </div>
+  <form method="post">
+    {% csrf_token %}
+    <input type="hidden" name="batch" value="{{ batch }}">
+    {% if rows %}
+      <button name="mode" value="apply">{% translate "Apply batch" %}</button>
+    {% else %}
+      <button name="mode" value="match">{% translate "Confirm journal matches" %}</button>
+    {% endif %}
+    <a href="/inbox/">{% translate "Cancel" %}</a>
+  </form>
+</section>
+{% endif %}
+<div class="uploads">
+  {% if book %}
+  <section>
+    <h2>{% translate "Import invoice" %}</h2>
+    <p>{% translate "Upload a UBL, CII, ZUGFeRD, PDF or ITP file, or an EML with one attachment. Maximum size 10 MB." %}</p>
+    <form method="post" enctype="multipart/form-data" class="edit">
+      {% csrf_token %}
+      <label>{% translate "Invoice" %}<input type="file" name="file" required></label>
+      <button name="mode" value="invoice">{% translate "Submit document" %}</button>
+    </form>
+    <a href="/help/?q=F06">{% translate "How to check an invoice" %}</a>
+  </section>
+  {% endif %}
+  {% if shop %}
+  <section>
+    <h2>{% translate "Import orders" %}</h2>
+    <p>{% translate "Export a UTF-8 CSV from the ERP. Use semicolons between columns. Maximum size 2 MB." %}</p>
+    <form method="post" enctype="multipart/form-data" class="edit">
+      {% csrf_token %}
+      <label>{% translate "Order file" %}<input type="file" name="file" accept=".csv" required></label>
+      <button name="mode" value="csv">{% translate "Preview orders" %}</button>
+    </form>
+    <a href="/sample/">{% translate "Download sample CSV" %}</a>
+    <a href="/help/?q=B04">{% translate "Set up ERP export" %}</a>
+  </section>
+  {% endif %}
+  {% if book %}
+  <section>
+    <h2>{% translate "Payment journal" %}</h2>
+    <p>{% translate "Upload the journal CSV with the case ID and version. Check each payment before confirming the matches." %}</p>
+    <form method="post" enctype="multipart/form-data" class="edit">
+      {% csrf_token %}
+      <label>{% translate "Journal file" %}<input type="file" name="file" accept=".csv" required></label>
+      <button class="secondary" name="mode" value="journal">{% translate "Preview matches" %}</button>
+    </form>
+    <a href="/help/?doc=ops#journal">{% translate "Columns and instructions" %}</a>
+  </section>
+  {% endif %}
+</div>
+<section>
+  <h2>{% translate "Recent imports" %}</h2>
+  {% for s in sources %}
+    <div class="item row">
+      <div>
+        <strong>{{ s.label }}</strong>
+        <small>{{ s.created|date:"SHORT_DATETIME_FORMAT" }} / {{ s.status|ui }}{% if s.error %} / {{ s.error|ui }}{% endif %}</small>
+      </div>
+      {% if s.case_id %}
+        <a href="{% url 'case' s.case_id %}">{% translate "Open case" %}</a>
+      {% elif book and s.status == "Visual check" %}
+        <a href="{% url 'manual' s.pk %}">{% translate "Enter manually" %}</a>
+      {% elif book and s.status == "Error" %}
+        <form method="post">
+          {% csrf_token %}
+          <input type="hidden" name="id" value="{{ s.id }}">
+          <button name="mode" value="retry">{% translate "Retry" %}</button>
+        </form>
+      {% endif %}
+    </div>
+  {% empty %}
+    <p>{% translate "No files received yet." %}</p>
+  {% endfor %}
+</section>
 {% endblock %}

@@ -1,3 +1,13 @@
-{% extends "base.html" %}{% load i18n labels %}{% block main %}
-<div class="columns"><section class="card"><h1>{% translate "Enter PDF details" %}</h1><p>{{ source.label }} · <a href="{% url 'original' source.pk %}">{% translate "Download original" %}</a></p>{% include "fields.html" %}</section><aside class="card doc">{{ helptext|safe }}</aside></div>
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% translate "Enter PDF details" %}{% endblock %}
+{% block main %}
+<div class="columns">
+  <section>
+    <h1>{% translate "Enter PDF details" %}</h1>
+    <p>{{ source.label }} <a href="{% url 'original' source.pk %}">{% translate "Download original" %}</a></p>
+    {% include "fields.html" %}
+  </section>
+  <aside class="guide doc">{{ helptext|safe }}</aside>
+</div>
 {% endblock %}

@@ -9,7 +9,7 @@ ROUTES = {
 }
 REASONS = {
     "FORMAL_OPEN": (
-        "Validation pending or failed · request a corrected document",
+        "Check the document validation result",
         "F06",
     ),
     "BUYER_CONFLICT": ("Invoice belongs to a different buyer", "F01"),
@@ -29,16 +29,16 @@ REASONS = {
     "ACCOUNT_HISTORY_UNKNOWN": ("Account history missing", "F10"),
     "ACCOUNT_REVOKED": ("Revoked account", "F10"),
     "FIRST_ACCOUNT_UNCONFIRMED": (
-        "This account needs independent confirmation",
+        "Confirm the supplier’s first account",
         "F04",
     ),
     "CHANGE_CALLBACK_REQUIRED": ("New IBAN requires a callback", "F04"),
-    "BANK_NO_MATCH": ("Bank reports a payee mismatch", "F09"),
+    "BANK_NO_MATCH": ("Payee and IBAN do not match", "F09"),
     "BANK_UNAVAILABLE": ("Bank could not complete the check", "F05"),
     "BANK_PENDING": ("Waiting for bank response", "F05"),
     "BANK_CLOSE": ("Partial payee name match", "F05"),
-    "FIRST_ACCOUNT": ("First account needs a second review", "F07"),
-    "CHANGED_ACCOUNT": ("Account change needs a second review", "F07"),
+    "FIRST_ACCOUNT": ("Verify the first account against the draft", "F07"),
+    "CHANGED_ACCOUNT": ("The supplier changed accounts", "F07"),
     "APPROVED_ACCOUNT": ("Known account matches", "F07"),
     "INVALID_ITP": ("Invalid ITP evidence", "F09"),
     "REQUIRED_ITP_MISSING": ("Required ITP evidence missing", "B08"),
@@ -82,17 +82,17 @@ ACTIONS = {
     "sight": (
         "Compare document",
         "F06",
-        "Compare the document and structured data. Leave it open if unsure.",
+        "Compare the original with the imported fields. Leave the case open if you cannot read a value.",
     ),
     "channel": (
         "Check delivery channel",
         "F03",
-        "Use only an independently confirmed agreement.",
+        "Check the sender and delivery method against the original agreement.",
     ),
     "callback": (
         "Record callback",
         "F04",
-        "Hide the account details before the call. Ask the contact to state all details.",
+        "Enter the answers as you hear them. Do not read out the IBAN.",
     ),
     "bank": (
         "Record bank response",
@@ -117,12 +117,12 @@ ACTIONS = {
     "assign": (
         "Take ownership",
         "F01",
-        "Assign this case to yourself. Reminders do not affect evidence.",
+        "Your name will appear as the owner. Add a reminder if you need to follow up.",
     ),
     "report": (
         "Report discrepancy",
         "F09",
-        "Internal handoff will be blocked. The ERP remains available.",
+        "This blocks the case in OpenInvoCheck. Put the payment on hold in the ERP as well.",
     ),
     "manual": (
         "Enter PDF details",
